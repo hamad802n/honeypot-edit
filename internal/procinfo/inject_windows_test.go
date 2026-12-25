@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 func TestInjectedCodeCleanWindowsProcess(t *testing.T) {

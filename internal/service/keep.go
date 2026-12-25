@@ -9,14 +9,14 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/netrec"
+	"decoyline/internal/paths"
 )
 
 // The record of who started what, kept across a restart of the service
 // (an update stops it too): see netrec's keep.go for what is kept and what
 // is believed. It's written every minute (when it changed) and as the
-// service stops, into ABA's data folder, which only the system can write
+// service stops, into Decoyline's data folder, which only the system can write
 // to (Windows: SYSTEM and Administrators; macOS and Linux: root, the file
 // 0600): a program running as you can't give itself a nicer ancestry.
 // Missing, damaged, edited by hand, from before the computer last started:

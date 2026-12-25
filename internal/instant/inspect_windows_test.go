@@ -8,7 +8,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/winsec"
 )
 
 // On the Windows test computer, read back a temporary file's audit rule

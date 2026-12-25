@@ -46,8 +46,8 @@ func TestOpenLogIsRateLimited(t *testing.T) {
 }
 
 // Past the minute's lines, a program's first open is still written, and
-// ABA's own looks never use up the lines (test 2026-12-10: certutil.exe's one
-// open was folded behind 143 of ABA's own looks).
+// Decoyline's own looks never use up the lines (test 2026-12-10: certutil.exe's one
+// open was folded behind 143 of Decoyline's own looks).
 func TestOpenLogNeverFoldsAFirstOpen(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0)
 	var lines []string
@@ -57,7 +57,7 @@ func TestOpenLogNeverFoldsAFirstOpen(t *testing.T) {
 		at:   func(d time.Duration, f func()) {},
 	}
 	for i := 0; i < 143; i++ {
-		l.line(openLogSelf, "ABA's own look")
+		l.line(openLogSelf, "Decoyline's own look")
 	}
 	for i := 0; i < openLogMax+10; i++ {
 		l.line("SearchProtocolHost.exe", "indexer")
@@ -67,7 +67,7 @@ func TestOpenLogNeverFoldsAFirstOpen(t *testing.T) {
 	own, idx, cert := 0, 0, 0
 	for _, s := range lines {
 		switch s {
-		case "ABA's own look":
+		case "Decoyline's own look":
 			own++
 		case "indexer":
 			idx++
@@ -78,7 +78,7 @@ func TestOpenLogNeverFoldsAFirstOpen(t *testing.T) {
 		}
 	}
 	if own != 1 || idx != openLogMax || cert != 1 {
-		t.Fatalf("own %d (want 1), indexer %d (want %d: ABA's looks used none), certutil %d (want 1)", own, idx, openLogMax, cert)
+		t.Fatalf("own %d (want 1), indexer %d (want %d: Decoyline's looks used none), certutil %d (want 1)", own, idx, openLogMax, cert)
 	}
 }
 

@@ -11,13 +11,13 @@ import (
 	"github.com/charmbracelet/huh"
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/logx"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
-	"github.com/vulnix0x4/a-better-antivirus/internal/update"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/logx"
+	"decoyline/internal/paths"
+	"decoyline/internal/ui"
+	"decoyline/internal/update"
 )
 
 func updateCmd() *cobra.Command {
@@ -26,7 +26,7 @@ func updateCmd() *cobra.Command {
 		Use:   "update",
 		Short: "Install the latest signed version",
 		Long: "Checks " + update.Host + " for a newer release. Updates are only installed if the release is signed\n" +
-			"with A Better Antivirus' release key and the download matches its signed checksum.\n" +
+			"with Decoyline' release key and the download matches its signed checksum.\n" +
 			"Automatic updates can be turned on or off with `aba configure`.\n" +
 			"`aba update channel beta` also takes betas, a few days before everyone else.",
 		Example: "  aba update\n  aba update --check\n  aba update channel beta",
@@ -132,7 +132,7 @@ func updateCmd() *cobra.Command {
 				}},
 			}
 			fmt.Println()
-			if err := ui.RunSteps("Updating A Better Antivirus", steps); err != nil {
+			if err := ui.RunSteps("Updating Decoyline", steps); err != nil {
 				config.UpdateState(func(st *config.State) error {
 					st.RecordUpdateFailure(time.Now())
 					st.Update.Restored = errors.Is(err, update.ErrRestored)
@@ -273,7 +273,7 @@ func updateChannelCmd() *cobra.Command {
 		Long: "On the beta channel, this PC also gets betas: new versions a few days before everyone\n" +
 			"else, signed and checked exactly like releases. When the release comes out, it moves to it.\n" +
 			"Back on stable, a PC that runs a beta stays on it until a release at least as new is out:\n" +
-			"ABA never installs an older version.",
+			"Decoyline never installs an older version.",
 		Example: "  aba update channel\n  aba update channel beta\n  aba update channel stable",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -334,7 +334,7 @@ func updateChannelCmd() *cobra.Command {
 
 // updateChannel is the channel this PC is on. The config is for
 // administrators only, so without admin rights it comes from the status
-// file the service writes; a PC where ABA isn't set up is on stable. If
+// file the service writes; a PC where Decoyline isn't set up is on stable. If
 // neither says, it's an error rather than a guess: a beta PC checked
 // against releases only would say it's up to date when it isn't.
 func updateChannel() (string, error) { return channelFrom(config.LoadConfig, config.LoadPublic) }

@@ -201,7 +201,7 @@ func otherList() string {
 	return ""
 }
 
-// The manifests are signed, and ABA reads only what a release key signed
+// The manifests are signed, and Decoyline reads only what a release key signed
 // for that very channel.
 func TestFindRefusesBadManifests(t *testing.T) {
 	ctx := context.Background()
@@ -269,7 +269,7 @@ func TestFindRefusesBadManifests(t *testing.T) {
 	}
 }
 
-// A newer ABA may add fields to the manifest: older ones still read it.
+// A newer Decoyline may add fields to the manifest: older ones still read it.
 func TestManifestWithMoreFields(t *testing.T) {
 	s := newFakeSite(t)
 	payload := []byte(`{"kind":"aba-update-manifest","schema":1,"channel":"stable","version":"v9.9.9","lists":{"` + sumsName + `":"` + strings.Repeat("ab", 32) + `"},"something":"new"}`)
@@ -309,7 +309,7 @@ func TestManifestRoundTrip(t *testing.T) {
 	if _, err := ReadManifest(b, Stable); err == nil {
 		t.Error("the beta manifest read as the stable one")
 	}
-	// The release tool refuses what ABA would refuse.
+	// The release tool refuses what Decoyline would refuse.
 	for _, bad := range []Manifest{
 		{Channel: Stable, Version: "v1.2.3-beta.4", Lists: m.Lists},
 		{Channel: Stable, Version: "v1.2.3"},

@@ -1,4 +1,4 @@
-module github.com/vulnix0x4/a-better-antivirus
+module decoyline
 
 go 1.27.4
 
@@ -51,6 +51,6 @@ require (
 
 // A copy of tailscale/wf with one fix: its allocator returned unaligned
 // memory, which crashed the service while a GC ran (see third_party/wf/malloc.go).
-// And one thing taken out: AppID, Windows' FwpmGetAppIdFromFileName0 (ABA makes
+// And one thing taken out: AppID, Windows' FwpmGetAppIdFromFileName0 (Decoyline makes
 // the app ID itself; see appIDFor in internal/netguard/netguard_windows.go).
 replace github.com/tailscale/wf => ./third_party/wf

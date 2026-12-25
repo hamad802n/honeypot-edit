@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 func TestAgentOwnAppIsOnlyTheAgentsInstalledApp(t *testing.T) {
@@ -137,7 +137,7 @@ func TestVSCodeHelpersShareOneIdentifier(t *testing.T) {
 		{fw + "Code Helper (GPU).app/Contents/MacOS/Code Helper (GPU)", true, false},
 		{fw + "Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)", true, false},
 		{fw + "Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin)", false, true},
-		// (Not a helper ABA can name: the add-on side, never the pass.)
+		// (Not a helper Decoyline can name: the add-on side, never the pass.)
 		{fw + "Code Helper (Other).app/Contents/MacOS/Code Helper (Other)", false, true},
 		{fw + "Code Helper.app/Contents/MacOS/something", false, true},
 		{fw + "Code Helper.app/Contents/Resources/x/Code Helper", false, true},

@@ -3,8 +3,8 @@ package classify
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // KeychainFinal is Final for a read of the login keychain by a program
@@ -22,7 +22,7 @@ import (
 // The helper that runs add-on code (agentAddOnHost: Code Helper (Plugin),
 // the extension host; an agent app's helper that hosts tool servers) gets
 // no pass: it runs other people's code, and a file open is a file open
-// (ABA can't tell the system's keychain open from an extension copying the
+// (Decoyline can't tell the system's keychain open from an extension copying the
 // file). addOn names the agent then, the verdict stays as Final made it,
 // and the engine gives it the daily allowance instead of the agent's
 // "critical at a secrets store" (engine addOnLook).

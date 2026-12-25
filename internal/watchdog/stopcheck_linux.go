@@ -5,7 +5,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // The stop check (package offwatch) is a system timer: root's systemd runs

@@ -9,10 +9,10 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
-// RepairDataDir puts ABA's data folder (paths.DataDir) back to
+// RepairDataDir puts Decoyline's data folder (paths.DataDir) back to
 // administrators only (see datafix.go): it removes what others were given,
 // never adds anything, and never follows a link. Then it checks the folder
 // the way the app does (PrepareAppDir). It needs SYSTEM or an elevated

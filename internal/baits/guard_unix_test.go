@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // A custom bait is a file of yours in your home folder, reached without
@@ -65,7 +65,7 @@ func TestCustomPathUnix(t *testing.T) {
 	}
 }
 
-// A folder ABA made for one bait that holds another's goes too, once both
+// A folder Decoyline made for one bait that holds another's goes too, once both
 // are gone; one with someone else's file or folder in it stays.
 func TestRemoveCreatedDirs(t *testing.T) {
 	home := t.TempDir()
@@ -86,11 +86,11 @@ func TestRemoveCreatedDirs(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(cfg, "keep", "theirs")); err != nil {
 		t.Errorf("someone else's file went: %v", err)
 	}
-	// An empty folder ABA didn't make (an app's, made since) keeps .config.
+	// An empty folder Decoyline didn't make (an app's, made since) keeps .config.
 	os.Remove(filepath.Join(cfg, "keep", "theirs"))
 	RemoveCreatedDirs([]string{cfg}, u)
 	if _, err := os.Lstat(filepath.Join(cfg, "keep")); err != nil {
-		t.Error("an empty folder ABA didn't make was removed")
+		t.Error("an empty folder Decoyline didn't make was removed")
 	}
 	os.Remove(filepath.Join(cfg, "keep"))
 	RemoveCreatedDirs([]string{cfg}, u)

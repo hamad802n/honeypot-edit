@@ -10,7 +10,7 @@
 //     installed package owns, in a folder only root can write to; Signer would
 //     be the package or its vendor.
 //
-// Whatever the source, the rest of ABA only reads Result: Valid means "the
+// Whatever the source, the rest of Decoyline only reads Result: Valid means "the
 // operating system vouches for this file", Signer says for whom.
 package provenance
 
@@ -37,7 +37,7 @@ type Result struct {
 	Error     string `json:"error,omitempty"`
 	// Unknown: it couldn't be checked, for a reason the program itself
 	// had no hand in (Unchecked says which): not vouched for, but no sign
-	// it isn't either. A file the program kept ABA from checking (holding
+	// it isn't either. A file the program kept Decoyline from checking (holding
 	// it, a link, a stream, a file it deleted or made unreadable) isn't
 	// Unknown: that's taken as no signature at all (Error says why).
 	Unknown bool `json:"unknown,omitempty"`
@@ -62,11 +62,11 @@ const (
 	// UncheckedSlow: checking it took too long (a slow or busy disk, a
 	// cold cache, a very big file).
 	UncheckedSlow = "slow"
-	// UncheckedBusy: ABA had too many other files under way to look at
+	// UncheckedBusy: Decoyline had too many other files under way to look at
 	// it (some of them stuck): no reason to let it go, nor to hold the
 	// lack of an answer against it.
 	UncheckedBusy = "busy"
-	// UncheckedError: ABA's own look failed (a bug, logged).
+	// UncheckedError: Decoyline's own look failed (a bug, logged).
 	UncheckedError = "error"
 	// UncheckedBig: too big to check before the alert (checking means
 	// reading all of it: a program padded to gigabytes isn't given the
@@ -77,7 +77,7 @@ const (
 	// UncheckedUnsupported: this system can't look at it safely.
 	UncheckedUnsupported = "unsupported"
 	// UncheckedChanged: it changed while it was checked, twice (macOS): not
-	// vouched for, and not taken for a sign that ABA couldn't look (a
+	// vouched for, and not taken for a sign that Decoyline couldn't look (a
 	// program doing the changing is held to what it does).
 	UncheckedChanged = "changed"
 )
@@ -85,7 +85,7 @@ const (
 func (r Result) String() string { return describe(r) }
 
 // NotItsDoing reports whether r is Unknown for a reason that says nothing
-// about the file (a slow or busy disk, ABA too busy, ABA's own error): no
+// about the file (a slow or busy disk, Decoyline too busy, Decoyline's own error): no
 // reason to let it go, nor to hold it against a program where only an
 // administrator could have put it, or the genuine app at home.
 func (r Result) NotItsDoing() bool {

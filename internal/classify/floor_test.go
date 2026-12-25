@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
-// fakeFloor is ABA's record of what it saw run, made up: how long ago it
+// fakeFloor is Decoyline's record of what it saw run, made up: how long ago it
 // first saw each file run (absent: never, so just now), by signer for a
 // signed one ("path|signer").
 type fakeFloor struct{ seen map[string]time.Duration }
@@ -32,7 +32,7 @@ func withFloor(t *testing.T, seen map[string]time.Duration) {
 	t.Cleanup(SetFloor(fakeFloor{seen}))
 }
 
-// Arrival: the later of the file's times and ABA's first sight; a time
+// Arrival: the later of the file's times and Decoyline's first sight; a time
 // that can't be read stays not known; no record, the file's times.
 func TestArrivalFloor(t *testing.T) {
 	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)

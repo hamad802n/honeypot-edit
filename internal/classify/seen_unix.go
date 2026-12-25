@@ -2,7 +2,7 @@
 
 package classify
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+import "decoyline/internal/procinfo"
 
 // traceSeen is trace for the reader of a bait read. gone: it had exited
 // by the time the engine judged it (Classifier.Exited), and its number may
@@ -10,11 +10,11 @@ import "github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
 // (the service traces every reader the moment it opens a bait), and never
 // the chain of whatever has its number now: that one must never be judged,
 // or frozen, in its place. Nothing seen of it, its number free: worked out
-// from ABA's record of process starts, as before. Its number someone
-// else's: ABA can't tell which program it was. links is what trace saw
+// from Decoyline's record of process starts, as before. Its number someone
+// else's: Decoyline can't tell which program it was. links is what trace saw
 // (see ScriptBehindTool).
 //
-// recs is what started it as ABA's record of process starts has it, when
+// recs is what started it as Decoyline's record of process starts has it, when
 // it had exited (Classifier.record; nil otherwise): where nothing was seen
 // of it while it ran and the live chain ends at it (its number free, no
 // parent left to read), the chain goes on from there. (C3, 2026-12-14:
@@ -51,7 +51,7 @@ func traceSeen(image string, pid uint32, gone bool, kept string, recs []procinfo
 }
 
 // record is what started the reader pid, when it's the one being judged as
-// having exited: the engine's view of it from ABA's record of process
+// having exited: the engine's view of it from Decoyline's record of process
 // starts (see Classifier.Exited). nil otherwise.
 func (c *Classifier) record(pid uint32) []procinfo.Ancestor {
 	if !c.gone(pid) || c.Ancestors == nil {
@@ -64,7 +64,7 @@ func (c *Classifier) record(pid uint32) []procinfo.Ancestor {
 // traceSeen).
 func (c *Classifier) gone(pid uint32) bool { return c != nil && pid != 0 && pid == c.Exited }
 
-// kept is the command line ABA's record of process starts kept for pid as
+// kept is the command line Decoyline's record of process starts kept for pid as
 // it started, when it is the reader that had exited ("" otherwise): the
 // engine's exitedView hands it over as CommandLine (its recordedCmd: the
 // service's StartCommandLine, netrec's KeptCommandLine), never read off the

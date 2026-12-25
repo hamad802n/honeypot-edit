@@ -1,16 +1,16 @@
 package engine
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/procinfo"
 )
 
 // A backup you said was yours (R5 from the Windows test, and the same on
@@ -19,15 +19,15 @@ import (
 // Your scheduled backup script runs robocopy (tar, rsync, ditto) over your
 // Documents, where baits are. The first run is caught: a script nobody
 // vouches for having a copy tool read your password files is what a
-// stealer does. You answer "It's mine", and ABA remembers that backup:
+// stealer does. You answer "It's mine", and Decoyline remembers that backup:
 // the script (that exact file) or the scheduler that started the tool,
 // the tool, its exact command, and the folders that command names
 // (trust.Rule, config.IgnoreRule.Starter and Folders). The next run is
 // quiet on every path: frozen in its open, judged from Windows' event log,
-// as a sweep, and when the tool has already finished by the time ABA
+// as a sweep, and when the tool has already finished by the time Decoyline
 // judges it.
 //
-// That last one needs what ABA saw of the tool while it ran: Windows'
+// That last one needs what Decoyline saw of the tool while it ran: Windows'
 // record of process starts keeps no command line, and the tool's number
 // may be someone else's by then. So every copy tool seen opening a bait
 // is noted the moment it's seen (the instant path on Windows, the
@@ -35,7 +35,7 @@ import (
 // its exact command, and what started it. A tool that has exited is
 // matched by its number and when it started, never its number alone.
 
-// seenReader is what ABA saw of a copy tool opening a bait while it ran.
+// seenReader is what Decoyline saw of a copy tool opening a bait while it ran.
 type seenReader struct {
 	ct      int64 // when it started (Ops.CreateTime's unit)
 	image   string
@@ -47,7 +47,7 @@ type seenReader struct {
 	// Resolved in the reader's mount namespace while its identity was known.
 	deployedScript string
 	// script: the script it ran for (toolScript), as seen while it ran: the
-	// alert names it even when, by then, ABA can't find it any more
+	// alert names it even when, by then, Decoyline can't find it any more
 	// (seenScript).
 	script *alerts.Hosted
 	at     time.Time
@@ -142,7 +142,7 @@ func (e *Engine) noteCmd(pid uint32, image string) {
 }
 
 // quickStarter is liveStarter for a reader held in an instant decision:
-// never waiting for ABA's record of process starts to catch up (see
+// never waiting for Decoyline's record of process starts to catch up (see
 // instantView). "" when the record was still behind.
 func (e *Engine) quickStarter(pid uint32, image string, ct int64) (string, string) {
 	if h := e.toolScript(pid, image, false, ct); h != nil && h.Path != "" {
@@ -229,7 +229,7 @@ func (e *Engine) seenAround(pid uint32, image string, at time.Time) (seenReader,
 // at ct): the script behind it (toolScript), else the program that
 // started it (a scheduler, a terminal's shell), and the command line that
 // one was started with (the script's program: powershell -File backup.ps1
-// -Dest D:\b). "" when ABA can't tell.
+// -Dest D:\b). "" when Decoyline can't tell.
 func (e *Engine) liveStarter(pid uint32, image string, ct int64) (path, cmd string) {
 	path, cmd, _, _ = e.liveStarterScript(pid, image, ct)
 	return path, cmd
@@ -270,7 +270,7 @@ func (e *Engine) hostCmd(h *alerts.Hosted) string {
 
 func (e *Engine) ancestorCmd(a procinfo.Ancestor) string {
 	if a.Exited {
-		return procinfo.RedactLine(a.CmdLine) // (kept by ABA's record for a scheduled task's program; "" for others)
+		return procinfo.RedactLine(a.CmdLine) // (kept by Decoyline's record for a scheduled task's program; "" for others)
 	}
 	if c := e.runningCmd(a.PID, a.CreateTime); c != "" {
 		return c
@@ -340,10 +340,10 @@ func (e *Engine) sentHostsAt(pid uint32, ct int64) ([]string, bool) {
 	return s.SentHosts(pid, ct)
 }
 
-// goneStarter is what started a copy tool that had finished before ABA
+// goneStarter is what started a copy tool that had finished before Decoyline
 // saw it (pid, started at ct): the script behind it, while the shell
 // running that script still runs (a backup script runs one copy after
-// another), else what ABA's record of process starts says started it.
+// another), else what Decoyline's record of process starts says started it.
 func (e *Engine) goneStarter(pid uint32, image string, ct int64) (path, cmd string) {
 	if ct == 0 || !e.copyRun(pid, image, ct) && !plainReaderStarter(image) {
 		return "", ""
@@ -363,11 +363,11 @@ func (e *Engine) goneStarter(pid uint32, image string, ct int64) (path, cmd stri
 	return "", ""
 }
 
-// seenScript is the script a copy tool that has finished ran for, as ABA
+// seenScript is the script a copy tool that has finished ran for, as Decoyline
 // saw it while it ran (pid, started at ct): what the reason about it names
 // (StarterOf takes the same record), so the alert's program is that script
-// too, as when ABA finds it at the alert (R5 step 4: the script changed,
-// both finished before ABA looked). nil: none seen.
+// too, as when Decoyline finds it at the alert (R5 step 4: the script changed,
+// both finished before Decoyline looked). nil: none seen.
 func (e *Engine) seenScript(pid uint32, ct int64) *alerts.Hosted {
 	r, ok := e.seenOf(pid, ct)
 	if !ok || r.script == nil {
@@ -381,7 +381,7 @@ func (e *Engine) seenScript(pid uint32, ct int64) *alerts.Hosted {
 // copy tool at work: one itself (rsync, robocopy, borg), or a copy tool
 // that is a script run by its runtime (python3 running /usr/bin/borg:
 // Fedora's borg, Homebrew's, a --user install; classify.CopyScript), told
-// by its command line as it ran, or as ABA's record kept it.
+// by its command line as it ran, or as Decoyline's record kept it.
 func (e *Engine) copyRun(pid uint32, image string, ct int64) bool {
 	if classify.CopyTool(image) {
 		return true

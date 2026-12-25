@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 func TestHeldAlertsOfferAnswers(t *testing.T) {

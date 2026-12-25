@@ -1,4 +1,4 @@
-// Package recorder is ABA's flight recorder: a quiet note, kept in memory,
+// Package recorder is Decoyline's flight recorder: a quiet note, kept in memory,
 // of every open of your real passwords, cookies, wallets and keys (the real
 // counterparts of the baits, see baits.RealStores), and of which process made
 // it.
@@ -20,7 +20,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
+	"decoyline/internal/baits"
 )
 
 // Open is one open of a real store's file, as a watcher reported it.

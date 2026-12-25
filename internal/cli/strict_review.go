@@ -7,11 +7,11 @@ import (
 
 	"github.com/charmbracelet/huh"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/strictreview"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/strictreview"
+	"decoyline/internal/ui"
 )
 
 var errStrictReview = errors.New("review Strict again with aba preset --review, then use --confirm with that review")

@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// "I know": a lasting state that isn't ABA's to fix (Windows Defender
+// "I know": a lasting state that isn't Decoyline's to fix (Windows Defender
 // switched off on purpose, another program holding a port a trap wanted)
 // can be acknowledged once, and is then a quiet fact, not "Needs a look".
 //

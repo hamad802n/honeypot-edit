@@ -102,7 +102,7 @@ func cleanWinPath(p string) error {
 }
 
 // Well-known accounts trusted to own and write the runtime's folders and
-// ABA's data folder.
+// Decoyline's data folder.
 const (
 	SIDSystem           = "S-1-5-18"
 	SIDAdministrators   = "S-1-5-32-544"

@@ -3,7 +3,7 @@ package netrec
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // ExecSeen records what the process pid, running at at, was as it started
@@ -49,10 +49,10 @@ func (r *Record) ExecOf(pid uint32, start time.Time) (e procinfo.Exec, ok bool) 
 	return e, false
 }
 
-// LateLook is how long after the kernel reported a start ABA may first look
+// LateLook is how long after the kernel reported a start Decoyline may first look
 // at the process and still take what it sees as what it started as. Later
 // than that, the record keeps no Exec for it (as if never seen: the careful
-// side, see ExecOf). Measured on 2026-12-14 (re-check 3): ABA reads a
+// side, see ExecOf). Measured on 2026-12-14 (re-check 3): Decoyline reads a
 // report in about 11 µs, so when it keeps up a look comes within tens of
 // microseconds; a Python program needs 3.4 ms at the least (5 ms usually)
 // to rewrite its command line and change folder, so 1 ms leaves it no room,
@@ -93,7 +93,7 @@ func (h *execHandler) exec(pid uint32, at time.Time) {
 			}
 			if h.late++; !h.lateLogged && h.logf != nil {
 				h.lateLogged = true
-				h.logf("start record: reading process starts %v after the kernel reported them (a burst of starts); those read later than %v are kept without what they started as, so ABA is careful with them", lag.Round(time.Microsecond), LateLook)
+				h.logf("start record: reading process starts %v after the kernel reported them (a burst of starts); those read later than %v are kept without what they started as, so Decoyline is careful with them", lag.Round(time.Microsecond), LateLook)
 			}
 		} else {
 			e = h.seen(pid) // (first: the sooner, the less it can have changed)

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // shQuote is s as one word for the shell.
@@ -20,9 +20,9 @@ func shQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) 
 // installed is a file that's there while the check is (it says nothing once
 // uninstalling took it away, while it waited).
 func checkScript(running, notify, installed string) string {
-	return `# A Better Antivirus: the "ABA isn't running" check. Run as you (no
+	return `# Decoyline: the "Decoyline isn't running" check. Run as you (no
 # administrator rights) when you log in and every 2 minutes, by the system's
-# own scheduler, so it works even if ABA's programs are gone. It only reads
+# own scheduler, so it works even if Decoyline's programs are gone. It only reads
 # the service's state and shows a message (once per stop, again each hour it
 # stays off): it changes nothing but its own note that it said so.
 prog=` + shQuote(paths.InstalledService()) + `
@@ -43,7 +43,7 @@ sleep ` + fmt.Sprint(recheck) + `; p=$(problem)
 [ -n "$p" ] || exit 0
 [ -e ` + shQuote(installed) + ` ] || exit 0
 rm -f "$said"; : > "$said"
-msg="Its background service (` + paths.ServiceDisplayName + `) $p. If you didn't do this on purpose, install ABA again: it repairs ABA and keeps your settings. If you can't, ask whoever looks after this ` + "computer" + `."
+msg="Its background service (` + paths.ServiceDisplayName + `) $p. If you didn't do this on purpose, install Decoyline again: it repairs Decoyline and keeps your settings. If you can't, ask whoever looks after this ` + "computer" + `."
 echo "` + Message + ` $msg" >&2
 ` + notify + `
 exit 0 # (said in the log above even where no desktop shows notifications)

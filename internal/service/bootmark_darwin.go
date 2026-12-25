@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
+	"decoyline/internal/netrec"
 )
 
 // bootMark names this boot of the Mac: its boot session's id, else when it

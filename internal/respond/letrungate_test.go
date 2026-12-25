@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/remotelive"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/remotelive"
 )
 
 // letGo are the steps that let a frozen program run again or give it its
@@ -21,7 +21,7 @@ var letGo = map[string]bool{"resumeWhere": true, "unblockWhere": true, "unblockO
 
 // ungated are the ways that may let go without asking LetRunGate, and why.
 var ungated = map[string]string{
-	"ReleaseForUninstall": "uninstalling ABA leaves nothing frozen behind",
+	"ReleaseForUninstall": "uninstalling Decoyline leaves nothing frozen behind",
 	"Kill":                "it ends the program: only what it left cut off is given back",
 }
 

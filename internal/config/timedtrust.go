@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // Temporary grants live in the administrator-only seal folder, never in

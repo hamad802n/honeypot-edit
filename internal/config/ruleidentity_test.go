@@ -3,7 +3,7 @@ package config
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 func TestBackupRuleIdentity(t *testing.T) {

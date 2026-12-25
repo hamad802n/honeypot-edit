@@ -8,12 +8,12 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/wintest"
+	"decoyline/internal/appsec"
+	"decoyline/internal/wintest"
 )
 
 // With real owners (an elevated administrator on Windows; Wine keeps none):
-// a data folder whose settings an earlier ABA wrote (Administrators' own)
+// a data folder whose settings an earlier Decoyline wrote (Administrators' own)
 // is kept; one with a settings file made by the person's own account, as a
 // program running without administrator rights would, is not (S05).
 func TestGenuineDataDirOwners(t *testing.T) {
@@ -51,7 +51,7 @@ func TestGenuineDataDirOwners(t *testing.T) {
 	mk(filepath.Join(root, "seal"), "BA", true)
 	mk(filepath.Join(root, "seal", "config.json"), "SY", false)
 	if err := genuineDataDir(root, appsec.CheckAdminOnly); err != nil {
-		t.Fatalf("an earlier ABA's: %v", err)
+		t.Fatalf("an earlier Decoyline's: %v", err)
 	}
 	mk(filepath.Join(root, "state.json"), me, false)
 	if err := genuineDataDir(root, appsec.CheckAdminOnly); err == nil {

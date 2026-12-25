@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Re-check 2: aba doctor says when the service last checked the

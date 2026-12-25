@@ -11,15 +11,15 @@ import (
 	"strings"
 	"sync"
 
-	cmdargs "github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	cmdargs "decoyline/internal/cmdline"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/sysenv"
 )
 
-// systemCritical are the Windows processes ABA never suspends or kills:
+// systemCritical are the Windows processes Decoyline never suspends or kills:
 // doing so would hang or crash Windows or the desktop.
 var systemCritical = set(
 	"csrss.exe", "lsass.exe", "wininit.exe", "winlogon.exe", "services.exe", "smss.exe", "svchost.exe",
@@ -29,7 +29,7 @@ var systemCritical = set(
 // kernelNames are processes without an executable on disk.
 var kernelNames = set("system", "registry", "memory compression", "secure system")
 
-// ProtectedProcess reports whether image is one of the Windows processes ABA
+// ProtectedProcess reports whether image is one of the Windows processes Decoyline
 // must never freeze. The name alone doesn't count: a stealer calling itself
 // svchost.exe in your Temp folder would otherwise be untouchable. It has to be
 // the real file, in the folder Windows keeps it in (which only administrators
@@ -198,7 +198,7 @@ func (c *Classifier) byLocation(image, name string, pid uint32, loc location, si
 		}
 		if sig == nil || sig.NotItsDoing() {
 			// (Not checked yet, or couldn't be for reasons that say nothing
-			// about the file: a slow disk after an update, ABA too busy.
+			// about the file: a slow disk after an update, Decoyline too busy.
 			// Where only administrators can put a program, that's not held
 			// against it.)
 			return Verdict{Tier: config.TierWarn, Reasons: []string{"program inside the Windows folder", sigNote}}
@@ -411,7 +411,7 @@ const maxGoBetweens = 4
 // (its launcher: the first one up its chain that isn't a go-between): one
 // with no valid signature in a folder you can write to makes the read
 // critical. Anything less clear-cut says nothing (false): the launcher
-// can't be told (it has exited and ABA's record of what started what can't
+// can't be told (it has exited and Decoyline's record of what started what can't
 // say for sure, see Ancestors), it's signed, it's in Program Files or the
 // Windows folder (only an administrator can have put it there), it's a
 // script launcher pip or uv made, or one of your rules trusts it.
@@ -477,7 +477,7 @@ func (c *Classifier) byLauncher(name string, pid uint32, bait Bait, sigNote stri
 		}
 		return v, ok
 	}
-	return Verdict{}, false // started by something that has exited, or by nothing ABA can see
+	return Verdict{}, false // started by something that has exited, or by nothing Decoyline can see
 }
 
 // skipPrompt are the parts of Windows that run a program as administrator
@@ -528,7 +528,7 @@ func surrogateHosts(cmdline string) string {
 // runtimes on the way). The surrogate must be Windows' own (System32 or
 // SysWOW64, signed by Microsoft), and what it hosts known: from its command
 // line, read while it ran (procinfo.Ancestor.CmdLine). Not known (it
-// couldn't be read in time, or an older ABA's record): nothing is assumed.
+// couldn't be read in time, or an older Decoyline's record): nothing is assumed.
 func (c *Classifier) bySkipPrompt(name string, a procinfo.Ancestor, n string, loc location, through []string, sigNote string) (Verdict, bool) {
 	if n != "dllhost.exe" || loc != locSystem || a.CmdLine == "" {
 		return Verdict{}, false
@@ -613,10 +613,10 @@ func (c *Classifier) judgeLauncher(name string, a procinfo.Ancestor, loc locatio
 	case sig.Signed:
 		what = "a program whose signature doesn't check out"
 	case sig.Unknown:
-		what = "a program whose signature ABA couldn't check in time"
+		what = "a program whose signature Decoyline couldn't check in time"
 	case a.Exited && strings.HasPrefix(sig.Error, "not checked: "):
 		// (Its file deleted, most likely: a fake app cleaning up after itself.)
-		what = "a program ABA couldn't check any more (taken as unsigned)"
+		what = "a program Decoyline couldn't check any more (taken as unsigned)"
 	}
 	by := filepath.Base(a.Image)
 	if len(through) > 0 {
@@ -629,7 +629,7 @@ func (c *Classifier) judgeLauncher(name string, a procinfo.Ancestor, loc locatio
 		name + " was started by " + by + ", " + what + " in " + userFolder(a.Image) + " (" + shortDir(a.Image) + "): typical of stealers disguised as games, movie apps and tools",
 		sigNote, filepath.Base(a.Image) + ": " + sig.String()}}
 	if a.Exited {
-		// (Found in ABA's record of process starts: see Verdict.ExitedStarter.)
+		// (Found in Decoyline's record of process starts: see Verdict.ExitedStarter.)
 		s := a
 		v.ExitedStarter = &s
 	} else if a.PID != 0 && a.CreateTime != 0 {
@@ -757,7 +757,7 @@ func PinPath(image string) string { return image }
 // (only Linux sees programs through a container's view: toolbox_linux.go).
 func LiveView(pid uint32, image string) string { return "" }
 
-// unconfirmedStarter says a program up the chain is named only on ABA's
+// unconfirmedStarter says a program up the chain is named only on Decoyline's
 // record's start reports: why it isn't confirmed (the kernel's own record
 // of process starts wasn't running, or doesn't say so), and that nothing
 // was done to it. The same words as the engine's other traps.
@@ -768,7 +768,7 @@ func (c *Classifier) unconfirmedStarter(a procinfo.Ancestor) string {
 	}
 	why := "the system's own record of program starts doesn't confirm it"
 	if c.StartsUnchecked != nil && c.StartsUnchecked() {
-		why = "the system's own record of program starts wasn't running, so ABA couldn't check it"
+		why = "the system's own record of program starts wasn't running, so Decoyline couldn't check it"
 	}
-	return "what started it, unconfirmed: ABA's record of program starts names " + what + ", but " + why + ". Named only: nothing was done to it"
+	return "what started it, unconfirmed: Decoyline's record of program starts names " + what + ", but " + why + ". Named only: nothing was done to it"
 }

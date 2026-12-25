@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // A bait you chose to hide is planted hidden, stays hidden (put back hidden
@@ -41,7 +41,7 @@ func TestHiddenBait(t *testing.T) {
 		t.Fatalf("planted: Hidden %v, HiddenAll %v", bs.Hidden, HiddenAll(bs))
 	}
 	// Hiding isn't an edit: the health check finds nothing to put right,
-	// and it's still ABA's file as ABA left it.
+	// and it's still Decoyline's file as Decoyline left it.
 	if probs := Check(bs); len(probs) != 0 {
 		t.Fatalf("hidden bait checked as %+v", probs)
 	}
@@ -82,7 +82,7 @@ func TestHiddenBait(t *testing.T) {
 		t.Fatalf("put back, checked as %+v", probs)
 	}
 
-	// Switched off: shown again, and ABA forgets it hid it.
+	// Switched off: shown again, and Decoyline forgets it hid it.
 	off := spec
 	off.Hide = false
 	if ch, err := KeepHidden(bs, off, u); !ch || err != nil || bs.Hidden {
@@ -103,7 +103,7 @@ func TestHiddenBait(t *testing.T) {
 	if ch, err := KeepHidden(bs, off, u); ch || err != nil {
 		t.Fatalf("never chosen: %v %v", ch, err)
 	}
-	hidden(true, "hidden by you, never chosen in ABA")
+	hidden(true, "hidden by you, never chosen in Decoyline")
 	newFS(u).setHidden(p, false)
 
 	// Removed while hidden: nothing of it left (on Linux, not its name on
@@ -154,7 +154,7 @@ func TestHideOnlyHideable(t *testing.T) {
 		}
 	}
 
-	// A file of yours (made a bait, not by ABA) is never hidden.
+	// A file of yours (made a bait, not by Decoyline) is never hidden.
 	dir := t.TempDir()
 	mine := filepath.Join(dir, "mine.txt")
 	os.WriteFile(mine, []byte("x"), 0o600)

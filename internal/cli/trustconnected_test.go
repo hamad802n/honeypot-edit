@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/remotelive"
-	"github.com/vulnix0x4/a-better-antivirus/internal/respond"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/remotelive"
+	"decoyline/internal/respond"
 )
 
 // Round 6 (the fifth re-check's Q4c): "It's mine", "It's mine" on several

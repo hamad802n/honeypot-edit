@@ -1,6 +1,6 @@
 package firstseen
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+import "decoyline/internal/safefile"
 
 // Mark is the file at path's identity and change journal number, reached
 // the safe way (attributes only, no link followed, never waiting on an

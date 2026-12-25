@@ -20,14 +20,14 @@ package classify
 // another app's saved logins. Your own files and developer logins are
 // what your own backup scripts and build tools hand to an archiver or a
 // signed command-line tool, started by a program of your own that's
-// unsigned as often as not: judged as before. Nor for a program ABA knows
+// unsigned as often as not: judged as before. Nor for a program Decoyline knows
 // the kind of (a browser, an editor, a sync or backup tool), which is
 // weighed by what it has a reason to touch (readers.go), or before its
 // signature is known (a browser of yours is never paused for this).
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // proxied are the kinds of secret a program reading for another is judged

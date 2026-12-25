@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Issue #81: where a Chromium browser's update snapshot copies a fake
@@ -69,8 +69,8 @@ func TestVersionName(t *testing.T) {
 	}
 }
 
-// Someone filling the Snapshots folder to make ABA look through it at
-// length: past MaxSnapshotFolders entries ABA doesn't look at all.
+// Someone filling the Snapshots folder to make Decoyline look through it at
+// length: past MaxSnapshotFolders entries Decoyline doesn't look at all.
 func TestSnapshotCopiesBounded(t *testing.T) {
 	ud := t.TempDir()
 	s := Spec{ID: "t-profile", Inside: func(config.UserInfo) string { return ud }, Host: func(config.UserInfo) []string { return nil }}

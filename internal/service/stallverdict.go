@@ -1,7 +1,7 @@
 package service
 
 // What paused, in a stall, said in plain words at the front of the stall
-// line, so that nobody has to read the numbers after it to know whether ABA
+// line, so that nobody has to read the numbers after it to know whether Decoyline
 // or the computer stopped; and counted (config.State.Stalls) for `aba
 // doctor` and the status.
 
@@ -9,15 +9,15 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // The verdicts' words (docs/test-runs/2026-12-10-stall.md), each with how
 // long, in seconds.
 var stallWords = map[string]string{
-	config.StallComputer: "the whole PC (or virtual machine) was paused for about %.0f s, not only ABA",
-	config.StallService:  "ABA's service was paused for about %.0f s while the PC kept running",
-	config.StallUnknown:  "ABA's service didn't run for about %.0f s; can't tell whether the whole PC was paused too",
+	config.StallComputer: "the whole PC (or virtual machine) was paused for about %.0f s, not only Decoyline",
+	config.StallService:  "Decoyline's service was paused for about %.0f s while the PC kept running",
+	config.StallUnknown:  "Decoyline's service didn't run for about %.0f s; can't tell whether the whole PC was paused too",
 }
 
 // stallEvidence is what a stall line knows.
@@ -46,7 +46,7 @@ func stallVerdict(e stallEvidence) (paused, why string) {
 		return config.StallComputer, fmt.Sprintf("its clock lost track: the wall clock moved %.1f s, the steady clock %.1f s", e.wall.Seconds(), e.mono.Seconds())
 	}
 	if e.watchOn && e.watchLate >= 2*time.Second && e.watchLate >= e.mono/2 {
-		return config.StallComputer, fmt.Sprintf("ABA's outside watch, a separate program, was held up %.1f s too", e.watchLate.Seconds())
+		return config.StallComputer, fmt.Sprintf("Decoyline's outside watch, a separate program, was held up %.1f s too", e.watchLate.Seconds())
 	}
 	if e.switchesKnown && e.perSec < 50 {
 		return config.StallComputer, fmt.Sprintf("hardly anything ran: %.0f thread switches a second", e.perSec)
@@ -62,7 +62,7 @@ func stallVerdict(e stallEvidence) (paused, why string) {
 		return config.StallService, fmt.Sprintf("the Go runtime itself stopped the service for at least %s", e.goStop.Round(time.Millisecond))
 	}
 	if e.watchOn {
-		return config.StallService, "ABA's outside watch, a separate program, ran on time"
+		return config.StallService, "Decoyline's outside watch, a separate program, ran on time"
 	}
 	return config.StallUnknown, "the outside watch is off (aba diagnose stalls on tells next time)"
 }
@@ -101,7 +101,7 @@ func stallPausedSay(paused string) string {
 	case config.StallComputer:
 		return "the whole PC was paused"
 	case config.StallService:
-		return "ABA's service alone was paused"
+		return "Decoyline's service alone was paused"
 	}
 	return "can't tell what paused"
 }

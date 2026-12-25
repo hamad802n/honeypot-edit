@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
 )
 
 type knownBad struct {

@@ -4,7 +4,7 @@ import (
 	"os"
 	"runtime"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // hint is where to change something, for a health check or a note in a
@@ -13,7 +13,7 @@ import (
 func hint(inApp, command string) string {
 	if runtime.GOOS == "windows" {
 		if _, err := os.Stat(paths.InstalledApp()); err == nil {
-			return "in ABA: " + inApp
+			return "in Decoyline: " + inApp
 		}
 	}
 	return "`" + command + "`"

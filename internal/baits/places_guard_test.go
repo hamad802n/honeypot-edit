@@ -16,10 +16,10 @@ import (
 	"unicode"
 )
 
-// The bait places stay out of the program: no string in ABA's Go code (nor
+// The bait places stay out of the program: no string in Decoyline's Go code (nor
 // in the app's pages) names where an app keeps its secrets, the way
 // bait-places.txt does. A program carrying that list is what antivirus
-// engines take for a password stealer: Kaspersky called ABA for macOS one
+// engines take for a password stealer: Kaspersky called Decoyline for macOS one
 // (HEUR:Trojan-PSW.OSX.Agent.b) while it carried it (places.go). Tests may
 // name them: they never go into a program.
 //

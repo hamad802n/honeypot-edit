@@ -7,16 +7,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
+	"decoyline/internal/baits"
 )
 
-// Final test phase (2026-12-15), false "read without ABA's watch seeing who
-// read it" alerts. Each case: the read ABA did see (or made itself) is no
+// Final test phase (2026-12-15), false "read without Decoyline's watch seeing who
+// read it" alerts. Each case: the read Decoyline did see (or made itself) is no
 // alert; the real unseen read next to it still is.
 
 // Mac line 1+ (Login Data, credentials.orig): the service's background check
 // checksums a bait to know a copy of it among what a caught program left;
-// the watch doesn't see ABA's own opens. Announced (baits.OwnRead), it's no
+// the watch doesn't see Decoyline's own opens. Announced (baits.OwnRead), it's no
 // alert; a read by anyone else before it still is.
 func TestOwnReadIsNotUnseen(t *testing.T) {
 	tr, files, reported := newTripFiles(t, "Login Data", "credentials.orig")
@@ -29,15 +29,15 @@ func TestOwnReadIsNotUnseen(t *testing.T) {
 	done()
 	recordsReads(t, files[0])
 	if got := append(*reported, tr.check()...); len(got) != 0 {
-		t.Fatalf("ABA's own read taken for an unseen one: %+v", got)
+		t.Fatalf("Decoyline's own read taken for an unseen one: %+v", got)
 	}
-	// The real case: read unseen, then ABA's own read of the same bait.
+	// The real case: read unseen, then Decoyline's own read of the same bait.
 	readFile(t, files[1])
 	done = baits.OwnRead(files[1])
 	readFile(t, files[1])
 	done()
 	if got := append(*reported, tr.check()...); len(got) != 1 || got[0].Path != files[1] || got[0].Changed {
-		t.Fatalf("a read before ABA's own: %+v", got)
+		t.Fatalf("a read before Decoyline's own: %+v", got)
 	}
 }
 

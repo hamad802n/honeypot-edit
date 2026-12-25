@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // honeyOps is strikeOps with command lines.
@@ -132,8 +132,8 @@ func TestHoneyHostNoFalseAlarms(t *testing.T) {
 	}{
 		{name: "a name under no honey domain", pid: hyThief, host: "nas.marsh-zzzz.internal"},
 		{name: "a real name that only ends the same", pid: hyThief, host: "x" + hyDomain},
-		{name: "ABA's own process (its checks and writes of decoys)", pid: 1, host: "nas." + hyDomain},
-		{name: "a program ABA's service started (registered, own.go)", setup: func(e *Engine, o *honeyOps, p strikePaths) { e.RegisterOwn(hyThief, o.CreateTime(hyThief)) }, pid: hyThief, host: "nas." + hyDomain},
+		{name: "Decoyline's own process (its checks and writes of decoys)", pid: 1, host: "nas." + hyDomain},
+		{name: "a program Decoyline's service started (registered, own.go)", setup: func(e *Engine, o *honeyOps, p strikePaths) { e.RegisterOwn(hyThief, o.CreateTime(hyThief)) }, pid: hyThief, host: "nas." + hyDomain},
 		{name: "the system's search and indexing", pid: hyIndexer, host: "nas." + hyDomain},
 		{name: "a browser's preconnect or prediction, nobody driving it", pid: hyBrowser, host: "nas." + hyDomain},
 		{name: "a program that's gone", setup: func(e *Engine, o *honeyOps, p strikePaths) { delete(o.images, hyThief) }, pid: hyThief, host: "nas." + hyDomain},

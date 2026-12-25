@@ -29,7 +29,7 @@ const lookBack = 32
 // guard woke, a few ticks after the open; or up to lookBack ticks before it
 // on a busy PC) and never before the guard was armed. Nobody is named when
 // no such thread woke, when several programs woke at once (the event log
-// still catches whichever reads), or when it's ABA itself (self).
+// still catches whichever reads), or when it's Decoyline itself (self).
 func capBlame(before, after []Thread, tick, armed, self uint32) []uint32 {
 	if before == nil || after == nil {
 		return nil

@@ -14,13 +14,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // devStores are the person's developer key stores here, one per kind, in
@@ -46,7 +46,7 @@ func devRead(st baits.Store, pid uint32, image string, at time.Time) *detect.Acc
 	return oa
 }
 
-// devOps gives the fake system command lines, and ABA's record of what
+// devOps gives the fake system command lines, and Decoyline's record of what
 // started what (rec: by pid).
 type devOps struct {
 	*realOps
@@ -132,7 +132,7 @@ func TestDevKeysBurstFromDownloadsIsFrozen(t *testing.T) {
 		t.Fatalf("verdict %+v (real %+v)", a.Verdict, m)
 	}
 	r := a.Verdict.Reasons[0]
-	want := "It read your SSH keys, AWS keys and Google Cloud keys within a second. A program from your Downloads folder going through several kinds of developer keys at once is what a stealer does, so ABA froze it and cut its internet. It read them first: revoke each of them and make new ones"
+	want := "It read your SSH keys, AWS keys and Google Cloud keys within a second. A program from your Downloads folder going through several kinds of developer keys at once is what a stealer does, so Decoyline froze it and cut its internet. It read them first: revoke each of them and make new ones"
 	if r != want {
 		t.Errorf("reason\n%q\nwant\n%q", r, want)
 	}

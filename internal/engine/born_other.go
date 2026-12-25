@@ -5,7 +5,7 @@ package engine
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
+	"decoyline/internal/classify"
 )
 
 // fileBorn is when the file at path arrived, read the way the classifier

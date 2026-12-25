@@ -8,8 +8,8 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/paths"
+	"decoyline/internal/sysenv"
 )
 
 // Windows' list of installed programs (Settings > Apps, the old "Programs

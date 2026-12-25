@@ -19,7 +19,7 @@ func ScannerToolFolder(image string) bool {
 // for (procinfo.ForeignCode, as a backup's start is checked).
 func (c *Classifier) scannerLibraryWhy(pid uint32, _, _ string) string {
 	if view.Foreign == nil {
-		return "ABA can't see the code it runs"
+		return "Decoyline can't see the code it runs"
 	}
 	if f, _ := view.Foreign(pid); f != "" {
 		return "it runs code from " + f + ", a library nobody vouches for"

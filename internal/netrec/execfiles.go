@@ -48,7 +48,7 @@ const (
 )
 
 // ExecUnseen records that the process pid, running at at, started running
-// a program the record couldn't see (it had ended before ABA looked at it).
+// a program the record couldn't see (it had ended before Decoyline looked at it).
 // comm is the short name the process gave itself, "" if none: shown as a
 // hint, never taken for its program (any program can call itself anything).
 // The process is no longer taken to run what it ran before (see Lineage);

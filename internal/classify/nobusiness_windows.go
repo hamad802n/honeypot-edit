@@ -18,7 +18,7 @@ package classify
 // ones with a reason to are judged before this, or aren't touched: Windows
 // Search and Defender (built in), Windows' services and backup (session 0),
 // File Explorer (the file manager: you copying your folders) and the
-// preview pane and thumbnails (prevhost, the COM surrogate), a program ABA
+// preview pane and thumbnails (prevhost, the COM surrogate), a program Decoyline
 // knows the kind of (Notepad, Edge: readers.go), one run as administrator
 // (left as before: an administrator's tools are judged by what they did,
 // from the event log), and a bait you opened yourself (double-clicked in
@@ -28,9 +28,9 @@ package classify
 import (
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/provenance"
 )
 
 // shellHelpers are the parts of Windows that open files for File Explorer

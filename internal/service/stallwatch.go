@@ -1,7 +1,7 @@
 package service
 
 // The stall watch from outside (package stallwatch): `aba stall-watch`, a
-// small process of ABA's own the service starts and sends each heartbeat
+// small process of Decoyline's own the service starts and sends each heartbeat
 // to. It notices while the service is stalled (the service's own stall
 // line can only say so afterwards) and writes down what it sees from
 // outside to stall-watch.txt next to service.log; and it tells the service
@@ -13,7 +13,7 @@ package service
 // process running all the time is one more thing an update, an uninstall or
 // another antivirus can trip over, so normal installs don't have it.
 //
-// When it's on, it never keeps ABA's files from being replaced or removed:
+// When it's on, it never keeps Decoyline's files from being replaced or removed:
 //   - the service ends it (closes its input, waits for it to exit, ends it
 //     if it doesn't within stallWatchStop) when the watch is switched off and
 //     when the service stops, which every update and uninstall does first;
@@ -22,7 +22,7 @@ package service
 //     being renamed, and install's copyInto renames the old aba.exe aside
 //     (aba.exe.old-N, deleted at the next restart) before putting the new one
 //     in place, as it does for an alert window left open; uninstall ends
-//     every program running from ABA's folder (stopProgramsIn) before it
+//     every program running from Decoyline's folder (stopProgramsIn) before it
 //     deletes it. On macOS and Linux a running program's file can be
 //     replaced and removed at any time.
 
@@ -35,8 +35,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/stallwatch"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/stallwatch"
 )
 
 func stallWatchFile() string { return stallwatch.File() }

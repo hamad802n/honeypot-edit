@@ -15,12 +15,12 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // The fake stealer for `aba test` runs from your Temp folder, where real ones
 // do. But `aba test` runs as administrator, and Temp is yours to write to: a
-// program running as you could swap that file between ABA writing it and
+// program running as you could swap that file between Decoyline writing it and
 // starting it, and have its own code started with admin rights.
 //
 // So the file gets a name nobody can guess, is created fresh, is checked
@@ -119,7 +119,7 @@ func launchCopy(self []byte, sid string, gated bool, args ...string) (*testReade
 	var again windows.ByHandleFileInformation
 	if err := windows.GetFileInformationByHandle(lock, &again); err != nil || again.VolumeSerialNumber != made.VolumeSerialNumber ||
 		again.FileIndexHigh != made.FileIndexHigh || again.FileIndexLow != made.FileIndexLow || again.NumberOfLinks != 1 {
-		windows.CloseHandle(lock) // (not deleted: it isn't the file ABA made)
+		windows.CloseHandle(lock) // (not deleted: it isn't the file Decoyline made)
 		return nil, fmt.Errorf("%s was replaced by another program before it could be started: not running it", path)
 	}
 	r := &testReader{Path: path, lock: lock, gated: gated}

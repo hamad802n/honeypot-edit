@@ -1,15 +1,15 @@
 package engine
 
-// ABA itself (V03, round 3; docs/typed-and-budget.md "ABA's own program"):
+// Decoyline itself (V03, round 3; docs/typed-and-budget.md "Decoyline's own program"):
 // the running service process (SelfPID) and the programs it starts and
 // registers here (RegisterOwn: by process number and start time, in
 // memory only), such as the verified new version it hands an update to.
-// Never a file: a copy of ABA's program, byte for byte, anywhere, is judged
+// Never a file: a copy of Decoyline's program, byte for byte, anywhere, is judged
 // like any program (a same-user program can start one suspended and put
-// its own code in it). Nothing else gets ABA's pass.
+// its own code in it). Nothing else gets Decoyline's pass.
 //
-// (Ops.IsSelf, "same file as ABA", stays only where ABA would otherwise
-// blocklist or quarantine its own file, which would stop ABA itself, and
+// (Ops.IsSelf, "same file as Decoyline", stays only where Decoyline would otherwise
+// blocklist or quarantine its own file, which would stop Decoyline itself, and
 // for the words of a log line; it never lets a process go.)
 
 import (
@@ -17,7 +17,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 type ownKey struct {
@@ -32,10 +32,10 @@ type ownBook struct {
 }
 
 // RegisterOwn records that the service started pid (which started at ct,
-// the system's own start time for it): ABA's own from now on, for as long
+// the system's own start time for it): Decoyline's own from now on, for as long
 // as that process runs. The service calls it right after starting the
 // program, before it can have done anything worth judging (a program it
-// starts runs ABA's own verified file: the new version of an update, ABA's
+// starts runs Decoyline's own verified file: the new version of an update, Decoyline's
 // stall watch, its restart).
 func (e *Engine) RegisterOwn(pid uint32, ct int64) {
 	if pid == 0 || ct == 0 {
@@ -52,13 +52,13 @@ func (e *Engine) RegisterOwn(pid uint32, ct int64) {
 	e.own.procs[ownKey{pid, ct}] = true
 }
 
-// Own reports whether the running process pid is ABA itself (own.go).
+// Own reports whether the running process pid is Decoyline itself (own.go).
 func (e *Engine) Own(pid uint32) bool { return e.ownPID(pid) }
 
-// OwnAt reports whether pid, which started at ct, is ABA itself.
+// OwnAt reports whether pid, which started at ct, is Decoyline itself.
 func (e *Engine) OwnAt(pid uint32, ct int64) bool { return e.isOwn(pid, ct) }
 
-// isOwn reports whether pid, which started at ct, is ABA itself: the
+// isOwn reports whether pid, which started at ct, is Decoyline itself: the
 // service, a program the service registered, or the WebView2 that the
 // registered app shows its screens in, or the installed app opened through
 // UAC and its WebView2 (ownwebview.go).
@@ -99,9 +99,9 @@ func (e *Engine) ownPID(pid uint32) bool {
 	return e.isOwn(pid, e.Ops.CreateTime(pid))
 }
 
-// selfFile reports whether image is the very file the running ABA runs
-// (its path, not only its content): the one file ABA must never cut off
-// from the network, put on the blocklist or blame. A copy of ABA's
+// selfFile reports whether image is the very file the running Decoyline runs
+// (its path, not only its content): the one file Decoyline must never cut off
+// from the network, put on the blocklist or blame. A copy of Decoyline's
 // program elsewhere, byte for byte, is judged like any file (re-check 4:
 // a copy kept off the network cut by its content alone).
 func (e *Engine) selfFile(image string) bool {
@@ -112,7 +112,7 @@ func (e *Engine) selfFile(image string) bool {
 	return self != "" && (paths.Same(image, self) || paths.Same(realPath(image), realPath(self)))
 }
 
-// selfExe is the running ABA's own program (a variable for the tests).
+// selfExe is the running Decoyline's own program (a variable for the tests).
 var selfExe = func() string {
 	p, err := os.Executable()
 	if err != nil {

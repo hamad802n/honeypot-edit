@@ -2,7 +2,7 @@
 
 package baits
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/config"
+import "decoyline/internal/config"
 
 // Only Windows has a registry: a bait sets no values elsewhere (the bait
 // places file allows "registry" lines only in Windows' part).

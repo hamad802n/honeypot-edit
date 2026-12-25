@@ -2,7 +2,7 @@
 
 package service
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/classify"
+import "decoyline/internal/classify"
 
 // recipeShell reports whether a shell handed its code on its command line
 // (img, args: sh -c 'cat …') is one line of a script file's run: started

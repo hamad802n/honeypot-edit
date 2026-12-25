@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/provenance"
 )
 
 // The final Mac test's check 4: answers that didn't last.
@@ -56,7 +56,7 @@ func TestARuleCoversItsOwnThreeKinds(t *testing.T) {
 	}
 }
 
-// ./deploy.sh typed in ~/proj, bash gone before ABA looked: the script is
+// ./deploy.sh typed in ~/proj, bash gone before Decoyline looked: the script is
 // ~/proj/deploy.sh (the folder it was started in), never "/deploy.sh";
 // with no folder known, none is named.
 func TestARelativeScriptIsNamedFromItsFolder(t *testing.T) {

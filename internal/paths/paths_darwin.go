@@ -1,11 +1,11 @@
 package paths
 
-// Where ABA lives on macOS. Like on Windows and Linux it goes by a neutral
+// Where Decoyline lives on macOS. Like on Windows and Linux it goes by a neutral
 // name ("File Access Monitor"), in the folder macOS keeps such things in.
 //
 // The program is an app bundle that never shows a window. It's a bundle so
 // that it gets a name and a place in System Settings' Full Disk Access list,
-// which ABA needs (see svcctl_darwin.go): the service runs Apple's eslogger,
+// which Decoyline needs (see svcctl_darwin.go): the service runs Apple's eslogger,
 // and macOS only lets a program with Full Disk Access do that.
 
 import (
@@ -45,30 +45,30 @@ const (
 	BundleID = "com.fileaccessmonitor.service"
 )
 
-// SupportDir holds everything of ABA's: the app and its data. Only root can
+// SupportDir holds everything of Decoyline's: the app and its data. Only root can
 // write there.
 func SupportDir() string { return "/Library/Application Support/" + ServiceDisplayName }
 
 // AppBundle is the program as macOS sees it.
 func AppBundle() string { return filepath.Join(SupportDir(), ServiceDisplayName+".app") }
 
-// ServiceLink and CheckLink are links to the programs ABA's launchd jobs
-// run (the service's program, and /bin/sh for the "ABA isn't running"
+// ServiceLink and CheckLink are links to the programs Decoyline's launchd jobs
+// run (the service's program, and /bin/sh for the "Decoyline isn't running"
 // check). System Settings › Login Items names a job by the file name of its
 // program, unless the program carries a Developer ID: through these links
-// it says "ABA" rather than "famsvc" and "sh". macOS still runs, and grants
-// Full Disk Access to, the program the link points to. Both are named "ABA":
+// it says "Decoyline" rather than "famsvc" and "sh". macOS still runs, and grants
+// Full Disk Access to, the program the link points to. Both are named "Decoyline":
 // the check's link sits in a folder of its own (CheckLinkDir), as macOS's
-// "Background Items Added" notice cuts a longer name ("ABA check" read
-// "ABA C"). OldCheckLink is where earlier versions put it.
-func ServiceLink() string  { return filepath.Join(SupportDir(), "ABA") }
+// "Background Items Added" notice cuts a longer name ("Decoyline check" read
+// "Decoyline C"). OldCheckLink is where earlier versions put it.
+func ServiceLink() string  { return filepath.Join(SupportDir(), "Decoyline") }
 func CheckLinkDir() string { return filepath.Join(SupportDir(), "Check") }
-func CheckLink() string    { return filepath.Join(CheckLinkDir(), "ABA") }
-func OldCheckLink() string { return filepath.Join(SupportDir(), "ABA check") }
+func CheckLink() string    { return filepath.Join(CheckLinkDir(), "Decoyline") }
+func OldCheckLink() string { return filepath.Join(SupportDir(), "Decoyline check") }
 
 // AppBundlePath is the desktop app, where people look for apps. The bundle
 // and everything in it are root's.
-func AppBundlePath() string { return "/Applications/ABA.app" }
+func AppBundlePath() string { return "/Applications/Decoyline.app" }
 
 func installedApp() string { return filepath.Join(AppBundlePath(), "Contents", "MacOS", AppExe) }
 
@@ -110,7 +110,7 @@ func FileID(p string) (string, bool) {
 func FileIDOf(dev, ino uint64) string { return fmt.Sprintf("%x:%x", dev, ino) }
 
 // OpenRegular opens the ordinary file at p for reading, and nothing else:
-// not a device, a pipe or a socket, wherever links on the way lead. ABA runs
+// not a device, a pipe or a socket, wherever links on the way lead. Decoyline runs
 // as root, and a name in your folders can be made to lead to a device or a
 // pipe that never answers. The links are followed here, without opening
 // anything; then the place they lead to is opened refusing any link on the
@@ -154,6 +154,6 @@ func PlaceLink(link, target string) error {
 	return nil
 }
 
-// ScreenReaderFile is Linux only (screen readers reach ABA's window here
+// ScreenReaderFile is Linux only (screen readers reach Decoyline's window here
 // as they do any app's): "".
 func ScreenReaderFile() string { return "" }

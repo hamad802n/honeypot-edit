@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // swapOps is remoteOps with command lines.

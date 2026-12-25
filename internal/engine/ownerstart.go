@@ -11,13 +11,13 @@ package engine
 //     person typed the command into, by the classifier's strict test, or a
 //     coding agent's own process) or an installed app (a third party's
 //     signed program in a folder only an administrator writes, not a
-//     terminal), is something ABA vouches for (vouchedLink);
+//     terminal), is something Decoyline vouches for (vouchedLink);
 //   - judged as that program's own read when a program nothing vouches for
 //     is in that chain: the first one above the owner (its first look a
 //     warning, then held: the same budget as if it had opened the file
 //     itself); a helper the store's tool started for whoever asked it
 //     (gpg-agent, a credential helper) is credited the same way, through
-//     the chain ABA can see (an agent started long before by something
+//     the chain Decoyline can see (an agent started long before by something
 //     else is that something's: see the limits in the rule's doc);
 //   - judged as any reader when neither (a scheduled job, a terminal
 //     nobody typed in: tmux new -d, a hidden console): the careful default.
@@ -27,10 +27,10 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // ownerCredit is ownerStarter's answer.
@@ -43,7 +43,7 @@ type ownerCredit struct {
 	// its limit (starterask.go).
 	ask *starterAsk
 	// unknown: what started it can't be known (its parent went away and
-	// ABA's record didn't see its start): counted with every such read of
+	// Decoyline's record didn't see its start): counted with every such read of
 	// this account together, as one stranger (round 6, re-check 5).
 	unknown bool
 	how     string // in words, for the log
@@ -77,7 +77,7 @@ func (e *Engine) chainCredit(cls *classify.Classifier, v classify.Verdict, pid u
 	chain, _ = reportSure(chain)
 	if len(chain) == 0 && pid != 0 {
 		// (Its parent gone, and no record of what started it.)
-		return ownerCredit{unknown: true, how: "started by something ABA couldn't see (its parent went away)"}
+		return ownerCredit{unknown: true, how: "started by something Decoyline couldn't see (its parent went away)"}
 	}
 	homes := e.homes()
 	var unvouched *procinfo.Ancestor // the first program nothing vouches for above the owner (not from where stealers come)
@@ -187,19 +187,19 @@ func (e *Engine) chainCredit(cls *classify.Classifier, v classify.Verdict, pid u
 			if e.fromDrop(cls, chain[i-1].Image) {
 				return byIt(chain[i-1])
 			}
-			break // (a job whose entry ABA can't read: the careful default)
+			break // (a job whose entry Decoyline can't read: the careful default)
 		}
 		if reparenter(a) && a.Unconfirmed && unvouched == nil {
-			// (Its parent went away, and ABA's record didn't see what
+			// (Its parent went away, and Decoyline's record didn't see what
 			// started it: not nobody's. Every such read of this account is
 			// one stranger's.)
-			return ownerCredit{unknown: true, how: "started by something ABA couldn't see (its parent went away)"}
+			return ownerCredit{unknown: true, how: "started by something Decoyline couldn't see (its parent went away)"}
 		}
 	}
 	if unvouched != nil {
 		return byIt(*unvouched)
 	}
-	return ownerCredit{how: "started by nothing ABA vouches for (no typed terminal, agent, scheduled job or installed app above it)"}
+	return ownerCredit{how: "started by nothing Decoyline vouches for (no typed terminal, agent, scheduled job or installed app above it)"}
 }
 
 // strangerAbove is the first program above a per-user app (above: its
@@ -316,7 +316,7 @@ func (e *Engine) agentCredit(cls *classify.Classifier, image, user string) (owne
 }
 
 // vouchedLink reports whether a program between an owner and its session
-// is one ABA vouches for: the system's own, one where only an
+// is one Decoyline vouches for: the system's own, one where only an
 // administrator puts programs, one a package manager of yours installed
 // (by its record), node from a node version manager in your home, or a
 // signed one. (A script is its interpreter's to run: a script the person
@@ -363,9 +363,9 @@ var perUserApps = map[string][]string{
 }
 
 // perUserApp reports whether image is an app installed just for you,
-// whose maker's signature ABA verifies: on Windows a publisher's valid
+// whose maker's signature Decoyline verifies: on Windows a publisher's valid
 // signature, on macOS an Apple-issued Developer ID (a team in the
-// signer's name; never ad hoc). Linux has none ABA can verify (no
+// signer's name; never ad hoc). Linux has none Decoyline can verify (no
 // signatures on programs; a Flatpak or Toolbox install in your home has
 // only records you can write): there the question is the way.
 func perUserApp(image string, sig provenance.Result, homes []string) bool {

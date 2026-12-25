@@ -11,11 +11,11 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Creating "Discord\Update.exe" takes no admin rights. An empty or unsigned
-// file there used to make ABA retire its Discord decoy within five minutes:
+// file there used to make Decoyline retire its Discord decoy within five minutes:
 // plant a handful of those, wait, and most tripwires removed themselves.
 func TestFakeAppMarkerIsNotAnInstall(t *testing.T) {
 	u := testUser(t)
@@ -247,7 +247,7 @@ func TestIndexingMatchesTheFolder(t *testing.T) {
 func unsafePointer(d *windows.Win32FileAttributeData) unsafe.Pointer { return unsafe.Pointer(d) }
 
 // An install made by an older version, after the upgrade: the baits it
-// planted are brought in line without ABA then thinking someone changed them.
+// planted are brought in line without Decoyline then thinking someone changed them.
 func TestBlendUpgradesAnOlderInstall(t *testing.T) {
 	u := testUser(t)
 	u.DecoyBrowser = "vivaldi"
@@ -320,6 +320,6 @@ func TestBlendUpgradesAnOlderInstall(t *testing.T) {
 	os.WriteFile(mine, []byte("the real app's data now"), 0o644)
 	Blend(bs, viv, u, g)
 	if b, _ := os.ReadFile(mine); string(b) != "the real app's data now" {
-		t.Fatal("Blend rewrote a file that was no longer ABA's")
+		t.Fatal("Blend rewrote a file that was no longer Decoyline's")
 	}
 }

@@ -13,17 +13,17 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/logx"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/logx"
+	"decoyline/internal/paths"
+	"decoyline/internal/winsec"
 )
 
 // The data folder is C:\ProgramData\FileAccessMonitor, and anyone may make a
 // folder in C:\ProgramData. So a program running as a standard user could
-// make that folder before ABA is installed (or after it's uninstalled,
+// make that folder before Decoyline is installed (or after it's uninstalled,
 // before it's installed again): a folder of its own (whose owner can always
-// change who may read and write it: ABA's settings, secrets and records
-// included), or a junction to a folder elsewhere (ABA, as SYSTEM, would then
+// change who may read and write it: Decoyline's settings, secrets and records
+// included), or a junction to a folder elsewhere (Decoyline, as SYSTEM, would then
 // write its files there and lock that folder's permissions down).
 //
 // claimDir looks at who owns the folder that's there:
@@ -32,12 +32,12 @@ import (
 //     is, and made the Administrators group's;
 //   - anyone else, or a junction or link, or a file: it's moved aside
 //     (renamed: nothing in it is read or deleted), a new one made, and the
-//     service's log and `aba doctor` say so. That includes an account ABA
+//     service's log and `aba doctor` say so. That includes an account Decoyline
 //     can't check (deleted since, a domain account whose domain can't be
 //     reached right now, a work or school account): what's in a folder
 //     isn't safe to use unless an administrator made it. Its maker could
 //     have put settings in it (programs to trust, alerts sent to them),
-//     links inside it to where ABA's writes would land, or still hold it
+//     links inside it to where Decoyline's writes would land, or still hold it
 //     open to add those later, whatever is done to the folder's owner and
 //     permissions now. (Older versions never set the folder's owner, so
 //     it's whoever made it: usually the Administrators group, or with User
@@ -78,7 +78,7 @@ func claimDir(dir string) error {
 				continue // something made it meanwhile: looked at again
 			}
 			if err == nil && movedTo != "" {
-				dataDirNote(dir, fmt.Sprintf("The data folder %s %s: it was moved aside to %s (nothing in it was read or deleted), and ABA started again in a new one, with its default settings. If it was yours, an administrator can look at what's in it; delete it once you have.", dir, why, movedTo))
+				dataDirNote(dir, fmt.Sprintf("The data folder %s %s: it was moved aside to %s (nothing in it was read or deleted), and Decoyline started again in a new one, with its default settings. If it was yours, an administrator can look at what's in it; delete it once you have.", dir, why, movedTo))
 			}
 			return err
 		}
@@ -103,7 +103,7 @@ func claimDir(dir string) error {
 			return nil
 		}
 		windows.CloseHandle(h)
-		// Opened again to be moved (only now: ABA's own folder may be open in
+		// Opened again to be moved (only now: Decoyline's own folder may be open in
 		// a program that doesn't let it be), and looked at again on that
 		// handle: what's moved is what was found wanting.
 		if h, err = openItself(dir, windows.DELETE); err == nil {
@@ -119,10 +119,10 @@ func claimDir(dir string) error {
 			continue
 		}
 		if err != nil {
-			return fmt.Errorf("%s %s, and couldn't be moved aside (%w): ABA won't use it; an administrator can delete it", dir, why, err)
+			return fmt.Errorf("%s %s, and couldn't be moved aside (%w): Decoyline won't use it; an administrator can delete it", dir, why, err)
 		}
 	}
-	return fmt.Errorf("%s %s, and keeps being made again: ABA won't use it", dir, why)
+	return fmt.Errorf("%s %s, and keeps being made again: Decoyline won't use it", dir, why)
 }
 
 // dataDirNote puts line in the service's log in dir (the data folder).
@@ -195,7 +195,7 @@ func judge(h windows.Handle) (verdict, string) {
 	}
 	switch {
 	case t.Attributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0:
-		return theirs, "is a junction or link (ABA never makes one)"
+		return theirs, "is a junction or link (Decoyline never makes one)"
 	case t.Attributes&windows.FILE_ATTRIBUTE_DIRECTORY == 0:
 		return theirs, "isn't a folder"
 	}
@@ -239,7 +239,7 @@ func judgeOwner(o *windows.SID) (verdict, string) {
 	// Windows' installer owns is kept: an account's own folder may be
 	// anyone's doing (SetFirstInstall).
 	if firstInstall.Load() {
-		return theirs, "was made by " + who + ", and on a first install ABA only keeps a folder SYSTEM or the Administrators group made"
+		return theirs, "was made by " + who + ", and on a first install Decoyline only keeps a folder SYSTEM or the Administrators group made"
 	}
 	// Windows' own service accounts: never administrators.
 	for _, w := range []windows.WELL_KNOWN_SID_TYPE{windows.WinLocalServiceSid, windows.WinNetworkServiceSid} {
@@ -381,7 +381,7 @@ func renameHandle(h windows.Handle, to string) error {
 // MoveDataDirAside renames the data folder (as itself: a junction or link
 // is moved, not followed; nothing in it is read or deleted) to
 // <data folder><movedAsideMark><when>, for a first install that can't show
-// the folder is an earlier ABA's (install.FreshDataDir). It returns where
+// the folder is an earlier Decoyline's (install.FreshDataDir). It returns where
 // it went ("": there was none).
 func MoveDataDirAside() (string, error) { return moveAside(paths.DataDir()) }
 

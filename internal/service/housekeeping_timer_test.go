@@ -9,8 +9,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/platform"
+	"decoyline/internal/safefile"
 )
 
 func TestHousekeepingTimers(t *testing.T) {

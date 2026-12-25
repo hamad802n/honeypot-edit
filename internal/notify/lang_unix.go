@@ -16,5 +16,5 @@ func appPrefsFile() string {
 	if err != nil || u.HomeDir == "" || u.HomeDir == "/" {
 		return ""
 	}
-	return filepath.Join(u.HomeDir, prefsConfigDir, "ABA", "app-prefs.json")
+	return filepath.Join(u.HomeDir, prefsConfigDir, "Decoyline", "app-prefs.json")
 }

@@ -3,8 +3,8 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
 )
 
 // The judge's side of a flood (the engine is the same on every system; only

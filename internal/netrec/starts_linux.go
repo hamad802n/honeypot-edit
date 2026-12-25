@@ -4,7 +4,7 @@ package netrec
 // from the kernel's process connector (a netlink socket root can ask for
 // every fork and exit). Linux keeps no such record itself: once a parent
 // exits, its children are handed to init (or a "subreaper") and nothing
-// says who started them. ABA needs to know that to freeze what a caught
+// says who started them. Decoyline needs to know that to freeze what a caught
 // program left running behind it (engine's detached.go).
 //
 // Its times are since this boot (CLOCK_BOOTTIME), the scale /proc gives a
@@ -22,7 +22,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 const (
@@ -140,7 +140,7 @@ func WatchStartsSeen(ctx context.Context, r *Record, logf func(string, ...any), 
 			r.Prune()
 		}
 	}
-	r.Stopped(sinceBoot(), "ABA's service is stopping")
+	r.Stopped(sinceBoot(), "Decoyline's service is stopping")
 	return ctx.Err()
 }
 

@@ -37,7 +37,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // Verify says who made the program (or script) at path.
@@ -76,14 +76,14 @@ type files struct {
 
 var systemFiles = files{resolve: filepath.EvalSymlinks, rootOnly: RootOnly, owner: Owner}
 
-// abaApp vouches for ABA's own desktop app in ABA's program folder
-// (paths.InstalledApp): `aba install` copies it there from ABA's package,
-// and ABA's signed updates replace it there, so no package lists that copy.
-// It's ABA's package's when that very path is the file (no other name, no
+// abaApp vouches for Decoyline's own desktop app in Decoyline's program folder
+// (paths.InstalledApp): `aba install` copies it there from Decoyline's package,
+// and Decoyline's signed updates replace it there, so no package lists that copy.
+// It's Decoyline's package's when that very path is the file (no other name, no
 // other folder), it and every folder to it are root's alone, and a package
 // owns the packaged app (paths.PackagedApp), root's alone too. Never by the
 // program's name or its contents: a copy anywhere else is judged like any
-// other program. (Without this, ABA judged its own app as a program that had
+// other program. (Without this, Decoyline judged its own app as a program that had
 // just arrived where installed software goes, and froze it when the toolkit
 // read a file in the home folder for it.)
 func abaApp(real string, fs files) (Result, bool) {
@@ -634,7 +634,7 @@ func apkOwner(dbFile string, names []string) string {
 	return ""
 }
 
-// rpmOwner asks rpm, whose database isn't a format ABA reads itself.
+// rpmOwner asks rpm, whose database isn't a format Decoyline reads itself.
 func rpmOwner(path string) string {
 	rpm := ""
 	for _, p := range []string{"/usr/bin/rpm", "/bin/rpm"} {

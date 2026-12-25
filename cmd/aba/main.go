@@ -6,9 +6,9 @@ package main
 import (
 	"os"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/cli"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/baits"
+	"decoyline/internal/cli"
+	"decoyline/internal/sysenv"
 )
 
 // Set by the release build: -ldflags "-X main.version=v0.1.0"
@@ -21,7 +21,7 @@ func main() {
 	// loads code, before anything reads it (package sysenv).
 	sysenv.CleanProcessIfElevated()
 	// Where the baits go: plain data next to the program, read once, before
-	// anything else (package baits: places.go). Without it ABA still runs,
+	// anything else (package baits: places.go). Without it Decoyline still runs,
 	// and doctor and the status say so.
 	baits.LoadPlaces()
 	cli.Version = version

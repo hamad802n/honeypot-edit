@@ -10,7 +10,7 @@ import (
 
 // An eslogger that was watching and is killed is started again at once, not
 // after a wait that doubles up to 32 s (test 2026-12-14: a few kills in a row
-// left ABA blind for 32 s). Killed over and over, the wait grows to 5 s at
+// left Decoyline blind for 32 s). Killed over and over, the wait grows to 5 s at
 // most. A start that fails keeps the doubling wait.
 func TestLoggerKilledIsRestartedAtOnce(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/sysenv"
 )
 
 func profiles() ([]Profile, error) {

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/people"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"decoyline/internal/config"
+	"decoyline/internal/people"
+	"decoyline/internal/platform"
 )
 
 // Choice is whom an install protects.
@@ -14,16 +14,16 @@ type Choice struct {
 	User config.UserInfo
 	// Note says why, when it isn't simply the person at this computer.
 	Note string
-	// Switched: ABA protected someone else until now, and moves to User
+	// Switched: Decoyline protected someone else until now, and moves to User
 	// (named outright by an administrator, or the other account is gone). Their
 	// baits are taken away and planted again in User's folders.
 	Switched bool
 }
 
-// Person is whom this install protects. Until ABA protects every account on
+// Person is whom this install protects. Until Decoyline protects every account on
 // a computer, the rule is: an install that already protects someone keeps
 // protecting them, whoever runs Setup again (another administrator updating
-// or repairing ABA must not move the baits out of the first person's folders,
+// or repairing Decoyline must not move the baits out of the first person's folders,
 // or leave them behind there); a first install protects the person at the
 // computer (CurrentUser). Only an administrator naming someone (user: `aba
 // install --user`; ABA_USER from root's environment on Linux and macOS), or
@@ -90,7 +90,7 @@ func choosePerson(found config.UserInfo, ferr error, old *config.Config, st *con
 		if ferr != nil {
 			return Choice{}, ferr
 		}
-		return Choice{User: found, Switched: true, Note: fmt.Sprintf("the account ABA protected before (%s) is no longer on this %s", who, platform.PC)}, nil
+		return Choice{User: found, Switched: true, Note: fmt.Sprintf("the account Decoyline protected before (%s) is no longer on this %s", who, platform.PC)}, nil
 	}
 	// Keep them, with their folders as on record.
 	var u config.UserInfo
@@ -102,12 +102,12 @@ func choosePerson(found config.UserInfo, ferr error, old *config.Config, st *con
 	default:
 		l, err := lookup(prev)
 		if err != nil {
-			return Choice{}, fmt.Errorf("ABA protects %s, whose folders can't be found: %w", who, err)
+			return Choice{}, fmt.Errorf("Decoyline protects %s, whose folders can't be found: %w", who, err)
 		}
 		u = l
 		u.Variant, u.Embedded, u.Names, u.DecoyBrowser = cur.Variant, cur.Embedded, cur.Names, cur.DecoyBrowser
 	}
-	note := "keeps protecting " + u.Name + ", whom ABA was set up for"
+	note := "keeps protecting " + u.Name + ", whom Decoyline was set up for"
 	if ferr == nil && found.Name != "" {
 		note += " (" + found.Name + " is checked separately)"
 	}
@@ -131,7 +131,7 @@ func name(sid string, cur config.UserInfo, st *config.State) string {
 }
 
 // OurBaits returns the IDs of the baits on record (not retired) that are in
-// sid's folders: so that ABA's own decoy folders there don't count as "the
+// sid's folders: so that Decoyline's own decoy folders there don't count as "the
 // real app is installed" when the baits are planned for that person.
 func OurBaits(sid string) map[string]bool {
 	m := map[string]bool{}

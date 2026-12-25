@@ -13,7 +13,7 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 const fastDir = `\Device\HarddiskVolume3\Users\bob\AppData\Local\Google\Chrome\User Data\Default`
@@ -154,7 +154,7 @@ func TestFastWatchCantStartFallsBack(t *testing.T) {
 }
 
 // Only reads of files right in a watched folder, by a program (not the
-// kernel, not ABA), reach the guard; the rest end at the folder check.
+// kernel, not Decoyline), reach the guard; the rest end at the folder check.
 func TestFastWatchHandsOnlyReadsInWatchedFolders(t *testing.T) {
 	k := &fakeFast{}
 	var mu sync.Mutex
@@ -170,7 +170,7 @@ func TestFastWatchHandsOnlyReadsInWatchedFolders(t *testing.T) {
 	k.send(fastCreate(1005, 2, fastDir+`\Login Data-journal`))              // made new: no
 	k.send(fastCreate(1006, 5, fastDir+`\Web Data`))                        // overwritten: no
 	k.send(fastCreate(4, 1, fastDir+`\History`))                            // the kernel: no
-	k.send(fastCreate(777, 1, fastDir+`\History`))                          // ABA: no
+	k.send(fastCreate(777, 1, fastDir+`\History`))                          // Decoyline: no
 	k.send(fastCreate(1009, 3, fastDir+`\Local State`))                     // open-if: yes
 	k.send(fastEvent{pid: 1010, version: 1, ptr: 8, data: []byte{1, 2, 3}}) // broken: no
 
@@ -349,15 +349,15 @@ func TestFastWatchPausesOnABusyPC(t *testing.T) {
 	})
 }
 
-// Upkeep's line about the fast watch: what it is now, and what ABA does
+// Upkeep's line about the fast watch: what it is now, and what Decoyline does
 // instead when it isn't on; never nothing while it's wanted.
 func TestFastWatchUpkeepLine(t *testing.T) {
 	k := &fakeFast{fail: &fastStartError{plain: fastPlainFull, err: errors.New("Insufficient system resources exist to complete the requested service.")}}
 	f, _ := newFast(k, nil)
 	state := func() (string, string) { return f.state(time.Now()) }
 	f.sync(true, []string{fastDir})
-	h := fastHealthLine(false, "in ABA: Settings > Protection", state)
-	if h.OK || h.Key != "fast-watch" || !strings.HasPrefix(h.Detail, "couldn't start: every event-tracing session Windows has room for is taken by other tools. ABA hears reads of your real data through the Security log instead") {
+	h := fastHealthLine(false, "in Decoyline: Settings > Protection", state)
+	if h.OK || h.Key != "fast-watch" || !strings.HasPrefix(h.Detail, "couldn't start: every event-tracing session Windows has room for is taken by other tools. Decoyline hears reads of your real data through the Security log instead") {
 		t.Errorf("couldn't start: %+v", h)
 	}
 	k.fail = errors.New("something else")
@@ -370,7 +370,7 @@ func TestFastWatchUpkeepLine(t *testing.T) {
 	if h := fastHealthLine(false, "", state); !h.OK || !strings.HasPrefix(h.Detail, "on: ") {
 		t.Errorf("on: %+v", h)
 	}
-	if h := fastHealthLine(true, "in ABA: Settings > Protection", state); !h.OK || !strings.Contains(h.Detail, "off (turn it on in ABA: Settings > Protection)") {
+	if h := fastHealthLine(true, "in Decoyline: Settings > Protection", state); !h.OK || !strings.Contains(h.Detail, "off (turn it on in Decoyline: Settings > Protection)") {
 		t.Errorf("switched off: %+v", h)
 	}
 	f.mu.Lock()

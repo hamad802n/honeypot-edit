@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/cmdline"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // A signed runtime brought along with its own script (carried_windows.go)
@@ -86,9 +86,9 @@ func TestCarriedRuntimeIsJudgedAsItsScript(t *testing.T) {
 		{"AutoHotkey from a double-clicked batch file", []proc{{ahk, q(ahk) + ` C:\Users\Public\Libraries\x.ahk`}, {cmdExe, `C:\Windows\System32\cmd.exe /c ""C:\Users\Public\Libraries\run.bat" "`}, {explorer, explorer}},
 			config.TierCritical, "started by explorer.exe"},
 		{"AutoIt whose arrival can't be read", []proc{{unread, q(unread) + ` C:\ProgramData\Zq7\update.a3x`}, {explorer, explorer}},
-			config.TierCritical, `AutoIt3.exe is a copy that arrived lately (when, ABA can't tell) in the ProgramData folder`},
-		{"started by something ABA can't see", []proc{{autoit, q(autoit) + ` C:\ProgramData\Xk3mQ\update.a3x`}},
-			config.TierCritical, "something ABA can't see"},
+			config.TierCritical, `AutoIt3.exe is a copy that arrived lately (when, Decoyline can't tell) in the ProgramData folder`},
+		{"started by something Decoyline can't see", []proc{{autoit, q(autoit) + ` C:\ProgramData\Xk3mQ\update.a3x`}},
+			config.TierCritical, "something Decoyline can't see"},
 		// Must stay as they were.
 		{"the real Python install", []proc{{realPy, q(realPy) + ` C:\Users\bob\AppData\Roaming\x.py`}, {explorer, explorer}}, config.TierWarn, ""},
 		{"a uv-managed Python", []proc{{uvPy, q(uvPy) + ` C:\Users\bob\proj\x.py`}, {svchost, "svchost.exe"}}, config.TierWarn, ""},

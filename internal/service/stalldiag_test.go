@@ -66,7 +66,7 @@ func TestWriteGoroutines(t *testing.T) {
 	if len(b) != n || n > goroutineCap+1024 {
 		t.Fatalf("wrote %d, file %d", n, len(b))
 	}
-	if !strings.Contains(string(b), "TestWriteGoroutines") || !strings.HasPrefix(string(b), "ABA service (pid ") {
+	if !strings.Contains(string(b), "TestWriteGoroutines") || !strings.HasPrefix(string(b), "Decoyline service (pid ") {
 		t.Fatalf("dump:\n%.500s", b)
 	}
 }

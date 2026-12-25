@@ -11,8 +11,8 @@ import (
 	"testing"
 )
 
-// The seal over ABA's settings: what config.json held when ABA last wrote
-// it, so a change made by something else (while ABA's folder was open to
+// The seal over Decoyline's settings: what config.json held when Decoyline last wrote
+// it, so a change made by something else (while Decoyline's folder was open to
 // other accounts) is seen, shown, and can be undone.
 func testSealer(t *testing.T) sealer {
 	t.Helper()
@@ -29,7 +29,7 @@ func settings(t *testing.T, preset string, trusted ...IgnoreRule) []byte {
 	return b
 }
 
-// save is ABA writing its settings (SaveConfig: the seal first, then the file).
+// save is Decoyline writing its settings (SaveConfig: the seal first, then the file).
 func (s sealer) save(t *testing.T, b []byte) {
 	t.Helper()
 	s.before(b)
@@ -51,7 +51,7 @@ func TestSealSameWhenOnlyABAWrote(t *testing.T) {
 	s.save(t, settings(t, "balanced", firefox))
 	s.save(t, settings(t, "strict", firefox))
 	if st, c := s.check(true); st != SealSame || c != nil {
-		t.Errorf("only ABA wrote: %s %+v", st, c)
+		t.Errorf("only Decoyline wrote: %s %+v", st, c)
 	}
 	if _, ok := s.pending(); ok {
 		t.Error("a change noted")
@@ -81,7 +81,7 @@ func TestSealSeesAChangeAndUndoes(t *testing.T) {
 	if p, ok := s.pending(); !ok || len(p.TrustedAdded) != 1 {
 		t.Error("the change isn't kept for the person")
 	}
-	// ABA writing its settings meanwhile doesn't lose the note (or the settings from before)
+	// Decoyline writing its settings meanwhile doesn't lose the note (or the settings from before)
 	s.save(t, settings(t, "alert", sneaky, firefox))
 	if p, ok := s.pending(); !ok || len(p.TrustedAdded) != 1 {
 		t.Error("the note was lost")
@@ -122,7 +122,7 @@ func TestSealKeep(t *testing.T) {
 }
 
 // A crash between writing the seal and writing config.json: the file still
-// holds what ABA wrote before, which is no change.
+// holds what Decoyline wrote before, which is no change.
 func TestSealCrashBetween(t *testing.T) {
 	s := testSealer(t)
 	old := settings(t, "balanced")

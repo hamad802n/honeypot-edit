@@ -24,7 +24,7 @@ func IsHidden(p string) (bool, error) {
 
 // setHidden sets or clears the hidden flag of bait file p (`chflags hidden`
 // / `chflags nohidden`). Run with the person's own rights (see asPerson),
-// like everything else ABA does in their folders: a link swapped in leads
+// like everything else Decoyline does in their folders: a link swapped in leads
 // nowhere they couldn't change anyway. The file isn't opened; its
 // modification time stays as it is.
 func (*bfs) setHidden(p string, on bool) error {

@@ -81,7 +81,7 @@ var coreImages = map[string]bool{"smss.exe": true, "csrss.exe": true, "wininit.e
 
 // WindowsCore reports whether pid is one of Windows' own core processes:
 // the idle process, the kernel, a critical process (see Critical), or one
-// of coreImages run from System32. ABA never freezes or ends one, whatever
+// of coreImages run from System32. Decoyline never freezes or ends one, whatever
 // tree it's found in.
 func WindowsCore(pid uint32) bool {
 	if pid == 0 || pid == 4 {

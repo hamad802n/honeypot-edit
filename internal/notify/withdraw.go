@@ -20,23 +20,23 @@ package notify
 //   - Linux: the IDs the desktop's notification service gave them,
 //     written down per person (notesFile) and closed
 //     (CloseNotification);
-//   - macOS: the notifications ABA.app posted, by their identifier
+//   - macOS: the notifications Decoyline.app posted, by their identifier
 //     (removeDeliveredNotificationsWithIdentifiers, and the older API's
-//     list). One macOS showed through AppleScript instead (no ABA.app, or
-//     macOS not letting it yet) is Script Editor's: nothing of ABA's can
+//     list). One macOS showed through AppleScript instead (no Decoyline.app, or
+//     macOS not letting it yet) is Script Editor's: nothing of Decoyline's can
 //     take it down.
 //
 // What never carries a tag, so never goes this way: a notification that
 // only tells (the program was killed already, a test, an Info note, the
 // came-back toast of an answered alert), the news ones (the app arrived, a
-// swapped wallet address) and any notice about ABA itself (not running,
+// swapped wallet address) and any notice about Decoyline itself (not running,
 // switched off: those don't come from `aba notify` with an alert at all).
 
 import (
 	"regexp"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"decoyline/internal/alerts"
 )
 
 // noteIDRe is what alerts.NewID makes (20261210-152500-7f3a): the only

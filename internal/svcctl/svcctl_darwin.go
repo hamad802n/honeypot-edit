@@ -25,9 +25,9 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/provenance"
 )
 
 const (
@@ -217,7 +217,7 @@ func InstallOrUpdate(exe string) error {
 	if err := sealBundle(); err != nil {
 		return err
 	}
-	// Run through a link named "ABA": how Login Items names the daemon
+	// Run through a link named "Decoyline": how Login Items names the daemon
 	// (paths.ServiceLink). Without it, the program itself.
 	run := exe
 	if paths.PlaceLink(paths.ServiceLink(), exe) == nil {

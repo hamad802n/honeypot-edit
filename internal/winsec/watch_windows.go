@@ -8,7 +8,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// A rule ABA adds: its mask and inheritance, which together say it's ABA's.
+// A rule Decoyline adds: its mask and inheritance, which together say it's Decoyline's.
 type AuditRule struct {
 	Type    windows.SE_OBJECT_TYPE
 	Mask    uint32

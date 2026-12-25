@@ -8,10 +8,10 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	_ "github.com/vulnix0x4/a-better-antivirus/internal/baits/baitstest"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/baits"
+	_ "decoyline/internal/baits/baitstest"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // Exercise the actual create/remove guard with two disposable homes and

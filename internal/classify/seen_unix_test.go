@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Round 2 of the exited starter: a reader that had exited by the time the
@@ -52,7 +52,7 @@ func TestExitedReaderIsJudgedByWhatWasSeen(t *testing.T) {
 	if now.Tier == config.TierCritical && len(now.Reasons) > 0 && strings.Contains(now.Reasons[0], game) {
 		t.Fatalf("the cat running now is judged as the one that ran: %+v", now)
 	}
-	// Nothing seen of it, and its number someone else's: ABA can't tell
+	// Nothing seen of it, and its number someone else's: Decoyline can't tell
 	// which program it was (never the other one's chain).
 	traceCache = map[uint32]traced{}
 	v = gone.Final("/bin/cat", 32, Bait{ID: "x"}, view.Verify("/bin/cat"))

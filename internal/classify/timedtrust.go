@@ -3,8 +3,8 @@ package classify
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // Check temporary grants only on the direct read or trap. They never

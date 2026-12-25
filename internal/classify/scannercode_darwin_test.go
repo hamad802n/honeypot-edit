@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // personMachO: a real Mach-O program (a copy of /bin/sleep) in a folder

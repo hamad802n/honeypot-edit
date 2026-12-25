@@ -1,4 +1,4 @@
-// Package plainerr is ABA's catalogue of the failures a person can meet,.
+// Package plainerr is Decoyline's catalogue of the failures a person can meet,.
 package plainerr
 
 import (
@@ -15,12 +15,12 @@ import (
 type Cause string
 
 const (
-	// ABA's own protected data folder may be changed by someone other than
+	// Decoyline's own protected data folder may be changed by someone other than
 	// an administrator (File Explorer's "Continue", on Windows).
 	DataFolderOpen Cause = "data-folder-open"
-	// ABA's data folder was made by (belongs to) another account.
+	// Decoyline's data folder was made by (belongs to) another account.
 	DataFolderForeign Cause = "data-folder-foreign"
-	// ABA's background service isn't running, or doesn't answer.
+	// Decoyline's background service isn't running, or doesn't answer.
 	ServiceDown Cause = "service-down"
 	// Administrator rights were asked for and not given (UAC cancelled, a
 	// password prompt closed).
@@ -28,13 +28,13 @@ const (
 	// This needs an administrator, and this account isn't one / the app
 	// isn't open as one.
 	NotAdmin Cause = "not-admin"
-	// WebView2 (what draws ABA's window on Windows) is missing or unsafe.
+	// WebView2 (what draws Decoyline's window on Windows) is missing or unsafe.
 	WebView2 Cause = "webview2"
-	// Another antivirus blocked or removed one of ABA's files.
+	// Another antivirus blocked or removed one of Decoyline's files.
 	AVBlocked Cause = "av-blocked"
-	// Windows' Controlled folder access stopped ABA writing in a folder.
+	// Windows' Controlled folder access stopped Decoyline writing in a folder.
 	FolderAccess Cause = "folder-access"
-	// macOS: ABA's service doesn't have Full Disk Access.
+	// macOS: Decoyline's service doesn't have Full Disk Access.
 	FullDiskAccess Cause = "full-disk-access"
 	// A bait couldn't be put in place (the system refused its folder).
 	BaitRefused Cause = "bait-refused"
@@ -42,21 +42,21 @@ const (
 	AddressInUse Cause = "address-in-use"
 	// The update couldn't be downloaded.
 	UpdateDownload Cause = "update-download"
-	// The update didn't pass ABA's checks (checksums, signature, version).
+	// The update didn't pass Decoyline's checks (checksums, signature, version).
 	UpdateVerify Cause = "update-verify"
 	// The update is in place and finishes at the next restart.
 	UpdateRestart Cause = "update-restart"
 	// No internet (or the server couldn't be reached).
 	Offline Cause = "offline"
-	// Another copy of ABA's window is already open.
+	// Another copy of Decoyline's window is already open.
 	AlreadyOpen Cause = "already-open"
 	// The disk is full.
 	DiskFull Cause = "disk-full"
-	// ABA is still doing the last thing asked.
+	// Decoyline is still doing the last thing asked.
 	Busy Cause = "busy"
-	// ABA (or a server) took too long to answer.
+	// Decoyline (or a server) took too long to answer.
 	TimedOut Cause = "timeout"
-	// ABA isn't installed (yet), or only partly.
+	// Decoyline isn't installed (yet), or only partly.
 	NotInstalled Cause = "not-installed"
 	// Not available on this system.
 	Unsupported Cause = "unsupported"
@@ -73,7 +73,7 @@ const (
 	// The person said No in the app's own confirmation box (or it couldn't
 	// be asked): nothing was done.
 	Declined Cause = "declined"
-	// The person said No to the same thing a moment ago: ABA doesn't ask
+	// The person said No to the same thing a moment ago: Decoyline doesn't ask
 	// again yet.
 	Cooling Cause = "cooling"
 )

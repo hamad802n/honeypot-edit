@@ -11,18 +11,18 @@ import (
 	"golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/mgr"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/detect"
 )
 
 // eventLogService is the Event Log's service name.
 const eventLogService = "EventLog"
 
-// logStopperLook is how far back ABA's record of program starts is looked
+// logStopperLook is how far back Decoyline's record of program starts is looked
 // through for the program that stopped or cleared the log.
 const logStopperLook = 2 * time.Minute
 
 // eventLogState says whether the Event Log service runs, and whether it's
-// switched off (Disabled). err: ABA couldn't ask.
+// switched off (Disabled). err: Decoyline couldn't ask.
 func eventLogState() (running, disabled bool, err error) {
 	m, err := mgr.Connect()
 	if err != nil {
@@ -106,7 +106,7 @@ func (s *server) eventLogCheck(err error) bool {
 	}
 	first := s.logDown.set(what, now)
 	if first {
-		s.log.Printf("event log: %s (%v): ABA's Security-log watch can't see bait opens or reads of your real data until it's back; starting it again", what, err)
+		s.log.Printf("event log: %s (%v): Decoyline's Security-log watch can't see bait opens or reads of your real data until it's back; starting it again", what, err)
 		s.checkSoon(0)
 	}
 	did, serr := startEventLog()
@@ -134,7 +134,7 @@ func (s *server) eventLogBack() {
 }
 
 // logCleared: the Security log says it was cleared (event 1102) at at.
-// Only a fresh one is news (not one heard again when ABA resumes from
+// Only a fresh one is news (not one heard again when Decoyline resumes from
 // its bookmark).
 func (s *server) logCleared(at time.Time) {
 	if time.Since(at) > logStopperLook {
@@ -149,20 +149,20 @@ func (s *server) logTampered(kind string, at time.Time, done string, derr error)
 		Setting: "Windows Event Log (the EventLog service)"}
 	switch kind {
 	case "clear":
-		b.Key, b.What = "eventlog-clear", "cleared Windows' Security log, which ABA reads to see which program opens a bait"
+		b.Key, b.What = "eventlog-clear", "cleared Windows' Security log, which Decoyline reads to see which program opens a bait"
 	default:
-		b.What = "stopped Windows' Event Log, which ABA reads to see which program opens a bait"
+		b.What = "stopped Windows' Event Log, which Decoyline reads to see which program opens a bait"
 		switch {
 		case derr != nil:
-			b.Done = "ABA couldn't start it again (" + derr.Error() + "): until it runs, only ABA's instant guard and fast watch see bait opens"
+			b.Done = "Decoyline couldn't start it again (" + derr.Error() + "): until it runs, only Decoyline's instant guard and fast watch see bait opens"
 		case done != "":
-			b.Done = "ABA " + done
+			b.Done = "Decoyline " + done
 		}
 	}
 	oa := &detect.Access{Time: at, Op: detect.OpBlind, Blind: b}
 	if p, ok := s.logStopper(kind, at); ok {
 		oa.PID, oa.Created, oa.Image = p.PID, toFileTime(p.Start), p.Image
-		b.How = fmt.Sprintf("ABA's record of program starts: it ran %q at %s", p.cmdline, p.Start.Local().Format("15:04:05"))
+		b.How = fmt.Sprintf("Decoyline's record of program starts: it ran %q at %s", p.cmdline, p.Start.Local().Format("15:04:05"))
 	}
 	s.safe("event log watch", func() { s.eng.HandleAccess(oa) })
 }
@@ -175,7 +175,7 @@ type logRun struct {
 	cmdline string
 }
 
-// logStopper finds, in ABA's record of program starts, the last program
+// logStopper finds, in Decoyline's record of program starts, the last program
 // that started within logStopperLook before at whose command line does
 // kind ("stop", "clear") to the Event Log.
 func (s *server) logStopper(kind string, at time.Time) (logRun, bool) {

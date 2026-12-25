@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/trust"
 )
 
 // Final test phase, Fedora re-check: cat run by a script of the person's own

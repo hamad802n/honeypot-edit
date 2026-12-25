@@ -8,7 +8,7 @@ import (
 )
 
 // capFakeClock runs the cap's timers when the test moves the time on. Moving
-// it a long way at once is a stop of ABA (or the PC): what was due meanwhile
+// it a long way at once is a stop of Decoyline (or the PC): what was due meanwhile
 // runs late, at the new time.
 type capFakeClock struct {
 	mu     sync.Mutex
@@ -88,7 +88,7 @@ func watchCap(c *capFakeClock, d time.Duration) (*holdCap, *capSeen) {
 	return h, s
 }
 
-// When ABA runs normally, the cap fires on time and lets go then: no grace.
+// When Decoyline runs normally, the cap fires on time and lets go then: no grace.
 func TestCapOnTimeIsUnchanged(t *testing.T) {
 	c := newCapClock()
 	_, s := watchCap(c, 10*time.Second)
@@ -114,7 +114,7 @@ func TestCapOnTimeIsUnchanged(t *testing.T) {
 func TestLateCapGuardFinishesInTheGrace(t *testing.T) {
 	c := newCapClock()
 	h, s := watchCap(c, 10*time.Second)
-	c.advance(53 * time.Second) // ABA (or the PC) stopped through the cap's moment
+	c.advance(53 * time.Second) // Decoyline (or the PC) stopped through the cap's moment
 	if s.fired != 0 || len(s.graces) != 1 || s.graces[0] != 43*time.Second {
 		t.Fatalf("late cap: %+v", s)
 	}

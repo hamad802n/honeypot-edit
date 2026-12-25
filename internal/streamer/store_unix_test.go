@@ -9,7 +9,7 @@ import (
 )
 
 func TestFileRoundTrip(t *testing.T) {
-	p := filepath.Join(t.TempDir(), "ABA", "streamer.json")
+	p := filepath.Join(t.TempDir(), "Decoyline", "streamer.json")
 	if s := loadFile(p); s != (Setting{}) {
 		t.Fatalf("missing file: %+v", s)
 	}

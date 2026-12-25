@@ -5,8 +5,8 @@ package service
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
 )
 
 // macOS and Linux have no fast watch: on by default changes nothing there,

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/svcctl"
 )
 
 // fakeRestart stands in for the system: what's there, and a log of what

@@ -8,7 +8,7 @@ type LetRunMark struct {
 	Alert string `json:"alert"` // the alert you answered
 	// Kind: write (it changed a bait), delete (it deleted one), realData
 	// (it read your real data, What), sends (it sent to a place stealers
-	// send to, What), joined (it started a program ABA hadn't seen, What),
+	// send to, What), joined (it started a program Decoyline hadn't seen, What),
 	// other (anything else).
 	Kind string `json:"kind"`
 	What string `json:"what,omitempty"`
@@ -30,7 +30,7 @@ func (m *LetRunMark) Words() string {
 	case "sends":
 		return lead + "it is now sending to " + m.What
 	case "joined":
-		return lead + "it has now started " + m.What + ", a program ABA hadn't seen"
+		return lead + "it has now started " + m.What + ", a program Decoyline hadn't seen"
 	}
 	return lead + "it is now doing something new"
 }

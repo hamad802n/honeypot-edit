@@ -5,13 +5,13 @@ package classify
 import (
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // TypedWindow reports whether pid (running image) is a shell window
 // someone opened and types into, and names it ("zsh in Terminal"): when a
 // program started from one is caught, the shell isn't part of it and is
-// left running (see the Windows version for the rule). From facts ABA
+// left running (see the Windows version for the rule). From facts Decoyline
 // reads off the chain (see inspect), never the shell's name alone:
 //
 //   - a shell with no script or command on its command line (bash

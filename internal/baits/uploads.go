@@ -6,7 +6,7 @@ package baits
 //
 // They're in the bait places file, not in the program, for the same reason
 // the bait places are: a program carrying the names of a stealer's upload
-// places (a Discord webhook's address once got ABA flagged by antivirus
+// places (a Discord webhook's address once got Decoyline flagged by antivirus
 // engines) looks like a stealer itself. The file is checked like the rest
 // of it (CheckPlaces), and an update can change the list.
 

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/displayprefs"
+	"decoyline/internal/displayprefs"
 )
 
 func TestDisplayBackupPreviewAndRestore(t *testing.T) {
@@ -23,7 +23,7 @@ func TestDisplayBackupPreviewAndRestore(t *testing.T) {
 		err := cmd.Execute()
 		return strings.TrimSpace(out.String()), err
 	}
-	const code = "ABA-DISPLAY-1:dark:ice:pt-BR:150"
+	const code = "Decoyline-DISPLAY-1:dark:ice:pt-BR:150"
 	before, err := run("export")
 	if err != nil || before != displayprefs.Default().Code() {
 		t.Fatalf("export %q %v", before, err)
@@ -33,7 +33,7 @@ func TestDisplayBackupPreviewAndRestore(t *testing.T) {
 	if err != nil || confirm == "" || !strings.Contains(out, "100% → 150%") {
 		t.Fatalf("preview %q %v", out, err)
 	}
-	for _, args := range [][]string{{"restore", code, "--confirm="}, {"restore", code + "x", confirm}, {"restore", "ABA-DISPLAY-1:light:ice:pt-BR:150", confirm}} {
+	for _, args := range [][]string{{"restore", code, "--confirm="}, {"restore", code + "x", confirm}, {"restore", "Decoyline-DISPLAY-1:light:ice:pt-BR:150", confirm}} {
 		if _, err := run(args...); err == nil {
 			t.Fatalf("accepted %+v", args)
 		}

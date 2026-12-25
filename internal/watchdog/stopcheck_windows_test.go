@@ -59,7 +59,7 @@ func TestStopCheckRunsEveryTwoMinutes(t *testing.T) {
 	if !strings.HasSuffix(strings.ToLower(task.Command), `\famsvc.exe`) || task.Arguments != "stop-check" {
 		t.Fatalf("action: %q %q", task.Command, task.Arguments)
 	}
-	// A task made by an older ABA (hourly) is replaced: its version differs.
+	// A task made by an older Decoyline (hourly) is replaced: its version differs.
 	if stopCheckVersion < 2 || !strings.Contains(task.Description, "(Version "+strconv.Itoa(stopCheckVersion)+".)") ||
 		!strings.Contains(task.Description, "every 2 minutes") {
 		t.Fatalf("description: %q", task.Description)

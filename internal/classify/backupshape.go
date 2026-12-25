@@ -4,9 +4,9 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/cmdline"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // A backup's command changes a little every run.
@@ -44,12 +44,12 @@ func SameBackupCommand(was, now string, keep []string) bool {
 type BackupDiff struct {
 	// Kind: option (a new option, What), optionGone (an option it no
 	// longer has, What), place (it copies to Now instead of Was),
-	// placeAny (to a different place, ABA can't name them), source (it
+	// placeAny (to a different place, Decoyline can't name them), source (it
 	// copies Now instead of Was), sourceAlso (it now also copies Now),
 	// sourceGone (it no longer copies What), tool (it runs Now instead of
-	// Was), started (its script was started another way), unknownWay (ABA
+	// Was), started (its script was started another way), unknownWay (Decoyline
 	// couldn't tell its script, What, was started the same way), unseen
-	// (the tool, What, had finished before ABA saw its command, and ABA
+	// (the tool, What, had finished before Decoyline saw its command, and Decoyline
 	// couldn't tell its script was started the same way), script (the
 	// script, What, has changed), connected (it connected to What),
 	// command (anything else).
@@ -85,19 +85,19 @@ func (d *BackupDiff) Words() string {
 	case "started":
 		return not + "it is started a different way"
 	case "unknownWay":
-		return "ABA couldn't tell " + d.What + yours
+		return "Decoyline couldn't tell " + d.What + yours
 	case "unseen":
-		return d.What + " had finished before ABA could see its command, and ABA couldn't tell it" + yours
+		return d.What + " had finished before Decoyline could see its command, and Decoyline couldn't tell it" + yours
 	case "script":
-		return d.What + " has changed since you said this backup was yours, so ABA treats it as a new script"
+		return d.What + " has changed since you said this backup was yours, so Decoyline treats it as a new script"
 	case "destUnseen":
-		return "ABA couldn't verify where this backup was sending your files."
+		return "Decoyline couldn't verify where this backup was sending your files."
 	case "connected":
 		return "Your backup connected to " + d.What + " this time. It didn't when you said it was yours."
 	case "scriptEdited":
-		return d.What + " has changed since you said it was yours, so ABA treats it as a new script"
+		return d.What + " has changed since you said it was yours, so Decoyline treats it as a new script"
 	case "scriptUnread":
-		return "ABA couldn't read " + d.What + " this time to check it is the script you said was yours, so ABA treats it as a new script"
+		return "Decoyline couldn't read " + d.What + " this time to check it is the script you said was yours, so Decoyline treats it as a new script"
 	}
 	return not + "its command is different"
 }
@@ -357,7 +357,7 @@ func windowsLine(s string) bool {
 
 // BackupPlace is where a backup's command writes to, in plain words for
 // the card: the destination folder, the archive's folder, a borg or restic
-// repository, a remote (host:path, s3://…); "" when ABA can't tell. A
+// repository, a remote (host:path, s3://…); "" when Decoyline can't tell. A
 // last name that's the run's own (a dated folder, an archive) is left out.
 func BackupPlace(cmd string) string { return backupPlace(cmd, true) }
 func backupPlace(cmd string, display bool) string {

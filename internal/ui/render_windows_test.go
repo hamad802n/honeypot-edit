@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/svcctl"
 )
 
 func sampleAlert() *alerts.Alert {

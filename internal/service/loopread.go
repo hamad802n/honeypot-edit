@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/fastread"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/fastread"
+	"decoyline/internal/paths"
 )
 
 // loopOpen is a program's open of a file on this PC through its own share.

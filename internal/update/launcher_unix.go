@@ -3,8 +3,8 @@
 package update
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/install"
+	"decoyline/internal/paths"
 )
 
 // The desktop app on macOS and Linux (docs/app-unix.md): a release file of

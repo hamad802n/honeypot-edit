@@ -18,7 +18,7 @@ package classify
 // believe it was installed normally (see judgeInstall):
 //
 //   - it has been there for days (installAge), or
-//   - an installer ABA can see put it there: one that registered the
+//   - an installer Decoyline can see put it there: one that registered the
 //     product with the system (Windows' list of installed programs, which
 //     Windows Installer always writes), a signed installer that started it,
 //     or an update inside its own product's folder, which has been there
@@ -31,13 +31,13 @@ package classify
 //     Mozilla folder);
 //   - what started it is a program nobody vouches for (the program you
 //     started from Downloads, which copied it there a moment before:
-//     ABA's record of process starts keeps that chain after it exits);
+//     Decoyline's record of process starts keeps that chain after it exits);
 //   - it sits in another product's folder without that product's
 //     signature (an unsigned file in Edge's, Chrome's or Mozilla's own
 //     folder, newer than what the product put there).
 //
 // Such a program is judged as an unsigned program in your own folders is:
-// critical, frozen at its first bait. The fingerprint lookup ABA already
+// critical, frozen at its first bait. The fingerprint lookup Decoyline already
 // does after a catch is a fourth reason (see Classifier.Known): known
 // malware is never let go once it has opened a bait.
 
@@ -46,7 +46,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // siblingMax caps how many of a folder's other files are looked at.
@@ -150,7 +150,7 @@ func judgeInstall(f installFacts, now time.Time) (*InstallMark, string, bool) {
 	m.Why = "new"
 	when := ageWords(m.Age)
 	if f.Born.IsZero() {
-		when = " (when, ABA can't tell)"
+		when = " (when, Decoyline can't tell)"
 	}
 	return m, "it arrived where installed software goes (" + f.Folder + ")" + when + ", and nothing shows an installer put it there", true
 }

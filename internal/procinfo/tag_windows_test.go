@@ -72,6 +72,6 @@ func TestOfflineMarkIsInheritedByWhatItStarts(t *testing.T) {
 		t.Fatal("mark still there after UnmarkOffline")
 	}
 	if err := MarkOffline(uint32(windows.GetCurrentProcessId()), "x"); err == nil {
-		t.Fatal("ABA marked itself")
+		t.Fatal("Decoyline marked itself")
 	}
 }

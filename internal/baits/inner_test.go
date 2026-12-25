@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/wintest"
+	"decoyline/internal/config"
+	"decoyline/internal/wintest"
 )
 
 // Every name an inner bait may have is one LevelDB never takes for one of
@@ -87,7 +87,7 @@ func hashOrder(names []string) []string {
 // trying: the one kept lists before every real table and log file, and
 // what was made to try is gone again.
 func TestInnerPickInHashedFolder(t *testing.T) {
-	wintest.NeedsWindows(t, "a try is made in a folder held open the way ABA plants (OnHeldDir)")
+	wintest.NeedsWindows(t, "a try is made in a folder held open the way Decoyline plants (OnHeldDir)")
 	home := t.TempDir()
 	dir := filepath.Join(home, "leveldb")
 	os.Mkdir(dir, 0o700)
@@ -229,7 +229,7 @@ func TestPlantAndRemoveInner(t *testing.T) {
 }
 
 // Nothing is planted where Discord isn't installed, or hasn't made its
-// folder (and ABA never makes it).
+// folder (and Decoyline never makes it).
 func TestInnerNeedsDiscord(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("Windows plants through its own guard (lab)")
@@ -247,10 +247,10 @@ func TestInnerNeedsDiscord(t *testing.T) {
 		t.Fatalf("no folder: %v", err)
 	}
 	if _, err := os.Lstat(dir); !errors.Is(err, os.ErrNotExist) {
-		t.Fatal("ABA made Discord's folder")
+		t.Fatal("Decoyline made Discord's folder")
 	}
 	if _, err := os.Lstat(filepath.Dir(dir)); !errors.Is(err, os.ErrNotExist) {
-		t.Fatal("ABA made Discord's Local Storage folder")
+		t.Fatal("Decoyline made Discord's Local Storage folder")
 	}
 	// (setup never offers it: the service plants it while the switch is on)
 	for _, a := range Plan(u, nil) {
@@ -269,7 +269,7 @@ func TestInnerNeverOverAFile(t *testing.T) {
 	u, s, dir := innerHome(t, true, true)
 	names := innerNames(u, s.ID)
 	mine := filepath.Join(dir, names[0])
-	os.WriteFile(mine, []byte("not ABA's"), 0o600)
+	os.WriteFile(mine, []byte("not Decoyline's"), 0o600)
 	bs, err := PlantInner(s, u, NewGen())
 	if err != nil {
 		t.Fatal(err)
@@ -277,12 +277,12 @@ func TestInnerNeverOverAFile(t *testing.T) {
 	if bs.Files[0].Path == mine {
 		t.Fatal("planted over a file that was there")
 	}
-	if b, _ := os.ReadFile(mine); string(b) != "not ABA's" {
+	if b, _ := os.ReadFile(mine); string(b) != "not Decoyline's" {
 		t.Fatal("the file that was there changed")
 	}
 	Remove(bs, u)
-	if b, _ := os.ReadFile(mine); string(b) != "not ABA's" {
-		t.Fatal("removed a file that wasn't ABA's")
+	if b, _ := os.ReadFile(mine); string(b) != "not Decoyline's" {
+		t.Fatal("removed a file that wasn't Decoyline's")
 	}
 	// The folder swapped for a link: not planted through it.
 	real := dir + "-elsewhere"

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // copyProgram copies the program src to dst.
@@ -33,7 +33,7 @@ func TestRanFingerprintIsTheCodeRunning(t *testing.T) {
 		time.Sleep(30 * time.Second) // (the copy run below)
 		return
 	}
-	// (A copy of this test program, ABA's own build: macOS ends a copy of
+	// (A copy of this test program, Decoyline's own build: macOS ends a copy of
 	// one of its own programs run from elsewhere.)
 	self, err := os.Executable()
 	if err != nil {

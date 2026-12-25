@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/logx"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/logx"
 )
 
 // The health check's look at an inner bait, in the cases that change
 // nothing on disk: a file that's there is left to the usual checks; one
-// whose folder Discord took away isn't planted again (ABA never makes
+// whose folder Discord took away isn't planted again (Decoyline never makes
 // Discord's folder); one Discord deleted lately waits its turn, said as
 // Discord's doing; with the switch off nothing is planted.
 func TestInnerHealthWithoutPlanting(t *testing.T) {
@@ -58,7 +58,7 @@ func TestInnerHealthWithoutPlanting(t *testing.T) {
 		t.Fatalf("folder gone: %s %q, planted %d", bs.Status, bs.StatusNote, called)
 	}
 	if _, err := os.Lstat(dir); err == nil {
-		t.Fatal("ABA made Discord's folder")
+		t.Fatal("Decoyline made Discord's folder")
 	}
 	// Deleted by Discord, re-planted a moment ago: waits its turn.
 	os.MkdirAll(dir, 0o700)

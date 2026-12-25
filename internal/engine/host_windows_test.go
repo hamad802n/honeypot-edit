@@ -6,11 +6,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/trust"
 )
 
 const (
@@ -414,7 +414,7 @@ func TestSystemPowerShellHolderIsNamedNotFrozen(t *testing.T) {
 }
 
 // A program running outside your session (a stealer made into a SYSTEM
-// scheduled task) holding such a handle is named and, if ABA would stop it
+// scheduled task) holding such a handle is named and, if Decoyline would stop it
 // for reading a bait, frozen; a signed service isn't even named.
 func TestInjectorOutsideYourSession(t *testing.T) {
 	const svcExe = `C:\ProgramData\Updater\svc.exe`
@@ -466,7 +466,7 @@ func TestBrowserOnScreenFrozenBecauseAScriptStartedIt(t *testing.T) {
 	if a == nil || a.Verdict.KeepRunning || !a.Verdict.OnScreen || !hasP(f.suspended, 1000) {
 		t.Fatalf("alert %+v, suspended %v", a, f.suspended)
 	}
-	want := "Your Chrome window froze because open-browser.bat in your Downloads folder started it, and then it opened ABA's fake profile. Resume gives it back."
+	want := "Your Chrome window froze because open-browser.bat in your Downloads folder started it, and then it opened Decoyline's fake profile. Resume gives it back."
 	if !strings.HasPrefix(a.Summary, want) || a.Verdict.Reasons[0] != want {
 		t.Fatalf("summary %q, reasons %q", a.Summary, a.Verdict.Reasons)
 	}
@@ -497,7 +497,7 @@ func TestBrowserHostAlertOnly(t *testing.T) {
 	}
 }
 
-// Already gone when ABA looked: no browser you use comes and goes in a
+// Already gone when Decoyline looked: no browser you use comes and goes in a
 // moment. Critical; nothing to freeze, and Chrome's internet isn't cut.
 func TestBrowserGoneBeforeABALooked(t *testing.T) {
 	e, f, bait, _ := browserUser(t, "balanced", 900, ghostExe, suspended)
@@ -689,7 +689,7 @@ func TestBrowserTakingTheFolderForANewProfile(t *testing.T) {
 // The VM's timeline of Brave's own "Add profile" reaching the fake's name:
 // the three files deleted at +0.09/0.17/0.24 s, the folder gone at +0.28 s,
 // the window check at +0.42 s, the folder made anew as a real profile at
-// +1.3 s, listed in Local State only at +10.1 s. ABA must recognise the
+// +1.3 s, listed in Local State only at +10.1 s. Decoyline must recognise the
 // folder taken from disk well before its wait ends, cut nothing, and raise
 // one plain alert.
 func TestProfileAddedInTheBrowserTimeline(t *testing.T) {
@@ -780,7 +780,7 @@ func TestAgainAfterResumeIsANewAlert(t *testing.T) {
 }
 
 // The title and reasons say what gave the browser away, and never that it
-// was "hidden" or not the one you use when that isn't what ABA saw.
+// was "hidden" or not the one you use when that isn't what Decoyline saw.
 func TestBrowserAlertSaysWhatGaveItAway(t *testing.T) {
 	cmdExe := `C:\Windows\System32\cmd.exe`
 	for _, tc := range []struct {
@@ -1150,7 +1150,7 @@ func TestDrivenBrowserIsItsStartersTool(t *testing.T) {
 	// Scheduler's svchost, outside your session), WMI, or a shortcut opened
 	// by File Explorer: whoever made the task or the shortcut chose the
 	// switches, so the browser is stopped at once; Windows' own starter is
-	// never frozen. Elevated, or ABA's own file, vouches for nothing either.
+	// never frozen. Elevated, or Decoyline's own file, vouches for nothing either.
 	const svchost, wmi = `C:\Windows\System32\svchost.exe`, `C:\Windows\System32\wbem\WmiPrvSE.exe`
 	for _, c := range []struct {
 		name               string

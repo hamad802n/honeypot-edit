@@ -1,10 +1,10 @@
 package procinfo
 
-// "At its name": for a program ABA's start record has no on-time look at
-// (it was running already when ABA's service started, after a reboot's
-// early daemons, an ABA update or a restart of the service; or ABA read
+// "At its name": for a program Decoyline's start record has no on-time look at
+// (it was running already when Decoyline's service started, after a reboot's
+// early daemons, an Decoyline update or a restart of the service; or Decoyline read
 // its start late, see netrec.LateLook), whether its running file was the
-// file at the name /proc gives, in ABA's own view of the disk, when ABA
+// file at the name /proc gives, in Decoyline's own view of the disk, when Decoyline
 // first could look. Used ONLY by the deleted-name rule (keepDeletedName's
 // atStart): a program a routine update replaces while it runs keeps its
 // package's name. It is no record of what the program started as: not its
@@ -13,7 +13,7 @@ package procinfo
 //
 // It can't be earned by a file that isn't at that name: a program held
 // through a view of its own where it sits at another program's name, or
-// already deleted and replaced when ABA looks, gets none.
+// already deleted and replaced when Decoyline looks, gets none.
 
 import (
 	"fmt"
@@ -42,7 +42,7 @@ var atNames = struct {
 }{m: map[atNameKey]atNameFile{}}
 
 // lookAtName: process pid's running file is the file at its name now, in
-// ABA's view (the same check the start record makes, Exec.AtName).
+// Decoyline's view (the same check the start record makes, Exec.AtName).
 func lookAtName(pid uint32) (atNameFile, bool) {
 	link := fmt.Sprintf("/proc/%d/exe", pid)
 	p, err := os.Readlink(link)
@@ -57,7 +57,7 @@ func lookAtName(pid uint32) (atNameFile, bool) {
 }
 
 // NoteAtName notes whether process pid runs the file at its name now (see
-// above). For a start ABA read late; NoteRunningAtName does every process.
+// above). For a start Decoyline read late; NoteRunningAtName does every process.
 func NoteAtName(pid uint32) {
 	f, ok := lookAtName(pid)
 	if !ok {
@@ -76,7 +76,7 @@ func NoteAtName(pid uint32) {
 	}
 }
 
-// NoteRunningAtName notes it for every process running now: when ABA's
+// NoteRunningAtName notes it for every process running now: when Decoyline's
 // record of process starts begins, all of them are without an on-time look.
 func NoteRunningAtName() {
 	ents, err := os.ReadDir("/proc")
@@ -122,7 +122,7 @@ func forgetAtNames() {
 }
 
 // NotedAtNameOf is what NoteAtName saw of the running process pid: the
-// file it ran, at that name, when ABA first could look. For the record
+// file it ran, at that name, when Decoyline first could look. For the record
 // kept across a restart of the service (netrec's keep.go).
 func NotedAtNameOf(pid uint32) (image string, dev, ino uint64, ok bool) {
 	ct, err := CreateTime(pid)
@@ -135,15 +135,15 @@ func NotedAtNameOf(pid uint32) (image string, dev, ino uint64, ok bool) {
 	return f.image, f.dev, f.ino, ok
 }
 
-// RestoreAtName takes back, after a restart of ABA's service, that the
+// RestoreAtName takes back, after a restart of Decoyline's service, that the
 // running process pid's file (dev/ino) was seen at image before (by the
 // start record, Exec.AtName, or NoteAtName): what the last run kept in
-// ABA's own data folder, for this boot, for this very process (its PID and
+// Decoyline's own data folder, for this boot, for this very process (its PID and
 // start; the caller matched them). Only while that same file still runs,
 // under that name (deleted since or not): a running file can't be another
 // one with the same numbers. ok says it was taken. Used only by the
 // deleted-name rule, as NoteAtName is: a program a routine update replaced
-// while it ran keeps its package's name across an ABA restart.
+// while it ran keeps its package's name across an Decoyline restart.
 func RestoreAtName(pid uint32, image string, dev, ino uint64) bool {
 	if image == "" || ino == 0 || !strings.HasPrefix(image, "/") {
 		return false

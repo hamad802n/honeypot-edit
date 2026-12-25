@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 func TestWindowsCodingAgents(t *testing.T) {

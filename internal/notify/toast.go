@@ -1,7 +1,7 @@
 package notify
 
 // What a notification says, the same on every system: a short headline by
-// what happened, one plain sentence (what it did, then what ABA did), and
+// what happened, one plain sentence (what it did, then what Decoyline did), and
 // one small line with the reason. The details (paths, the signature, the
 // report) are the app's; a notification never shows a full path.
 //
@@ -19,21 +19,21 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/i18n"
 )
 
 // Styles: how a notification looks (its colour and picture on Windows, its
 // urgency on Linux) and whether it stays on screen.
 const (
-	StyleStopped = "stopped" // red: ABA froze or ended it
+	StyleStopped = "stopped" // red: Decoyline froze or ended it
 	StyleDanger  = "danger"  // red: critical, and nothing stopped it (yet)
 	StyleWarn    = "warn"    // amber: worth a look
 	StyleNote    = "note"    // grey: only news
-	StyleTest    = "test"    // blue: ABA's safe test
+	StyleTest    = "test"    // blue: Decoyline's safe test
 )
 
 // Styles lists every style, for the pictures and the tests.
@@ -54,7 +54,7 @@ type Msg struct {
 	Key  string            `json:"key,omitempty"`
 	Vars map[string]string `json:"vars,omitempty"`
 	Refs map[string]string `json:"refs,omitempty"`
-	// Raw is English ABA wrote at the catch (a system alert's own title),
+	// Raw is English Decoyline wrote at the catch (a system alert's own title),
 	// said as it is when there's no key.
 	Raw string `json:"raw,omitempty"`
 }
@@ -137,7 +137,7 @@ func (m Msg) in(lang string) string {
 	return strings.NewReplacer(pairs...).Replace(s)
 }
 
-// In says p in lang (English for a language ABA doesn't have). What came
+// In says p in lang (English for a language Decoyline doesn't have). What came
 // from outside (the plan arrives on a pipe) is checked: an unknown style is
 // a note, unknown buttons are dropped, every value is one short line.
 func (p Plan) In(lang string) Words {
@@ -413,7 +413,7 @@ func catchPlan(a *alerts.Alert) Plan {
 		said = what()
 		if a.Verdict.RealData != nil {
 			// Your real data, not a bait: said as what of whose it read,
-			// never "one of ABA's baits"; a bait it also opened is said
+			// never "one of Decoyline's baits"; a bait it also opened is said
 			// after it.
 			said = realSaid(a)
 			if touchedBait(a) {
@@ -494,7 +494,7 @@ func catchPlan(a *alerts.Alert) Plan {
 	return p
 }
 
-// offlinePlan: the one-time quiet notice that ABA keeps a program from an
+// offlinePlan: the one-time quiet notice that Decoyline keeps a program from an
 // untrusted folder offline (alerts.KindOffline).
 func offlinePlan(a *alerts.Alert) Plan {
 	p := Plan{Style: StyleNote, Head: Msg{Key: "head.note.offline"}}
@@ -550,7 +550,7 @@ func realKind(x classify.RealApp) string {
 }
 
 // touchedBait reports whether a catch for your real data also opened one of
-// ABA's baits (a line of its that isn't your real data).
+// Decoyline's baits (a line of its that isn't your real data).
 func touchedBait(a *alerts.Alert) bool {
 	for _, b := range a.Baits {
 		if b.ID != config.RealDataBait && b.ID != "" {
@@ -745,7 +745,7 @@ func testPlan(a *alerts.Alert) Plan {
 	return p
 }
 
-// systemPlan: an alert about ABA itself or its baits (no program caught).
+// systemPlan: an alert about Decoyline itself or its baits (no program caught).
 func systemPlan(a *alerts.Alert) Plan {
 	p := Plan{Style: StyleWarn}
 	switch a.Tier {
@@ -779,7 +779,7 @@ func systemPlan(a *alerts.Alert) Plan {
 	default:
 		p.Head = Msg{Key: "head.system.check"}
 	}
-	// What happened, in the words ABA wrote at the time (English; the app
+	// What happened, in the words Decoyline wrote at the time (English; the app
 	// has the rest).
 	p.Body = []Msg{{Raw: sentence(hidePaths(a.Title)) + "."}}
 	return p
@@ -916,7 +916,7 @@ func hidePaths(s string) string {
 
 // ReturnPlan is the one quiet notification when a caught program comes back
 // (another start of its file, stopped as it started): "setup.exe tried to
-// start again. ABA froze it."; missed: ABA couldn't freeze it. A note, never
+// start again. Decoyline froze it."; missed: Decoyline couldn't freeze it. A note, never
 // the catch's popup or alarm again.
 func ReturnPlan(a *alerts.Alert, missed bool) Plan {
 	body := "body.cameBack"

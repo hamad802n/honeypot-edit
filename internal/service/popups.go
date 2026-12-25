@@ -18,15 +18,15 @@ package service
 // The notifications that wait for a click (`aba notify` for a toast: on
 // macOS and Linux it waits up to a day for its Details button) are kept
 // the same way, as kind popupToast, with a cap of their own (maxToasts).
-// Closing one ends the process (and on macOS ABA.app's notifier under it);
+// Closing one ends the process (and on macOS Decoyline.app's notifier under it);
 // the notification itself stays in the notification centre.
 
 import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"decoyline/internal/alerts"
+	"decoyline/internal/session"
 )
 
 // maxPopups is how many popups may wait on one person's screen at once;

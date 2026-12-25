@@ -3,7 +3,7 @@ package engine
 import (
 	"sync"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"decoyline/internal/alerts"
 )
 
 // saveOrder keeps the alert on record the newest one when copies of it

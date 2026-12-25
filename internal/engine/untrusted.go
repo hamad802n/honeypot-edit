@@ -9,9 +9,9 @@ package engine
 import (
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/classify"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
 )
 
 // The "baits" of what an untrusted program did that isn't a bait touch.

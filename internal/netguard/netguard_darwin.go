@@ -13,15 +13,15 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
 const anchor = "com.apple/250.FileAccessMonitor"
 
-// tokenFile keeps the reference pf gave ABA when it switched pf on, so that
-// ABA releases only its own hold on pf (macOS and other software may hold
+// tokenFile keeps the reference pf gave Decoyline when it switched pf on, so that
+// Decoyline releases only its own hold on pf (macOS and other software may hold
 // pf on too).
 func tokenFile() string { return filepath.Join(paths.DataDir(), "pf-token") }
 
@@ -84,14 +84,14 @@ var tokenRe = regexp.MustCompile(`Token : (\d+)`)
 
 // Isolate blocks all inbound and outbound connections except loopback and
 // root's connections to the alert servers (selfExe isn't used: pf can't go
-// by program, and ABA's service is root).
+// by program, and Decoyline's service is root).
 func Isolate(selfExe string) error {
 	if _, err := pfctl(isolationRules(alertAddrs()), "-a", anchor, "-f", "-"); err != nil {
 		return err
 	}
 	if b, err := os.ReadFile(tokenFile()); err == nil && strings.TrimSpace(string(b)) != "" {
 		if out, _ := pfctl("", "-s", "References"); strings.Contains(out, strings.TrimSpace(string(b))) {
-			return nil // ABA's hold on pf is still there
+			return nil // Decoyline's hold on pf is still there
 		}
 	}
 	out, err := pfctl("", "-E")
@@ -129,7 +129,7 @@ func Unisolate() error {
 // the caught processes' (CutProcesses).
 func BlockProgram(path string) error {
 	if onSystemVolume(path) {
-		return fmt.Errorf("not cut off as a whole: %s is the Mac's own, and other programs use it too; what ABA froze of it stays frozen", path)
+		return fmt.Errorf("not cut off as a whole: %s is the Mac's own, and other programs use it too; what Decoyline froze of it stays frozen", path)
 	}
 	pids := procinfo.RunningImage(path)
 	if len(pids) == 0 {
@@ -182,7 +182,7 @@ func onSystemVolume(path string) bool {
 }
 
 // BlockOffline: a Mac's firewall (pf) can't tell programs apart, and a
-// per-app filter needs a signed network extension ABA doesn't have: a
+// per-app filter needs a signed network extension Decoyline doesn't have: a
 // program kept offline is frozen at its first try instead (see package
 // untrusted). Nothing is put in place.
 func BlockOffline(path string) error { return nil }
@@ -213,7 +213,7 @@ func GetStatus() (Status, error) {
 // the lines that are rules ("pass ...", "block ..."), not what pfctl says
 // about itself. pfctl says "No ALTQ support in kernel" and "ALTQ related
 // functions disabled" on every Mac, and on an anchor that holds nothing,
-// which is ABA's on every Mac it hasn't isolated, "pfctl: DIOCGETRULES:
+// which is Decoyline's on every Mac it hasn't isolated, "pfctl: DIOCGETRULES:
 // Invalid argument", exiting 0: counted, that made a fresh install say the
 // Mac was ISOLATED (0.11 release test, macOS 26 VM).
 func countRules(out string) int {
@@ -229,7 +229,7 @@ func countRules(out string) int {
 	return n
 }
 
-// RemoveAll removes everything ABA ever put in place (uninstall).
+// RemoveAll removes everything Decoyline ever put in place (uninstall).
 func RemoveAll() error { return Unisolate() }
 
 // services lists the Mac's network services (Wi-Fi, Ethernet…) and whether

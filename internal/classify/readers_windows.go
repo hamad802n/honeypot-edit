@@ -1,6 +1,6 @@
 package classify
 
-// Which Windows programs are of a kind ABA knows (see readers.go), and how
+// Which Windows programs are of a kind Decoyline knows (see readers.go), and how
 // it tells you opened a bait yourself.
 //
 // A program counts only as the genuine one: its file's name, a valid
@@ -14,7 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 var readerSpecs = []readerSpec{

@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/reputation"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/reputation"
 )
 
 func sha(n int) string { return fmt.Sprintf("%064x", n) }

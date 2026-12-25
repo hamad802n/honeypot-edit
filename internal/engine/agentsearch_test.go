@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // killOps records what was ended.
@@ -33,7 +33,7 @@ func TestAgentSearchEndsTheSearchNotTheAgent(t *testing.T) {
 	e.cfg = config.Default()
 	claude := procinfo.Ancestor{PID: 40, Image: "/Users/a/.local/bin/claude", CreateTime: 40}
 	mild := classify.Verdict{Tier: config.TierWarn, Agent: "Claude Code", NoStop: true, Session: claude,
-		AgentSearch: &classify.AgentSearchMark{Agent: "Claude Code", Tool: "rg"}, Reasons: []string{"Claude Code's search reached one of ABA's trap files outside a project"}}
+		AgentSearch: &classify.AgentSearchMark{Agent: "Claude Code", Tool: "rg"}, Reasons: []string{"Claude Code's search reached one of Decoyline's trap files outside a project"}}
 	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
 
 	// The first search (rg, pid 41) reads the Desktop's and Documents' trap
@@ -189,7 +189,7 @@ func TestAgentSearchCountCarriesOnAndEndsOnce(t *testing.T) {
 	if !RefusesOpen(why) || !strings.HasSuffix(why, WhyAgentSearchEnded) || !slices.Equal(ops.killed, []uint32{71}) {
 		t.Fatalf("the search wasn't ended in its open: %q, killed %v", why, ops.killed)
 	}
-	if got := e.endAgentSearch(v, 71); !got.AgentSearch.Ended || len(ops.killed) != 1 || !strings.Contains(got.Reasons[0], "ABA stopped that search") {
+	if got := e.endAgentSearch(v, 71); !got.AgentSearch.Ended || len(ops.killed) != 1 || !strings.Contains(got.Reasons[0], "Decoyline stopped that search") {
 		t.Fatalf("the event log's word: ended %v, killed %v, %q", got.AgentSearch.Ended, ops.killed, got.Reasons)
 	}
 	// The agent's own open: refused, never ended.
@@ -206,7 +206,7 @@ func TestAgentSearchCountCarriesOnAndEndsOnce(t *testing.T) {
 }
 
 // The fourth re-check (F1): one honest broad search reaching many trap
-// documents at once (macOS reads them all before ABA hears; on Linux and
+// documents at once (macOS reads them all before Decoyline hears; on Linux and
 // Windows a multi-threaded rg opens several at once) is one search: a
 // warning, and the agent's own later read isn't made critical by it. A
 // second search is critical; the agent's own fourth distinct file is.

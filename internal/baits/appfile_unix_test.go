@@ -11,14 +11,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 func TestHashAppFile(t *testing.T) {
 	prof := t.TempDir()
 	u := config.UserInfo{Profile: prof}
 	p := filepath.Join(prof, "start.js")
-	data := strings.Repeat("x", 5<<20) // bigger than ABA reads whole
+	data := strings.Repeat("x", 5<<20) // bigger than Decoyline reads whole
 	if err := os.WriteFile(p, []byte(data), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -27,7 +27,7 @@ func TestHashAppFile(t *testing.T) {
 	if sum, err := HashAppFile(u, p); err != nil || sum != hex.EncodeToString(want[:]) {
 		t.Fatalf("HashAppFile = %s, %v", sum, err)
 	}
-	// Never through a link at its own name; that's a file made so ABA won't
+	// Never through a link at its own name; that's a file made so Decoyline won't
 	// read it: Blocked.
 	l := filepath.Join(prof, "link.js")
 	if err := os.Symlink(p, l); err != nil {
@@ -47,7 +47,7 @@ func TestBlocked(t *testing.T) {
 		want bool
 	}{
 		{fmt.Errorf("x %w (it belongs to user 0)", ErrNotYours), true},
-		{fmt.Errorf("x %w: ABA doesn't follow it", ErrRedirect), true},
+		{fmt.Errorf("x %w: Decoyline doesn't follow it", ErrRedirect), true},
 		{os.ErrNotExist, false},
 		{fmt.Errorf("x: %w", os.ErrPermission), false},
 		{nil, false},
@@ -56,7 +56,7 @@ func TestBlocked(t *testing.T) {
 			t.Errorf("Blocked(%v) = %v", c.err, got)
 		}
 	}
-	if w := BlockedWhy(fmt.Errorf("p %w (it has another name: a hard link): ABA won't use it", ErrRedirect)); w != "the file was given a second name (a hard link)" {
+	if w := BlockedWhy(fmt.Errorf("p %w (it has another name: a hard link): Decoyline won't use it", ErrRedirect)); w != "the file was given a second name (a hard link)" {
 		t.Errorf("BlockedWhy: %q", w)
 	}
 	if w := BlockedWhy(fmt.Errorf("p %w (it belongs to user 0)", ErrNotYours)); w != "the file was given to another owner" {

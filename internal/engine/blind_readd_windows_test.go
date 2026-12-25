@@ -5,17 +5,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
-// A Defender change made again right after ABA put it back is judged
+// A Defender change made again right after Decoyline put it back is judged
 // exactly as a first change: put back, critical, frozen only where a first
 // change by the same program would be. The person keeping a setting after
-// ABA's alert (in Windows Security, with a signed installer, a company
+// Decoyline's alert (in Windows Security, with a signed installer, a company
 // tool) is never undone; a scheduled task's PowerShell is never "you".
-// Each makes the change twice after ABA's put-back.
+// Each makes the change twice after Decoyline's put-back.
 func TestDefenderReAddWhoIsActedOn(t *testing.T) {
 	const (
 		notepad  = `C:\Windows\System32\notepad.exe`

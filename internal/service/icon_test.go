@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"decoyline/internal/session"
 )
 
 func TestIconKeeper(t *testing.T) {

@@ -1,16 +1,16 @@
 package engine
 
-// The one chain of ABA's own that reads the login keychain (macOS): the
+// The one chain of Decoyline's own that reads the login keychain (macOS): the
 // privacy watch reads the person's own trusted certificates with
 // `launchctl asuser <uid> /usr/bin/sudo -n -u #<uid> /usr/bin/security
 // dump-trust-settings` (launchctl becomes sudo, the same process; sudo
 // starts security). security goes through the person's login keychain to
-// name the certificates. The final Mac run, 2026-12-15: ABA froze it, with
+// name the certificates. The final Mac run, 2026-12-15: Decoyline froze it, with
 // a critical alert about itself.
 //
 // Only that read is let go, and only the login keychain's: never a bait,
 // a decoy or another store, and never anything else the chain might start
-// (trustread_darwin.go). This is not "ABA's own" (own.go), which stays the
+// (trustread_darwin.go). This is not "Decoyline's own" (own.go), which stays the
 // service and what it registers there. Elsewhere nothing is registered.
 
 import (
@@ -53,7 +53,7 @@ func (e *Engine) RegisterTrustRead(pid uint32, ct int64) {
 // the one registered (the service reads the running process's; once it
 // has ended, the record of process starts keeps the time of the event
 // that told of it), so it needs only be within trustNear of it. Mac look
-// on 4h, line 5: ABA's own look was "noted (warn)" every time but the
+// on 4h, line 5: Decoyline's own look was "noted (warn)" every time but the
 // first after the service started.
 func (e *Engine) trustStarted(pid uint32, ct int64) bool {
 	if pid == 0 || ct == 0 {
@@ -89,12 +89,12 @@ func (e *Engine) trustRegistered(pid uint32) []int64 {
 }
 
 // trustArgs: args is the command line of one of the two looks at trusted
-// certificates ABA runs: the person's own (`security dump-trust-settings`,
+// certificates Decoyline runs: the person's own (`security dump-trust-settings`,
 // under the registered chain: direct false), or the whole Mac's (`security
 // dump-trust-settings -d`, which the service starts itself and registers
 // as it is: direct true). Re-check of the final candidate on the Mac, row 1:
 // the whole Mac's look went through the login keychain too, and was only
-// "noted (warn)", one step from an alert about ABA itself.
+// "noted (warn)", one step from an alert about Decoyline itself.
 func trustArgs(args []string, direct bool) bool {
 	if len(args) < 2 || filepath.Base(args[0]) != "security" || args[1] != "dump-trust-settings" {
 		return false

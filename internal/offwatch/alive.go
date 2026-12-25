@@ -1,8 +1,8 @@
 package offwatch
 
 // The service's sign of life: every minute it writes the time and the
-// system's own clocks to a small file of its own (AliveFile, in ABA's data
-// folder, which only administrators can change). When ABA starts again
+// system's own clocks to a small file of its own (AliveFile, in Decoyline's data
+// folder, which only administrators can change). When Decoyline starts again
 // after something ended it, the time off is counted from there, to within a
 // minute, and without the computer's sleep.
 
@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // AliveEvery is how often the service writes it.

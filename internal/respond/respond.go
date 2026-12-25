@@ -9,14 +9,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/remotelive"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/netguard"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/remotelive"
+	"decoyline/internal/svcctl"
+	"decoyline/internal/trust"
 )
 
 // Report lists what was done.
@@ -41,7 +41,7 @@ func Release(alertID string) (*Report, error) {
 	return release(alertID, rep)
 }
 
-// ReleaseForUninstall is Release("") for uninstalling ABA, which leaves
+// ReleaseForUninstall is Release("") for uninstalling Decoyline, which leaves
 // nothing frozen or cut off behind, whoever is connected.
 func ReleaseForUninstall() (*Report, error) { return release("", &Report{}) }
 
@@ -126,7 +126,7 @@ func release(alertID string, rep *Report) (*Report, error) {
 			resumeWhere(snap.Frozen, alertID, rep)
 			unblockWhere(snap.Blocked, alertID, rep)
 		}
-		return rep, fmt.Errorf("couldn't update ABA's records: %w", err)
+		return rep, fmt.Errorf("couldn't update Decoyline's records: %w", err)
 	}
 	released()
 	return rep, rep.finish(alertID, "released", markResolved)
@@ -147,7 +147,7 @@ func recordNetworkRelease(st, snap *config.State, rep *Report) {
 // A partial response keeps the decision open for another attempt.
 func (r *Report) finish(id, note string, resolve func(string, string) error) error {
 	if len(r.Errors) != 0 {
-		return errors.New("ABA couldn't finish every step. Check the alert before trying again")
+		return errors.New("Decoyline couldn't finish every step. Check the alert before trying again")
 	}
 	if err := resolve(id, note); err != nil {
 		return fmt.Errorf("couldn't save the outcome to the alert: %w", err)
@@ -264,7 +264,7 @@ func Kill(alertID string) (*Report, error) {
 		rep.ok("nothing frozen for this alert (already exited or released)")
 	}
 	if len(rep.Errors) > evidenceErrors {
-		err = errors.New("ABA couldn't finish every step. Check the alert before trying again")
+		err = errors.New("Decoyline couldn't finish every step. Check the alert before trying again")
 	}
 	_, saveErr := alerts.Update(a.ID, func(x *alerts.Alert) { recordKill(x, stillCut, err) })
 	if saveErr != nil {
@@ -384,7 +384,7 @@ func endLetRun(a *alerts.Alert, st *config.State, rep *Report) {
 	}
 	if p := a.Process; !ended && p != nil && p.PID != 0 && p.CreateTime == 0 && p.Image != "" {
 		if img, err := imageOf(p.PID); err == nil && strings.EqualFold(img, p.Image) {
-			rep.bad("%s (pid %d) still runs, and this alert doesn't say when its run started, so ABA can't be sure it's the same run: it isn't ended. If it is, end it in Activity Monitor or Task Manager", procinfo.BaseName(p.Image), p.PID)
+			rep.bad("%s (pid %d) still runs, and this alert doesn't say when its run started, so Decoyline can't be sure it's the same run: it isn't ended. If it is, end it in Activity Monitor or Task Manager", procinfo.BaseName(p.Image), p.PID)
 		}
 	}
 }
@@ -437,7 +437,7 @@ func resume(alertID string, grant *config.TimedTrust, said string) (*Report, err
 	}
 	// The rest of this run is part of this alert (its further bait reads
 	// are added to it, quietly): on record before it runs again, so that
-	// ABA knows before its next step (see config.State.LetRun).
+	// Decoyline knows before its next step (see config.State.LetRun).
 	if grant == nil {
 		if err := noteRun(a); err != nil {
 			return rep, fmt.Errorf("couldn't record the decision before resuming: %w", err)
@@ -465,7 +465,7 @@ func resume(alertID string, grant *config.TimedTrust, said string) (*Report, err
 		return nil
 	})
 	if err != nil {
-		return rep, fmt.Errorf("couldn't update ABA's records: %w", err)
+		return rep, fmt.Errorf("couldn't update Decoyline's records: %w", err)
 	}
 	released()
 	// `aba resume` is "not sure: let it run again, without trusting it", and

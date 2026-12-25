@@ -5,9 +5,9 @@ package engine
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // webViewExe is the program name of WebView2's processes.
@@ -72,11 +72,11 @@ func (e *Engine) anyOwnRegistered() bool {
 }
 
 // ownWebView reports whether the running process pid, which started at ct,
-// is a WebView2 process of ABA's own app (see the top of this file).
+// is a WebView2 process of Decoyline's own app (see the top of this file).
 func (e *Engine) ownWebView(pid uint32, ct int64) bool { return e.webViewOfOwnApp(pid, ct, true) }
 
 // OwnWebViewLook reports whether the running process pid is a WebView2 of
-// ABA's own app by ownWebView's rule without its last condition (the same
+// Decoyline's own app by ownWebView's rule without its last condition (the same
 // rights as the app): only for the fast watch's opens of a real store,
 // never a pass for a read (see the top of this file).
 func (e *Engine) OwnWebViewLook(pid uint32) bool {
@@ -120,7 +120,7 @@ func (e *Engine) isRegistered(pid uint32, ct int64) bool {
 }
 
 // uacElevation is an Ops that can say whether a process runs with the
-// elevated half of a UAC split token, and whether a file is ABA's installed
+// elevated half of a UAC split token, and whether a file is Decoyline's installed
 // app in its admin-only place (the service's on Windows).
 type uacElevation interface {
 	UACElevated(pid uint32) bool
@@ -128,8 +128,8 @@ type uacElevation interface {
 }
 
 // uacApp reports whether pid, started at ct and running image (as the
-// caller saw it), is ABA's installed app opened through UAC ("Open ABA",
-// the Start menu, the tray): ABA's own, exactly as the app the service
+// caller saw it), is Decoyline's installed app opened through UAC ("Open Decoyline",
+// the Start menu, the tray): Decoyline's own, exactly as the app the service
 // registers (own.go), and the anchor of its WebView2 (above). All of:
 //   - the running process is still that one, and runs the installed app's
 //     own file (paths.InstalledApp), in its admin-only place, which only
@@ -146,7 +146,7 @@ type uacElevation interface {
 // input or messages to its windows (UIPI). It can't swap the app's file in
 // Program Files either. What it can do: start the app itself (UAC asks the
 // person first, or an admin set UAC to approve without asking, which gives
-// that program the same rights on its own), pass it ABA's few switches,
+// that program the same rights on its own), pass it Decoyline's few switches,
 // and see its windows on the screen. A copy elsewhere, UAC off, a not
 // elevated start or a debugging switch: judged as before.
 func (e *Engine) uacApp(pid uint32, ct int64, image string) bool {

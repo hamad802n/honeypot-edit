@@ -10,20 +10,20 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // PageMarks are what the app's pages remember the person saw or reviewed,
 // by name (paths.PageMarksFile). They used to live in the page's own web
 // storage, which any program running as the person can write: a value
-// written there could hide "ABA was stopped" or a change on Home or the
-// Startup screen. Here only ABA (an administrator) writes them, through
+// written there could hide "Decoyline was stopped" or a change on Home or the
+// Startup screen. Here only Decoyline (an administrator) writes them, through
 // the app's page-mark action (`aba page-mark`), and each is checked.
 type PageMarks map[string]string
 
 // The page marks there are:
 //
-//   - PageMarkOff: Home's "ABA was stopped" was seen ("Got it") up to this
+//   - PageMarkOff: Home's "Decoyline was stopped" was seen ("Got it") up to this
 //     time (Unix milliseconds of the latest stop's start).
 //   - PageMarkHomeReview: Home's "What changed" checkpoint the person
 //     marked as reviewed (a small JSON object: js/home-review.js).
@@ -56,7 +56,7 @@ var (
 var pageMarkNow = time.Now
 
 // pageMarkSkew is how far ahead of this computer's clock a page's time may
-// be (the page and ABA read the same clock; this only allows for rounding).
+// be (the page and Decoyline read the same clock; this only allows for rounding).
 const pageMarkSkew = time.Minute
 
 // notLater says whether ms (Unix milliseconds) isn't after now: a mark

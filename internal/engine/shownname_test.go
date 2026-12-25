@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
 )
 
 // A clipper that's a script behind a launcher (wl-paste --watch

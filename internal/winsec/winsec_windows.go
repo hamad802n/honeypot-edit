@@ -1,4 +1,4 @@
-// Package winsec wraps the Windows security plumbing ABA relies on:
+// Package winsec wraps the Windows security plumbing Decoyline relies on:
 // privileges, elevation, file audit rules (SACLs) and the system audit policy.
 package winsec
 

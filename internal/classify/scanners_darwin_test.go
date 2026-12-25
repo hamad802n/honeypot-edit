@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // An antivirus scanner is never reported, but only when it's signed by the

@@ -3,7 +3,7 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // A file manager that set itself as the folder opener (a plain command, told

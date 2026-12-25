@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/detect"
 )
 
 // Adding never waits, whatever the handlers are doing; one process's events

@@ -4,11 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
-// selfFileOps: a byte copy of ABA's program (Ops.IsSelf says so by its
+// selfFileOps: a byte copy of Decoyline's program (Ops.IsSelf says so by its
 // file) at img.
 type selfFileOps struct {
 	*realOps
@@ -17,8 +17,8 @@ type selfFileOps struct {
 
 func (s selfFileOps) IsSelf(img string) bool { return img == s.img }
 
-// Re-check 2 (V03): any byte copy of ABA's program, anywhere, read your
-// passwords and keys unjudged. ABA is the running service and what it
+// Re-check 2 (V03): any byte copy of Decoyline's program, anywhere, read your
+// passwords and keys unjudged. Decoyline is the running service and what it
 // registered (own.go), never a file.
 func TestACopyOfABAsFileIsJudgedOnRealData(t *testing.T) {
 	e, ops, _ := realLevel(t, config.RealDataStandard)
@@ -29,12 +29,12 @@ func TestACopyOfABAsFileIsJudgedOnRealData(t *testing.T) {
 	st, _ := chromeStore(t)
 	e.HandleRealRead(readOf(st, pid, img, time.Now()))
 	if !ops.frozen(pid) {
-		t.Fatalf("a copy of ABA's file reading Chrome: frozen=false, alerts %s", alertWords(ops.alerts()))
+		t.Fatalf("a copy of Decoyline's file reading Chrome: frozen=false, alerts %s", alertWords(ops.alerts()))
 	}
 }
 
 // The update hand-over: the verified new version the service started and
-// registered is ABA while it runs, whatever it touches before the old
+// registered is Decoyline while it runs, whatever it touches before the old
 // service stops; the same file started by anyone else is not.
 func TestUpdateHandOverIsQuiet(t *testing.T) {
 	e, ops, _ := realLevel(t, config.RealDataStandard)
@@ -52,16 +52,16 @@ func TestUpdateHandOverIsQuiet(t *testing.T) {
 	if !ops.frozen(other) {
 		t.Fatalf("the same file, not registered: not frozen (%s)", alertWords(ops.alerts()))
 	}
-	// A process number reused by another program isn't ABA's.
+	// A process number reused by another program isn't Decoyline's.
 	if e.isOwn(handOver, ops.CreateTime(handOver)+1) {
-		t.Fatal("a reused process number is ABA's")
+		t.Fatal("a reused process number is Decoyline's")
 	}
 }
 
-// Round 4: the last places that spared a file because it matched ABA's
+// Round 4: the last places that spared a file because it matched Decoyline's
 // (a console's starter, a gone starter, a program a run you answered
-// started, a remote tool's process) go by ABA's process instead: a copy of
-// ABA's file nobody registered is a stranger there like any; the
+// started, a remote tool's process) go by Decoyline's process instead: a copy of
+// Decoyline's file nobody registered is a stranger there like any; the
 // registered process is not.
 func TestTheLastFileMatchesGoByProcess(t *testing.T) {
 	e, ops, _ := realLevel(t, config.RealDataStandard)
@@ -77,24 +77,24 @@ func TestTheLastFileMatchesGoByProcess(t *testing.T) {
 		t.Skip("the test folder isn't one you can write to here")
 	}
 	if !e.stranger(cls, copyAnc) || e.stranger(cls, ownAnc) {
-		t.Errorf("stranger: copy %v, ABA's own %v", e.stranger(cls, copyAnc), e.stranger(cls, ownAnc))
+		t.Errorf("stranger: copy %v, Decoyline's own %v", e.stranger(cls, copyAnc), e.stranger(cls, ownAnc))
 	}
 	rk := strikeKey{1, 1}
 	if !e.joinedRun(cls, rk, "/usr/bin/make", img, copyPID, copyAnc.CreateTime) || e.joinedRun(cls, rk, "/usr/bin/make", img, ownPID, ownAnc.CreateTime) {
-		t.Errorf("joinedRun: copy %v, ABA's own %v", e.joinedRun(cls, rk, "/usr/bin/make", img, copyPID, copyAnc.CreateTime),
+		t.Errorf("joinedRun: copy %v, Decoyline's own %v", e.joinedRun(cls, rk, "/usr/bin/make", img, copyPID, copyAnc.CreateTime),
 			e.joinedRun(cls, rk, "/usr/bin/make", img, ownPID, ownAnc.CreateTime))
 	}
 	if e.goneButPartOfIt(cls, ownAnc) {
-		t.Errorf("goneButPartOfIt: ABA's own process is part of it")
+		t.Errorf("goneButPartOfIt: Decoyline's own process is part of it")
 	}
 	if !e.ownPID(ownPID) || e.ownPID(copyPID) {
 		t.Errorf("ownPID (the remote tool's spare): own %v, copy %v", e.ownPID(ownPID), e.ownPID(copyPID))
 	}
 }
 
-// Re-check 4: a copy of ABA's program in your folders was never cut off
+// Re-check 4: a copy of Decoyline's program in your folders was never cut off
 // from the network, nor blamed as the starter that had exited, by its
-// content alone. Only the file the running ABA runs is spared, by path.
+// content alone. Only the file the running Decoyline runs is spared, by path.
 func TestACopyOfABAsFileIsNoSelfFile(t *testing.T) {
 	e, ops, _ := realLevel(t, config.RealDataStandard)
 	copyImg := realUser().Profile + "/.cache/x/aba"
@@ -104,20 +104,20 @@ func TestACopyOfABAsFileIsNoSelfFile(t *testing.T) {
 	defer func() { selfExe = old }()
 	selfExe = func() string { return installed }
 	if e.selfFile(copyImg) {
-		t.Errorf("a copy of ABA's file in your folders counts as ABA's own file")
+		t.Errorf("a copy of Decoyline's file in your folders counts as Decoyline's own file")
 	}
 	e.mu.Lock()
 	cls := e.classifierLocked("")
 	e.mu.Unlock()
 	if !e.ownFile(cls, copyImg, ops.Verify(copyImg)) && cls.UserWritable(copyImg) {
-		t.Errorf("a copy of ABA's file is not its own file for counting what it left running")
+		t.Errorf("a copy of Decoyline's file is not its own file for counting what it left running")
 	}
 	e.Ops = selfFileOps{ops, installed}
 	if !e.selfFile(installed) {
-		t.Errorf("the file ABA runs is not its own")
+		t.Errorf("the file Decoyline runs is not its own")
 	}
 	e.Ops = selfFileOps{ops, ""}
 	if e.selfFile(installed) {
-		t.Errorf("a file with other content at ABA's path counts as ABA's own")
+		t.Errorf("a file with other content at Decoyline's path counts as Decoyline's own")
 	}
 }

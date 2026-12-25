@@ -8,7 +8,7 @@ import (
 
 func TestCheckRelease(t *testing.T) {
 	s := newFakeSite(t)
-	files := map[string][]byte{AssetName("v9.9.9"): []byte("program"), "ABA-Setup.exe": []byte("setup"), "aba_v9.9.9_windows_amd64.zip": []byte("zip")}
+	files := map[string][]byte{AssetName("v9.9.9"): []byte("program"), "Decoyline-Setup.exe": []byte("setup"), "aba_v9.9.9_windows_amd64.zip": []byte("zip")}
 	r := s.release("v9.9.9", files, "")
 	s.manifest(Stable, r, "")
 	ctx := context.Background()
@@ -53,7 +53,7 @@ func TestCheckRelease(t *testing.T) {
 	}
 
 	// Any file changed after signing: refused.
-	for _, tamper := range []string{"ABA-Setup.exe", sumsName, sumsName + ".sig"} {
+	for _, tamper := range []string{"Decoyline-Setup.exe", sumsName, sumsName + ".sig"} {
 		s := newFakeSite(t)
 		r := s.release("v9.9.9", files, tamper)
 		if _, err := CheckRelease(ctx, r, nil, nil); err == nil {

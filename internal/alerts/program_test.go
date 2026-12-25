@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 func TestHostedLine(t *testing.T) {
@@ -19,15 +19,15 @@ func TestHostedLine(t *testing.T) {
 		{Hosted{Kind: "dll", Path: `C:\T\foo.dll`, Entry: "#1", Signature: eset}, `Ran this DLL: C:\T\foo.dll, function #1 (signed by ESET, spol. s r.o.)`},
 		{Hosted{Kind: "dll", Path: `C:\T\foo.dll`, Signature: &provenance.Result{Signed: true}}, `Ran this DLL: C:\T\foo.dll (its signature doesn't check out)`},
 		{Hosted{Kind: "dll", Path: `C:\T\gone.dll`, Entry: "S", Missing: true}, `Ran this DLL: C:\T\gone.dll, function S (it isn't there now: deleted since, or not a file at all)`},
-		{Hosted{Kind: "dll", Path: `\\evil\share\x.dll`, Remote: true}, `Ran this DLL: \\evil\share\x.dll (on another computer (or not a plain file): ABA didn't look at it)`},
-		{Hosted{Kind: "dll", Path: `C:\Users\bob\Desktop\passwords.txt`, Bait: "desktop-passwords"}, `Ran this DLL: C:\Users\bob\Desktop\passwords.txt (that's one of ABA's baits)`},
+		{Hosted{Kind: "dll", Path: `\\evil\share\x.dll`, Remote: true}, `Ran this DLL: \\evil\share\x.dll (on another computer (or not a plain file): Decoyline didn't look at it)`},
+		{Hosted{Kind: "dll", Path: `C:\Users\bob\Desktop\passwords.txt`, Bait: "desktop-passwords"}, `Ran this DLL: C:\Users\bob\Desktop\passwords.txt (that's one of Decoyline's baits)`},
 		{Hosted{Kind: "cpl", Path: `C:\T\x.cpl`, Via: "shell32.dll,Control_RunDLL", Signature: unsigned}, `Ran this Control Panel add-on: C:\T\x.cpl (not signed)`},
 		{Hosted{Kind: "file", Path: `C:\T\a.hta`, Via: "url.dll,FileProtocolHandler", Signature: unsigned}, `Was told to open: C:\T\a.hta, through url.dll,FileProtocolHandler (not signed)`},
 		{Hosted{Kind: "script", Path: `C:\T\run.vbs`, Signature: unsigned}, `Ran this script: C:\T\run.vbs (not signed)`},
 		{Hosted{Kind: "code", Code: `IEX (iwr x)`}, `Ran code written into its command line: IEX (iwr x)`},
 		{Hosted{Kind: "code", Code: `;alert(1)`, Via: "mshtml.dll,RunHTMLApplication"}, `Ran code written into its command line: ;alert(1) (through mshtml.dll,RunHTMLApplication)`},
-		{Hosted{Kind: "url", Path: `https://evil.example/x.sct`, Via: "scrobj.dll"}, `Was told to run what's at: https://evil.example/x.sct, through scrobj.dll (on the internet: ABA didn't fetch it)`},
-		{Hosted{Kind: "com", CLSID: "{1}"}, `Ran the COM object {1} (ABA couldn't tell which file that is)`},
+		{Hosted{Kind: "url", Path: `https://evil.example/x.sct`, Via: "scrobj.dll"}, `Was told to run what's at: https://evil.example/x.sct, through scrobj.dll (on the internet: Decoyline didn't fetch it)`},
+		{Hosted{Kind: "com", CLSID: "{1}"}, `Ran the COM object {1} (Decoyline couldn't tell which file that is)`},
 		{Hosted{Kind: "com", CLSID: "{1}", Path: `C:\T\com.dll`, Signature: unsigned}, `Ran the COM object {1}: C:\T\com.dll (not signed)`},
 	} {
 		if got := c.h.Line(nil); got != c.want {
@@ -123,11 +123,11 @@ func TestHostedShort(t *testing.T) {
 
 // What wasn't looked at says why, and never "not signed".
 func TestNotLookedAt(t *testing.T) {
-	m := Module{Path: `C:\x\a.dll`, Skip: "another program is holding it, so ABA didn't wait for it"}
+	m := Module{Path: `C:\x\a.dll`, Skip: "another program is holding it, so Decoyline didn't wait for it"}
 	if l := ModuleLine(m, nil); strings.Contains(l, "not signed") || !strings.Contains(l, "not looked at") {
 		t.Errorf("module line = %q", l)
 	}
-	h := Hosted{Kind: "dll", Path: `C:\x\a.dll`, Skip: "it's reached through a link, so ABA didn't follow it", Signature: &provenance.Result{}}
+	h := Hosted{Kind: "dll", Path: `C:\x\a.dll`, Skip: "it's reached through a link, so Decoyline didn't follow it", Signature: &provenance.Result{}}
 	if l := h.Line(nil); strings.Contains(l, "not signed") || !strings.Contains(l, "through a link") {
 		t.Errorf("hosted line = %q", l)
 	}
@@ -137,12 +137,12 @@ func TestNotLookedAt(t *testing.T) {
 	}
 }
 
-// A DLL found in a PATH folder after one ABA couldn't look in (a link):
+// A DLL found in a PATH folder after one Decoyline couldn't look in (a link):
 // that's said after the rest of the line, its own wording visible-safe.
 func TestLineAside(t *testing.T) {
 	h := &Hosted{Kind: "dll", Path: `C:\Tools\path.dll`, Entry: "Go", Signature: &provenance.Result{}, LinkedBefore: "C:\\J\u202E"}
 	l := h.Line(nil)
-	if !strings.HasSuffix(l, "(not signed). Windows looks in C:\\J‹U+202E› first, a link ABA didn't follow: the DLL it ran may be one there instead") {
+	if !strings.HasSuffix(l, "(not signed). Windows looks in C:\\J‹U+202E› first, a link Decoyline didn't follow: the DLL it ran may be one there instead") {
 		t.Fatalf("%q", l)
 	}
 }

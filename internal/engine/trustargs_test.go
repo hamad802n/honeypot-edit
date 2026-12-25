@@ -2,7 +2,7 @@ package engine
 
 import "testing"
 
-// The two looks at trusted certificates ABA runs, by their command lines:
+// The two looks at trusted certificates Decoyline runs, by their command lines:
 // the person's own under the registered chain, the whole Mac's (-d) when
 // security itself is registered (re-check of the final candidate on the
 // Mac, row 1). Nothing else.

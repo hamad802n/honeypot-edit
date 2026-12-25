@@ -1,6 +1,6 @@
 package classify
 
-// Which Linux programs are of a kind ABA knows (see readers.go), and how it
+// Which Linux programs are of a kind Decoyline knows (see readers.go), and how it
 // tells you opened a bait yourself.
 //
 // Linux has no signatures: a program counts as the genuine one when a
@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 var readerSpecs = []readerSpec{
@@ -68,7 +68,7 @@ var openers = set("xdg-open", "gio", "gio-launch-desktop", "kde-open", "kde-open
 // xdg-open and the like with the file on theirs too. A file manager that
 // isn't a package's own, or anything else on the way, and it isn't sure.
 // (An editor that's started for the desktop over D-Bus gets the file in a
-// message, as on macOS: then ABA can't tell.)
+// message, as on macOS: then Decoyline can't tell.)
 func (c *Classifier) openedByYou(image string, pid uint32, bait Bait, r reader) (how string, sure int) {
 	if bait.Path == "" || pid == 0 || !strings.Contains(strings.Join(view.Args(pid), " "), bait.Path) {
 		return "", notYou

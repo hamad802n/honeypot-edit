@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/offwatch"
+	"decoyline/internal/offwatch"
 )
 
 // liveness is whether the service's own loops still move (round 6 of
@@ -52,9 +52,9 @@ func (l *liveness) end(tok int) {
 
 // stuck says which loop hasn't moved for limit ("" none). Only the main
 // loop counts (round 7): one bait event's handling stuck holds that one
-// program's events only (queue.go), so ABA as a whole goes on catching,
+// program's events only (queue.go), so Decoyline as a whole goes on catching,
 // and a program that can make its own check hang mustn't be able to
-// restart ABA at times it chooses. Those are slow (below), not a hang.
+// restart Decoyline at times it chooses. Those are slow (below), not a hang.
 func (l *liveness) stuck(now time.Time, limit time.Duration) string {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -122,7 +122,7 @@ func (s *server) watchHang(ctx context.Context) {
 			return
 		}
 		if fresh, n := s.live.slow(time.Now(), offwatch.HangLimit, slow); fresh > 0 {
-			s.log.Printf("the handling of %d bait event(s) has gone on for more than %v (a file that doesn't answer?): left to finish; the rest of ABA goes on catching", n, offwatch.HangLimit)
+			s.log.Printf("the handling of %d bait event(s) has gone on for more than %v (a file that doesn't answer?): left to finish; the rest of Decoyline goes on catching", n, offwatch.HangLimit)
 		}
 	}
 }
@@ -144,7 +144,7 @@ func (s *server) hangCheck(now time.Time, said *bool) bool {
 	ok, n := offwatch.NoteHangRestart(hangFile(), now)
 	if !ok {
 		if !*said {
-			s.log.Printf("ABA's service has stopped responding (%s), and was restarted %d times in the last hour for it already: left as it is", what, n)
+			s.log.Printf("Decoyline's service has stopped responding (%s), and was restarted %d times in the last hour for it already: left as it is", what, n)
 			*said = true
 		}
 		return false
@@ -152,7 +152,7 @@ func (s *server) hangCheck(now time.Time, said *bool) bool {
 	s.live.mu.Lock()
 	s.live.condemned = true
 	s.live.mu.Unlock()
-	s.log.Printf("ABA's service has stopped responding (%s, for %v): ending it so that the system starts it again (%d of %d this hour)", what, offwatch.HangLimit, n, offwatch.HangRestarts)
+	s.log.Printf("Decoyline's service has stopped responding (%s, for %v): ending it so that the system starts it again (%d of %d this hour)", what, offwatch.HangLimit, n, offwatch.HangRestarts)
 	hangExit()
 	return true
 }

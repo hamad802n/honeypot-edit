@@ -3,10 +3,10 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
-// Mac night 2026-12-10: after ABA was updated, the record knew the
+// Mac night 2026-12-10: after Decoyline was updated, the record knew the
 // Terminal's shell only by its short name ("zsh", from the look at what ran
 // when it began). A reader that had exited was judged through it, "zsh" was
 // taken for a program whose file is gone, and the Terminal window was

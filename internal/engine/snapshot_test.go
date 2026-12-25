@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // Only Chrome started in the background at sign-in may take a snapshot with

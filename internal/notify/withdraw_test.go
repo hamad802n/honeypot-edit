@@ -3,7 +3,7 @@ package notify
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"decoyline/internal/alerts"
 )
 
 // Only a notification about an alert still waiting for an answer gets a
@@ -16,7 +16,7 @@ func TestAskingTag(t *testing.T) {
 	}{
 		{&alerts.Alert{ID: id, Status: "open"}, id},
 		{&alerts.Alert{ID: id, Status: "resolved"}, ""}, // only tells (came back after it was answered)
-		{&alerts.Alert{ID: id, Test: true}, ""},         // ABA's safe test
+		{&alerts.Alert{ID: id, Test: true}, ""},         // Decoyline's safe test
 		{&alerts.Alert{ID: "DEMO"}, ""},
 		{&alerts.Alert{ID: "20261210-150000-7f3a'; Remove-Item"}, ""},
 		{nil, ""},

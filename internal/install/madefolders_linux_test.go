@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Final Linux run, line 1: the folders ABA made for the app's files go
+// Final Linux run, line 1: the folders Decoyline made for the app's files go
 // with it once only the desktop's caches are in them; a folder that was
 // there before, or holds anything else, stays.
 func TestMadeFoldersGoWithTheApp(t *testing.T) {
@@ -43,7 +43,7 @@ func TestMadeFoldersGoWithTheApp(t *testing.T) {
 		t.Error("the note stays with nothing in it")
 	}
 
-	// Made by ABA, but something else put a file in it since: it stays,
+	// Made by Decoyline, but something else put a file in it since: it stays,
 	// and so does everything above it.
 	made := missingFolders(icons)
 	os.MkdirAll(icons, 0o755)

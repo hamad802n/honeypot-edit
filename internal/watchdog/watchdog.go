@@ -1,5 +1,5 @@
-// Package watchdog is the "ABA isn't running" warning: a small check that
-// doesn't depend on ABA's own programs, so it still speaks up when the
+// Package watchdog is the "Decoyline isn't running" warning: a small check that
+// doesn't depend on Decoyline's own programs, so it still speaks up when the
 // service is stopped, removed, or its program was taken away (another
 // antivirus quarantining it, say). A dead service sends no alert; this does,
 // on the computer.
@@ -10,11 +10,11 @@
 // the shell on macOS, a systemd user timer with the shell on Linux. It only
 // reads the service's state and shows a message. What it runs is kept where
 // only administrators can change it (the task, the agent's and the timer's
-// files, the script next to ABA's programs), so nobody can turn it into
-// something else; anything that can remove it could remove ABA as well.
+// files, the script next to Decoyline's programs), so nobody can turn it into
+// something else; anything that can remove it could remove Decoyline as well.
 //
 // Its privileged partner is the stop check (stopcheck_<os>.go): the
-// system's scheduler runs `aba stop-check` as SYSTEM or root to record when ABA
+// system's scheduler runs `aba stop-check` as SYSTEM or root to record when Decoyline
 // stopped (package offwatch). Both are put in place and taken away
 // together.
 package watchdog
@@ -22,7 +22,7 @@ package watchdog
 import (
 	"fmt"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"decoyline/internal/platform"
 )
 
 // Name is what the check is called where the system lists it, next to the
@@ -30,7 +30,7 @@ import (
 const Name = "File Access Monitor check"
 
 // Message is the warning's first line.
-const Message = "A Better Antivirus isn't protecting this " + platform.PC + "."
+const Message = "Decoyline isn't protecting this " + platform.PC + "."
 
 // recheck is how long the check waits before saying so: an update or a
 // restart stops the service for a moment.

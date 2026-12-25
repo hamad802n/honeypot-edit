@@ -4,8 +4,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
 )
 
 var moving sync.Mutex
@@ -65,7 +65,7 @@ func (s *server) moveCrowdedProfiles(cfg *config.Config) bool {
 }
 
 // moveProfiles plants the fake profiles ids (id -> why) afresh under new
-// names and takes the old ones away. Only what ABA made and that is as it
+// names and takes the old ones away. Only what Decoyline made and that is as it
 // made it is removed: a profile the browser made in that folder stays.
 func (s *server) moveProfiles(ids map[string]string) bool {
 	if len(ids) == 0 {

@@ -5,7 +5,7 @@
 // paste it into File Explorer's address bar; on a Mac or Linux, into a
 // terminal). The person runs the downloader themselves.
 //
-// ABA never watches the clipboard and never warns at paste time: this only
+// Decoyline never watches the clipboard and never warns at paste time: this only
 // tells the story afterwards, on a real match, and says no more than it
 // knows.
 //
@@ -17,7 +17,7 @@
 //   - macOS, Linux: the program a terminal's interactive shell started, up
 //     the chain, ran a one-line download-and-run command (curl or wget
 //     piped to a shell, something base64-decoded and run, osascript -e with
-//     a shell command in it…), as its live command line shows. ABA can't
+//     a shell command in it…), as its live command line shows. Decoyline can't
 //     tell typed from pasted there either: "entered in the terminal", "the
 //     pattern of a paste scam". No shell history file is ever read.
 //
@@ -29,7 +29,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
+	"decoyline/internal/cmdline"
 )
 
 // Where a command was entered.
@@ -204,7 +204,7 @@ func clip(s string) string {
 // Unix judges the command a terminal's interactive shell started (args as
 // the process has them, args[0] its program): the command, when it's a
 // one-line download-and-run (or decode-and-run) one; ok false for anything
-// else (a developer's brew install, npm install, git clone; ABA's own
+// else (a developer's brew install, npm install, git clone; Decoyline's own
 // install line and a few well-known installers').
 func Unix(args []string) (cmd string, ok bool) {
 	if len(args) == 0 {
@@ -306,14 +306,14 @@ func scam(prog, code string) bool {
 	return false
 }
 
-// knownInstaller: host (and path) is where ABA's own install line, or a
+// knownInstaller: host (and path) is where Decoyline's own install line, or a
 // well-known developer installer that's run this same way, comes from.
 func knownInstaller(host, path string) bool {
 	host = strings.TrimSuffix(host, ".")
 	if i := strings.LastIndexByte(host, ':'); i >= 0 {
 		host = host[:i]
 	}
-	for _, h := range []string{"abetterantivirus.com", "sh.rustup.rs", "get.docker.com", "bun.sh", "deno.land", "astral.sh", "brew.sh", "install.python-poetry.org", "ollama.com", "claude.ai", "get.pnpm.io", "sdkman.io", "tailscale.com"} {
+	for _, h := range []string{"sh.rustup.rs", "get.docker.com", "bun.sh", "deno.land", "astral.sh", "brew.sh", "install.python-poetry.org", "ollama.com", "claude.ai", "get.pnpm.io", "sdkman.io", "tailscale.com"} {
 		if host == h || strings.HasSuffix(host, "."+h) {
 			return true
 		}

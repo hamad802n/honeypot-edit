@@ -32,7 +32,7 @@ type Origin struct {
 	When time.Time `json:"when,omitzero"`
 }
 
-// archiveExts are the archive kinds ABA names "came out of".
+// archiveExts are the archive kinds Decoyline names "came out of".
 var archiveExts = []string{".zip", ".7z", ".rar", ".tar", ".tgz", ".gz", ".xz", ".bz2", ".zst", ".cab", ".iso", ".img", ".dmg", ".tar.gz", ".tar.xz"}
 
 // IsArchive reports whether name is an archive by its ending.

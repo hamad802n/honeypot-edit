@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // SealDir is the seal's folder.
@@ -26,7 +26,7 @@ const (
 	sealBefore  = "config.before.json"
 )
 
-// SettingsChange is what changed in the settings without ABA (changed.json).
+// SettingsChange is what changed in the settings without Decoyline (changed.json).
 type SettingsChange struct {
 	At     time.Time      `json:"at"`
 	Review string         `json:"review,omitempty"` // exact before and current files, including masked values
@@ -65,7 +65,7 @@ func (c *SettingsChange) Empty() bool {
 type SealState string
 
 const (
-	SealSame    SealState = "same"    // as ABA wrote it
+	SealSame    SealState = "same"    // as Decoyline wrote it
 	SealChanged SealState = "changed" // written by something else (see SettingsChange)
 	SealUnknown SealState = "unknown" // no seal yet, or one that can't be trusted
 )
@@ -89,7 +89,7 @@ func (s sealer) read(name string) ([]byte, bool) {
 }
 
 // before writes b (what config.json is about to be) into the seal, first
-// noting a change made without ABA, if there's one.
+// noting a change made without Decoyline, if there's one.
 func (s sealer) before(b []byte) error {
 	if err := s.mkdir(s.dir); err != nil {
 		return err
@@ -381,7 +381,7 @@ func jsonEqual(a, b json.RawMessage) bool {
 	return bytes.Equal(xa, ya)
 }
 
-// CheckSettings says whether config.json is as ABA wrote it. sealTrusted:
+// CheckSettings says whether config.json is as Decoyline wrote it. sealTrusted:
 // the seal folder wasn't open to anyone else (false: Unknown, whatever is
 // there). A change is kept for the person (PendingSettingsChange).
 func CheckSettings(sealTrusted bool) (SealState, *SettingsChange) {
@@ -396,7 +396,7 @@ func CheckSettings(sealTrusted bool) (SealState, *SettingsChange) {
 	return defaultSealer().check(true)
 }
 
-// PendingSettingsChange is a change made without ABA that the person hasn't
+// PendingSettingsChange is a change made without Decoyline that the person hasn't
 // answered yet (nil: none).
 func PendingSettingsChange() *SettingsChange {
 	c, ok := defaultSealer().pending()

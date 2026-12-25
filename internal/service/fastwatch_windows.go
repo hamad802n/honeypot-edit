@@ -8,17 +8,17 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/etw"
-	"github.com/vulnix0x4/a-better-antivirus/internal/fastread"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/etw"
+	"decoyline/internal/fastread"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
 // realFeed is the watch that tells the real-data guard of reads here.
 const realFeed = "the Security log"
 
 // fastSessionName is the fast watch's own trace session (logman query -ets).
-const fastSessionName = "ABA Real Data Watch"
+const fastSessionName = "Decoyline Real Data Watch"
 
 // kernelFile is Microsoft-Windows-Kernel-File.
 var kernelFile = windows.GUID{Data1: 0xEDD08927, Data2: 0x9CC4, Data3: 0x4E65, Data4: [8]byte{0xB9, 0x70, 0xC2, 0x56, 0x0F, 0xB5, 0xC2, 0x89}}

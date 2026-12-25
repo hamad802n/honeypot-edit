@@ -7,9 +7,9 @@ import (
 
 	"github.com/charmbracelet/huh"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
 )
 
 // Keys as a terminal sends them.

@@ -8,7 +8,7 @@ import (
 )
 
 // DNSAsker is the program that sent a DNS question from client (a local
-// end) to server (ABA's own resolver): for TCP the connection's owner, for
+// end) to server (Decoyline's own resolver): for TCP the connection's owner, for
 // UDP the owner of client's local port (bound to client's address or to
 // any). 0 when not known. Good enough to refuse a cut-off program's
 // question; never used to blame one.

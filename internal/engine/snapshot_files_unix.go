@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
+	"decoyline/internal/baits"
 )
 
 // dirBorn is when the plain folder at path (not a link) was made.

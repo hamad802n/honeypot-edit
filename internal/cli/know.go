@@ -6,12 +6,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/ui"
 )
 
-// knowCmd is `aba know`: the lasting states the person told ABA they know
+// knowCmd is `aba know`: the lasting states the person told Decoyline they know
 // about (Windows Defender off on purpose), which are then quiet facts
 // instead of "Needs a look" until they change (config/known.go). The
 // app's "I know, it's on purpose" and Settings' "Tell me again".
@@ -19,9 +19,9 @@ func knowCmd() *cobra.Command {
 	var again bool
 	c := &cobra.Command{
 		Use:   "know [<key> <state>]",
-		Short: "Things you told ABA you know about (\"I know, it's on purpose\")",
-		Long: "Some things ABA points out are a choice, not a fault (Windows Defender switched off on purpose, another program using a port a trap wanted). " +
-			"`aba know <key> <state>` says you know about one, exactly as it is now: ABA stops pointing it out, and speaks again as soon as it changes. " +
+		Short: "Things you told Decoyline you know about (\"I know, it's on purpose\")",
+		Long: "Some things Decoyline points out are a choice, not a fault (Windows Defender switched off on purpose, another program using a port a trap wanted). " +
+			"`aba know <key> <state>` says you know about one, exactly as it is now: Decoyline stops pointing it out, and speaks again as soon as it changes. " +
 			"`aba know --again <key>` takes that back.",
 		Args: cobra.MaximumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -44,10 +44,10 @@ func knowCmd() *cobra.Command {
 					return err
 				}
 				if !found {
-					fmt.Println(ui.Good.Render(ui.IconOK) + " nothing to take back: ABA wasn't keeping quiet about " + key)
+					fmt.Println(ui.Good.Render(ui.IconOK) + " nothing to take back: Decoyline wasn't keeping quiet about " + key)
 					return nil
 				}
-				fmt.Println(ui.Good.Render(ui.IconOK) + " ABA will point it out again while it's the case")
+				fmt.Println(ui.Good.Render(ui.IconOK) + " Decoyline will point it out again while it's the case")
 				return install.Reload()
 			}
 			if len(args) != 2 || !config.ValidKnown(key, args[1]) {
@@ -63,15 +63,15 @@ func knowCmd() *cobra.Command {
 			if !ok {
 				return exitf("that isn't the case any more (it changed, or was put right): nothing to keep quiet about")
 			}
-			fmt.Println(ui.Good.Render(ui.IconOK) + " ABA won't point it out again while it stays as it is; if it changes, ABA tells you")
+			fmt.Println(ui.Good.Render(ui.IconOK) + " Decoyline won't point it out again while it stays as it is; if it changes, Decoyline tells you")
 			return install.Reload()
 		},
 	}
-	c.Flags().BoolVar(&again, "again", false, "take back an \"I know\": ABA points it out again")
+	c.Flags().BoolVar(&again, "again", false, "take back an \"I know\": Decoyline points it out again")
 	return c
 }
 
-// listKnown prints what ABA keeps quiet about, and what it could.
+// listKnown prints what Decoyline keeps quiet about, and what it could.
 func listKnown() error {
 	st, err := config.LoadState()
 	if err != nil {
@@ -91,11 +91,11 @@ func listKnown() error {
 	}
 	if len(list) == 0 {
 		if open == 0 {
-			fmt.Println(ui.Good.Render(ui.IconOK) + " nothing you told ABA you know about")
+			fmt.Println(ui.Good.Render(ui.IconOK) + " nothing you told Decoyline you know about")
 		}
 		return nil
 	}
-	fmt.Println("You told ABA you know about (`aba know --again <key>` to hear about it again):")
+	fmt.Println("You told Decoyline you know about (`aba know --again <key>` to hear about it again):")
 	for _, k := range list {
 		fmt.Printf("  %s %s %s: %s (since %s)\n", ui.Dim.Render("·"), k.Key, k.State, k.Name+": "+k.Detail, k.Since.Local().Format("Jan 2 15:04"))
 	}

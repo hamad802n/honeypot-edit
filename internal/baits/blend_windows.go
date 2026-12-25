@@ -6,7 +6,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/winsec"
 )
 
 // A bait's tripwire on Windows is an audit rule on the file (see

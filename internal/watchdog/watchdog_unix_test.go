@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
-// The check is a shell script the shell accepts, about ABA's own program.
+// The check is a shell script the shell accepts, about Decoyline's own program.
 func TestScriptIsShell(t *testing.T) {
 	s := script()
 	cmd := exec.Command("/bin/sh", "-n")

@@ -5,13 +5,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/fanwatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/selinux"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/config"
+	"decoyline/internal/fanwatch"
+	"decoyline/internal/netguard"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/selinux"
+	"decoyline/internal/svcctl"
 )
 
 // checkDetection checks what Linux needs for bait opens to be noticed and
@@ -59,7 +59,7 @@ func checkDetection(admin bool, st *config.State, add func(l Level, name, detail
 	// The service hasn't reported yet: ask the kernel.
 	w, err := fanwatch.New()
 	if err != nil {
-		add(Problem, "Watching baits", "this kernel won't let ABA watch files: "+err.Error(), "")
+		add(Problem, "Watching baits", "this kernel won't let Decoyline watch files: "+err.Error(), "")
 		return
 	}
 	w.Close()

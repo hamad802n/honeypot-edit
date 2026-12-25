@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Uninstalling says which baits it couldn't delete instead of forgetting
@@ -15,7 +15,7 @@ func TestRemovedWords(t *testing.T) {
 		t.Errorf("all removed: %q", got)
 	}
 	got := removedWords(16, []string{"Exodus wallet (remove /Users/x/Library/Application Support/Exodus/exodus.wallet/seed.seco: operation not permitted)"}, true)
-	for _, w := range []string{"16 removed", "left behind", "Exodus wallet", "seed.seco", "macOS didn't let ABA delete these files", "Finder"} {
+	for _, w := range []string{"16 removed", "left behind", "Exodus wallet", "seed.seco", "macOS didn't let Decoyline delete these files", "Finder"} {
 		if !strings.Contains(got, w) {
 			t.Errorf("%q: no %q", got, w)
 		}

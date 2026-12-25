@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // A program whose parent has exited, where only the start reports name

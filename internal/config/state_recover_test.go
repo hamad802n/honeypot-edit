@@ -44,7 +44,7 @@ func TestDamagedStateIsRecovered(t *testing.T) {
 	if s, why, err := loadStateAt(main, bak); err != nil || why != "" || len(s.Baits) != 0 {
 		t.Fatalf("no file: %+v %q %v", s, why, err)
 	}
-	// JSON that doesn't fit (a newer ABA's state) is not "damaged": never
+	// JSON that doesn't fit (a newer Decoyline's state) is not "damaged": never
 	// replaced by the backup or a fresh state.
 	os.WriteFile(main, []byte(`{"baits": []}`), 0o600)
 	if _, why, err := loadStateAt(main, bak); err == nil || why != "" {
@@ -52,9 +52,9 @@ func TestDamagedStateIsRecovered(t *testing.T) {
 	}
 }
 
-// The backup copy follows, at once, whatever ABA would have to undo: a
+// The backup copy follows, at once, whatever Decoyline would have to undo: a
 // state file damaged right after an incident must not lose which network
-// adapters ABA turned off, what it isolated, froze or blocked. Changes that
+// adapters Decoyline turned off, what it isolated, froze or blocked. Changes that
 // don't matter for that wait for backupEvery as before.
 func TestBackupFollowsWhatToRestore(t *testing.T) {
 	bak := filepath.Join(t.TempDir(), "state.json.bak")

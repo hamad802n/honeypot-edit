@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/classify"
+	"decoyline/internal/detect"
 )
 
 // addOnLook decides about the login keychain read by the part of a coding

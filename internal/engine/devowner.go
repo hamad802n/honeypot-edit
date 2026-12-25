@@ -34,9 +34,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // devOwners are each developer key kind's own tools (baits.DeveloperKind),
@@ -352,7 +352,7 @@ func (e *Engine) devOwnerOf(cls *classify.Classifier, kind string, pid uint32, i
 	return devOwnership{}
 }
 
-// homes are the home folders of the people ABA protects.
+// homes are the home folders of the people Decoyline protects.
 func (e *Engine) homes() []string {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -762,7 +762,7 @@ var installSteps = map[string][]string{
 // when it isn't one): a script inside an installed package
 // (node_modules, site-packages), or anything run under a package
 // manager's install (npm's lifecycle scripts, pip building a package).
-// From the command lines ABA can see: the reader's and its starters'.
+// From the command lines Decoyline can see: the reader's and its starters'.
 func (e *Engine) installStep(cls *classify.Classifier, pid uint32) string {
 	if s := scriptOf(e.Ops.CommandLine(pid)); s != "" {
 		for _, d := range packageDirs {

@@ -7,13 +7,13 @@ import (
 	"os"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"decoyline/internal/paths"
+	"decoyline/internal/session"
 )
 
-// iconLoop starts ABA's icon (the menu bar on macOS, the desktop's panel on
+// iconLoop starts Decoyline's icon (the menu bar on macOS, the desktop's panel on
 // Linux) for each person who logs in at the screen, and, when asked for,
-// ABA's window (see tray.go), until ctx is done. As on Windows there's no
+// Decoyline's window (see tray.go), until ctx is done. As on Windows there's no
 // autostart entry: the service is what starts them.
 func (s *server) iconLoop(ctx context.Context) {
 	k := newIconKeeper()
@@ -77,7 +77,7 @@ func (s *server) iconTick(k *iconKeeper, now time.Time) {
 			var run *session.IconRun
 			if run, iconErr = session.LaunchIcon(p, app); iconErr == nil {
 				k.started(st.logon, run, now)
-				s.log.Printf("tray: ABA's icon started for uid %d", uid)
+				s.log.Printf("tray: Decoyline's icon started for uid %d", uid)
 			}
 		}
 		if st.window {
@@ -86,7 +86,7 @@ func (s *server) iconTick(k *iconKeeper, now time.Time) {
 			var l *session.AppLaunch
 			if l, windowErr = session.LaunchAppFor(p, app, nil, "--elevate"); windowErr == nil {
 				l.Close()
-				s.log.Printf("tray: ABA's window opened for uid %d as they logged in", uid)
+				s.log.Printf("tray: Decoyline's window opened for uid %d as they logged in", uid)
 			}
 		}
 		if iconErr != nil || windowErr != nil {

@@ -3,16 +3,16 @@ package engine
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
-// A reader that had exited by the time ABA looked.
+// A reader that had exited by the time Decoyline looked.
 //
 // A program that has a system tool read a bait for it usually keeps
 // running, and keeps the tool's process open: on Windows, CreateProcess
 // hands the caller a handle to what it started, and the process's books
 // stay until that's closed. The tool (findstr, certutil) is done in
-// milliseconds, so when ABA looks it has exited but is still there: its
+// milliseconds, so when Decoyline looks it has exited but is still there: its
 // start can still be read, its program not the
 // usual way. It used to look alive and unreadable ("can't see its
 // executable"), so it was never judged as a reader that had exited, the
@@ -23,7 +23,7 @@ import (
 // instant path says so ("it had exited"), and the guard's hand-over of a
 // reader that quit (its start and program, read while it was paused in
 // the open) and the event log's line join one alert. What started it comes
-// from ABA's record of process starts alone (never the parent a program
+// from Decoyline's record of process starts alone (never the parent a program
 // claims). Where the record has no line for it, its start and program are
 // read off what's left of it while it's still there (procinfo.ExitedInfo,
 // here), so the event log's line still finds the same process.

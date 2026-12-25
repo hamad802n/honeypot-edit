@@ -10,12 +10,12 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/platform"
+	"decoyline/internal/svcctl"
+	"decoyline/internal/ui"
 )
 
 // learningRemoved is the note for --learning (and Setup's /LEARNING=):
@@ -42,7 +42,7 @@ func checkAndInstall(f installFlags) error {
 }
 
 // What setup does first, in this order (variables for the tests): stop
-// ABA's running service (install.StopForSetup), and only then look at the
+// Decoyline's running service (install.StopForSetup), and only then look at the
 // person's account and folders: whom it protects (install.Person) and
 // which baits fit (baits.Plan lists their browsers' profile folders). An
 // older version's service judges a newer setup as a stranger, so nothing of
@@ -59,8 +59,8 @@ var (
 )
 
 // setupBegin is setupLooks, then, when setup is to wait for the person's
-// answers (asks), ABA's service started again at once: it isn't kept off
-// while the questions wait (re-check 3: `aba configure` left open was ABA
+// answers (asks), Decoyline's service started again at once: it isn't kept off
+// while the questions wait (re-check 3: `aba configure` left open was Decoyline
 // off). The steps stop it again only to write its files (their "Stopping
 // the running service"), and start it after. stopped: still stopped.
 func setupBegin(user string, asks bool) (ch install.Choice, plan []baits.Availability, stopped bool, err error) {
@@ -77,7 +77,7 @@ func setupBegin(user string, asks bool) (ch install.Choice, plan []baits.Availab
 	return ch, plan, stopped, err
 }
 
-// setupRestart, deferred by setup, starts ABA's service again when setup
+// setupRestart, deferred by setup, starts Decoyline's service again when setup
 // stopped it and then ended before its steps, or with a step failed (the
 // steps start it themselves when they end well).
 func setupRestart(err *error) {
@@ -92,7 +92,7 @@ func setupLooks(user string) (ch install.Choice, plan []baits.Availability, stop
 	if stopped, err = setupStop(); err != nil {
 		return ch, nil, false, err
 	}
-	// Whom it protects (the person at this computer, or whom ABA protects
+	// Whom it protects (the person at this computer, or whom Decoyline protects
 	// already: see install.Person), so the questions fit their folders.
 	if ch, err = setupPerson(user); err != nil {
 		return ch, nil, stopped, err
@@ -106,7 +106,7 @@ func newInstallCmd(run func(installFlags) error) *cobra.Command {
 	c := &cobra.Command{
 		Use:   "install",
 		Short: "Set it up, or repair it",
-		Long:  "Installs A Better Antivirus with a guided setup. Run it again any time to repair or change settings.",
+		Long:  "Installs Decoyline with a guided setup. Run it again any time to repair or change settings.",
 		Example: "  aba install\n" +
 			"  aba install --yes --preset balanced\n" +
 			"  aba install --yes --auto-update=false\n" +
@@ -122,7 +122,7 @@ func newInstallCmd(run func(installFlags) error) *cobra.Command {
 		},
 	}
 	c.Flags().BoolVarP(&f.yes, "yes", "y", false, "non-interactive: use defaults and flags")
-	c.Flags().StringVar(&f.user, "user", "", "the account to protect (default: the person at this computer; once set up, ABA keeps protecting the same account unless this names another)")
+	c.Flags().StringVar(&f.user, "user", "", "the account to protect (default: the person at this computer; once set up, Decoyline keeps protecting the same account unless this names another)")
 	c.Flags().StringVar(&f.preset, "preset", "balanced", "alert | balanced | strict (after installation, review Strict in the app under Settings > Protection)")
 	// --learning N: learning mode was removed; still taken (scripts and
 	// older instructions pass it) and ignored.
@@ -130,8 +130,8 @@ func newInstallCmd(run func(installFlags) error) *cobra.Command {
 	c.Flags().IntVar(&learningDays, "learning", 0, "")
 	c.Flags().MarkHidden("learning")
 	c.Flags().StringSliceVar(&f.baits, "baits", nil, "bait IDs to plant (default: recommended); see `aba bait catalog`")
-	c.Flags().BoolVar(&f.autoUpdate, "auto-update", true, "install new signed releases automatically (--auto-update=false to turn off)")
-	c.Flags().BoolVar(&f.keep, "keep-settings", false, "with --yes, when ABA is already installed: repair or upgrade it and keep every setting (the other flags then only count on a first install)")
+	c.Flags().BoolVar(&f.autoUpdate, "auto-update", false, "install new signed releases automatically (--auto-update=false to turn off)")
+	c.Flags().BoolVar(&f.keep, "keep-settings", false, "with --yes, when Decoyline is already installed: repair or upgrade it and keep every setting (the other flags then only count on a first install)")
 	return c
 }
 
@@ -148,13 +148,13 @@ func runInstall(reconfigure bool, f installFlags) (err error) {
 		return err
 	}
 	// A first install reads no settings from a data folder it can't show
-	// an earlier ABA made (install.FreshDataDir): before anything is read.
+	// an earlier Decoyline made (install.FreshDataDir): before anything is read.
 	fresh, err := install.FreshDataDir()
 	if err != nil {
 		return err
 	}
 	// Whom it protects, after the running service is stopped (setupBegin:
-	// the person at this computer, or whom ABA protects already).
+	// the person at this computer, or whom Decoyline protects already).
 	ch, plan, _, err := setupBegin(f.user, !f.yes)
 	if err != nil {
 		return err
@@ -222,7 +222,7 @@ func runInstall(reconfigure bool, f installFlags) (err error) {
 	o.User = f.user
 	o.Existing = existing != nil
 	fmt.Println()
-	title := "Setting up A Better Antivirus"
+	title := "Setting up Decoyline"
 	if existing != nil {
 		title = "Updating your setup"
 	}
@@ -238,7 +238,7 @@ func runInstall(reconfigure bool, f installFlags) (err error) {
 	fmt.Println()
 	run := true
 	if err := huh.NewConfirm().Title("Want to see it catch something?").
-		Description("A harmless copy of ABA in " + platform.TempFolder + " reads a bait, the way a stealer would.\n" +
+		Description("A harmless copy of Decoyline in " + platform.TempFolder + " reads a bait, the way a stealer would.\n" +
 			words.testNothingLeaves).
 		Affirmative("Run the safe test").Negative("Not now").Value(&run).WithTheme(theme()).Run(); err != nil || !run {
 		fmt.Println(ui.Hint("Any time:", "aba test"))
@@ -253,7 +253,7 @@ func runInstall(reconfigure bool, f installFlags) (err error) {
 func doneCard(first bool) string {
 	cfg, err := config.LoadConfig()
 	if err != nil {
-		return ui.Good.Render(ui.IconOK) + " A Better Antivirus is installed."
+		return ui.Good.Render(ui.IconOK) + " Decoyline is installed."
 	}
 	st, _ := config.LoadState()
 	sec, _ := config.LoadSecrets()
@@ -425,9 +425,9 @@ func uninstallCmd() *cobra.Command {
 				return err
 			}
 			if !jsonMode && ui.IsTTY() {
-				fmt.Println("Back up your personal data before removal. Removing ABA also removes local bait wallet keys.")
+				fmt.Println("Back up your personal data before removal. Removing Decoyline also removes local bait wallet keys.")
 				if len(links) > 0 {
-					fmt.Println("Save these links privately before removing ABA. Open each one to turn its token off.")
+					fmt.Println("Save these links privately before removing Decoyline. Open each one to turn its token off.")
 					for _, link := range links {
 						fmt.Println("  " + link)
 					}
@@ -443,7 +443,7 @@ func uninstallCmd() *cobra.Command {
 				} else {
 					desc += "\nYou did not request history deletion. Back up any history, evidence or quarantined files you need first."
 				}
-				huh.NewConfirm().Title("Uninstall A Better Antivirus?").Description(desc).Affirmative("Uninstall").Negative("Cancel").Value(&ok).WithTheme(theme()).Run()
+				huh.NewConfirm().Title("Uninstall Decoyline?").Description(desc).Affirmative("Uninstall").Negative("Cancel").Value(&ok).WithTheme(theme()).Run()
 				if !ok {
 					fmt.Println(ui.Dim.Render("Cancelled. Nothing was changed."))
 					return nil
@@ -454,10 +454,10 @@ func uninstallCmd() *cobra.Command {
 				// Leave the calling app open to report the outcome.
 				install.SpareCallingApp()
 			}
-			if err := ui.RunSteps("Removing A Better Antivirus", install.UninstallSteps(purge)); err != nil {
+			if err := ui.RunSteps("Removing Decoyline", install.UninstallSteps(purge)); err != nil {
 				return err
 			}
-			fmt.Println("\n" + ui.Good.Render(ui.IconOK) + " " + ui.Bold.Render("A Better Antivirus is uninstalled."))
+			fmt.Println("\n" + ui.Good.Render(ui.IconOK) + " " + ui.Bold.Render("Decoyline is uninstalled."))
 			if len(links) > 0 {
 				if jsonMode {
 					// Preserve the JSON contract for non-app CLI clients.
@@ -474,11 +474,11 @@ func uninstallCmd() *cobra.Command {
 	}
 	c.Flags().BoolVar(&purge, "purge", false, "also delete alert history and logs")
 	c.Flags().BoolVarP(&yes, "yes", "y", false, "don't ask for confirmation")
-	c.Flags().BoolVar(&fromApp, "from-app", false, "asked for in the ABA app (which stays open to show what's left to do)")
+	c.Flags().BoolVar(&fromApp, "from-app", false, "asked for in the Decoyline app (which stays open to show what's left to do)")
 	c.Flags().MarkHidden("from-app")
 	c.Flags().StringVar(&reviewed, "reviewed-canaries", "", "the canary token set the app's review showed (its revision)")
 	c.Flags().MarkHidden("reviewed-canaries")
-	c.Flags().BoolVar(&skipped, "skip-canary-review", false, "the person chose to remove ABA without the canary links")
+	c.Flags().BoolVar(&skipped, "skip-canary-review", false, "the person chose to remove Decoyline without the canary links")
 	c.Flags().MarkHidden("skip-canary-review")
 	return c
 }

@@ -6,10 +6,10 @@
 // theirs (and so any program running as them) to write, and it goes along
 // when they start something as administrator (UAC keeps the same profile),
 // and when the service starts the app for them with their elevated token. A
-// ProgramData or ProgramFiles planted there would make an elevated ABA read
+// ProgramData or ProgramFiles planted there would make an elevated Decoyline read
 // its state, alerts and config from a folder the planter owns (fake process
 // IDs to kill, say) and write evidence where they can read it. So every
-// location ABA trusts comes from here, and the elevated app and CLI replace
+// location Decoyline trusts comes from here, and the elevated app and CLI replace
 // those variables (and drop the few that steer code loading) before anything
 // they start inherits them: Clean.
 //

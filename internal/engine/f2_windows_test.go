@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // F2 of the 2026-12-10 test night: a stealer started by double-click

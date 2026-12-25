@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
+	"decoyline/internal/classify"
 )
 
 // kernOps is detOps on a system whose record of process starts could hold

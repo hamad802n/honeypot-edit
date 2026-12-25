@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // stallBeat is how often the heartbeat looks; stallSay how late it must be
@@ -142,7 +142,7 @@ func (s *server) noteStall(st config.Stall) {
 // the steady clock the stall is measured by, says so. The 2026-12-10 line
 // said 16 s for 08:37:37.083 to 08:37:47.627 (10.5 s by the wall clock):
 // the system's time was set or slowed meanwhile, or the machine missed its
-// clock ticks (a stopped or starved VM): neither is ABA's doing.
+// clock ticks (a stopped or starved VM): neither is Decoyline's doing.
 func clockSay(from, to time.Time) string {
 	return clockSayFor(to.Sub(from), to.Round(0).Sub(from.Round(0)))
 }
@@ -227,7 +227,7 @@ func stallReport(last time.Time, before, after cpuReading, names map[uint32]stri
 				name = "?"
 			}
 			if u.pid == self {
-				name += ", ABA's service"
+				name += ", Decoyline's service"
 			}
 			fmt.Fprintf(&b, " %s (pid %d) %.2f CPUs", name, u.pid, u.cpu.Seconds()/secs)
 			if i < len(uses)-1 && i < 4 {

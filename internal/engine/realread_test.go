@@ -16,17 +16,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	_ "github.com/vulnix0x4/a-better-antivirus/internal/baits/baitstest"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	_ "decoyline/internal/baits/baitstest"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/hosted"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/safefile"
+	"decoyline/internal/trust"
 )
 
 // realOps is a whole fake system for the real-data tests: every call is
@@ -130,7 +130,7 @@ func (f *realOps) UserSession(uint32) bool    { f.call("UserSession"); return tr
 func (f *realOps) IsSelf(img string) bool {
 	f.call("IsSelf")
 	// (Not the package tests' own folders, made inside this checkout, whose
-	// path may name ABA: pkgDir.)
+	// path may name Decoyline: pkgDir.)
 	return strings.Contains(img, "a-better-antivirus") && !strings.Contains(img, ".pkgtest-")
 }
 func (f *realOps) Elevated(uint32) bool { f.call("Elevated"); return false }
@@ -314,7 +314,7 @@ func TestRealReadByAnUnknownProgramIsFrozenWithTheReason(t *testing.T) {
 	if a.Tier != config.TierCritical || a.Verdict.RealData == nil || a.Verdict.RealData.App != "Chrome" || a.Verdict.RealData.Kind != baits.StoreBrowser {
 		t.Fatalf("verdict: %+v", a.Verdict)
 	}
-	want := "It read your real Chrome passwords and cookies. Protect my real data is set to every read, so ABA froze it. It read them first: if you don't know this program, change those passwords"
+	want := "It read your real Chrome passwords and cookies. Protect my real data is set to every read, so Decoyline froze it. It read them first: if you don't know this program, change those passwords"
 	if a.Summary != want || a.Verdict.Reasons[0] != want {
 		t.Errorf("summary %q\nreasons %q", a.Summary, a.Verdict.Reasons)
 	}
@@ -371,7 +371,7 @@ func TestRealReadSwitchedOffAgain(t *testing.T) {
 
 // The browser reading its own saved passwords: its own program, where it
 // installs, signed by its publisher. Never judged, and never even frozen
-// for a moment while ABA looks.
+// for a moment while Decoyline looks.
 func TestRealReadByTheOwningBrowserIsLeftAlone(t *testing.T) {
 	e, ops, cfg := realEngine(t, true)
 	_, spec := chromeStore(t)

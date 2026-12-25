@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/paths"
+	"decoyline/internal/svcctl"
 )
 
 // label is the check's launchd agent: one for every person who logs in at
@@ -43,7 +43,7 @@ func signedIn() []string {
 	return ids
 }
 
-// shell is the agent's program: /bin/sh through a link named "ABA"
+// shell is the agent's program: /bin/sh through a link named "Decoyline"
 // (paths.CheckLink), how Login Items names it, once install made the link.
 func shell() string {
 	if t, err := os.Readlink(paths.CheckLink()); err == nil && t == "/bin/sh" {
@@ -94,7 +94,7 @@ func install() (string, error) {
 		exec.Command("/bin/launchctl", "bootout", domain+"/"+label).Run()
 		exec.Command("/bin/launchctl", "bootstrap", domain, agentFile()).Run()
 	}
-	return "launchd checks ABA at login and every 2 minutes, and says if it isn't running", nil
+	return "launchd checks Decoyline at login and every 2 minutes, and says if it isn't running", nil
 }
 
 func remove() error {
@@ -116,7 +116,7 @@ func status() (bool, string) {
 	if _, err := os.Stat(agentFile()); err != nil {
 		return false, "its launchd agent is missing (" + agentFile() + ")"
 	}
-	return true, "launchd checks ABA at login and every 2 minutes (" + label + ")"
+	return true, "launchd checks Decoyline at login and every 2 minutes (" + label + ")"
 }
 
 func current() bool {

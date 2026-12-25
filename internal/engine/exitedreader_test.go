@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
-// exitedOps is a fake system where some readers have ended before ABA looked,
-// and ABA's record of program starts says what it saw of them.
+// exitedOps is a fake system where some readers have ended before Decoyline looked,
+// and Decoyline's record of program starts says what it saw of them.
 type exitedOps struct {
 	*realOps
 	gone    map[uint32]bool // ended: no image, no create time
@@ -110,7 +110,7 @@ func TestExitedKeyReaderIsNamedFromTheRecord(t *testing.T) {
 	if m == nil || !m.Gone || m.From != "downloads" || len(m.Also) != 2 {
 		t.Fatalf("real %+v", m)
 	}
-	want := "It read your SSH keys, AWS keys and Google Cloud keys within a second and had already finished when ABA saw it. A program from your Downloads folder going through several kinds of developer keys at once is what a stealer does, so ABA froze what started it and cut its internet. Revoke each of them and make new ones"
+	want := "It read your SSH keys, AWS keys and Google Cloud keys within a second and had already finished when Decoyline saw it. A program from your Downloads folder going through several kinds of developer keys at once is what a stealer does, so Decoyline froze what started it and cut its internet. Revoke each of them and make new ones"
 	if r := a.Verdict.Reasons[0]; r != want {
 		t.Errorf("reason\n%q\nwant\n%q", r, want)
 	}
@@ -139,7 +139,7 @@ func TestExitedKeyReaderNothingToFreeze(t *testing.T) {
 		t.Fatalf("%d alerts (%s), frozen %v", len(as), alertWords(as), ops.suspended)
 	}
 	r := as[0].Verdict.Reasons[0]
-	if !strings.Contains(r, "had already finished when ABA saw it") || !strings.HasSuffix(r, "is what a stealer does: revoke each of them and make new ones") || strings.Contains(r, "froze") {
+	if !strings.Contains(r, "had already finished when Decoyline saw it") || !strings.HasSuffix(r, "is what a stealer does: revoke each of them and make new ones") || strings.Contains(r, "froze") {
 		t.Errorf("reason %q", r)
 	}
 }
@@ -221,7 +221,7 @@ func TestNamelessKeyReaderWarns(t *testing.T) {
 	}
 	lines := 0
 	for _, l := range ops.logs {
-		if strings.Contains(l, "had ended before ABA could see which program it was") {
+		if strings.Contains(l, "had ended before Decoyline could see which program it was") {
 			lines++
 		}
 	}

@@ -5,16 +5,16 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
 )
 
 // refreshDecoysStart, once per version as the service starts: the decoys
-// ABA planted with older fake content are planted again with today's (see
-// install.RefreshDecoys: only what's still exactly as ABA left it). The
+// Decoyline planted with older fake content are planted again with today's (see
+// install.RefreshDecoys: only what's still exactly as Decoyline left it). The
 // guards on the old files are let go first and armed again on the new ones
-// (reload); ABA's own removing and planting is never judged: not by the
+// (reload); Decoyline's own removing and planting is never judged: not by the
 // watch (its own process), nor by the read-time cross-check (refreshDecoys),
 // so nothing here is an alert.
 func (s *server) refreshDecoysStart() {
@@ -47,12 +47,12 @@ func (s *server) refreshDecoysStart() {
 }
 
 // refreshDecoys takes the stale decoys away and plants them again, as
-// ABA's own work on the baits for the read-time cross-check too
+// Decoyline's own work on the baits for the read-time cross-check too
 // (atimetrip.go): the new files get new times, which the watch never sees
-// ABA make (its own process). Outside that, every upgrade from a version
+// Decoyline make (its own process). Outside that, every upgrade from a version
 // before the content revisions (v0.12.3 included) told a "read without
-// ABA's watch seeing who" for each refreshed decoy (final Linux smoke on
-// 4k). A read of a bait ABA didn't rewrite is still judged (ownLook).
+// Decoyline's watch seeing who" for each refreshed decoy (final Linux smoke on
+// 4k). A read of a bait Decoyline didn't rewrite is still judged (ownLook).
 func (s *server) refreshDecoys(cfg *config.Config) (refreshed, left []string, err error) {
 	defer s.lookAtBaits()()
 	refreshed, left, err = decoysRefresh(s, cfg)

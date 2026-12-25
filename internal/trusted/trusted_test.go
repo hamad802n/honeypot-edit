@@ -82,7 +82,7 @@ func TestCapsHold(t *testing.T) {
 	if err != nil || len(b) > maxFile {
 		t.Fatalf("encoded %d bytes (max %d): %v", len(b), maxFile, err)
 	}
-	// a file past maxFile isn't ABA's: refused when read, and Open starts again
+	// a file past maxFile isn't Decoyline's: refused when read, and Open starts again
 	path := filepath.Join(t.TempDir(), "trusted-touches.json")
 	if err := os.WriteFile(path, make([]byte, maxFile+1), 0o600); err != nil {
 		t.Fatal(err)

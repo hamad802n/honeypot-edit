@@ -3,7 +3,7 @@ package classify
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // The Linux test's case (a): tar run by the person's own devlife.sh (a

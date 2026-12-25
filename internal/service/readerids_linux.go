@@ -4,11 +4,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/fanwatch"
+	"decoyline/internal/fanwatch"
 )
 
 // readerIDs holds a hold (fanwatch.Handle) on each process that opened a
-// bait, by its number and start time, while ABA judges what it did: with
+// bait, by its number and start time, while Decoyline judges what it did: with
 // it, "is the process with this number still that one?" has an exact
 // answer. A start time alone doesn't give one on Linux: it's counted in
 // 10 ms steps, and a reader that quits can hand its number to another
@@ -70,7 +70,7 @@ func (r *readerSet) keep(pid uint32, ct int64, h *fanwatch.Handle) {
 
 // quit reports whether the reader that had number pid and started at ct
 // is known to have quit (so a process with that number and start time now
-// is another one). false when ABA holds no reader by that number and start.
+// is another one). false when Decoyline holds no reader by that number and start.
 func (r *readerSet) quit(pid uint32, ct int64) bool {
 	r.mu.Lock()
 	id, ok := r.m[pid]

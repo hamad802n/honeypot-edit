@@ -183,7 +183,7 @@ func TestBeforeItWasABait(t *testing.T) {
 	}
 }
 
-// Fork and exit events keep ABA's record of which process started which:
+// Fork and exit events keep Decoyline's record of which process started which:
 // the new process with the one that started it (original_ppid stays when
 // it's handed to launchd), and the ending one with when.
 func TestForkAndExit(t *testing.T) {

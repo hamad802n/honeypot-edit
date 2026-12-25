@@ -2,10 +2,10 @@
 
 package install
 
-// The desktop app on macOS and Linux (docs/app-unix.md): installed by ABA
-// itself, like on Windows, whichever way ABA came. The .deb and .rpm put it
+// The desktop app on macOS and Linux (docs/app-unix.md): installed by Decoyline
+// itself, like on Windows, whichever way Decoyline came. The .deb and .rpm put it
 // in /usr/lib/a-better-antivirus and `aba install` copies it into the
-// program folder with a launcher entry; the macOS .pkg puts ABA.app in
+// program folder with a launcher entry; the macOS .pkg puts Decoyline.app in
 // /Applications. A copy is only taken from a place root alone could have
 // put it (every folder on the way root's): anything else next to aba (a
 // download folder) is left alone, and the service fetches this version's
@@ -22,8 +22,8 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
 // AppWanted reports whether the app belongs here: it wasn't left out on
@@ -37,11 +37,11 @@ const maxApp = 96 << 20
 
 func appSteps(version string) []Step {
 	self, _ := os.Executable()
-	return []Step{{Name: "Installing the ABA app", Soft: true, Run: func() (string, error) { return installApp(self) }}}
+	return []Step{{Name: "Installing the Decoyline app", Soft: true, Run: func() (string, error) { return installApp(self) }}}
 }
 
 func removeAppSteps() []Step {
-	return []Step{{Name: "Removing the ABA app", Soft: true, Run: func() (string, error) {
+	return []Step{{Name: "Removing the Decoyline app", Soft: true, Run: func() (string, error) {
 		err := removeApp()
 		// The service's socket for it (the service is gone by now).
 		dir := paths.AppSocketDir()
@@ -90,7 +90,7 @@ func installApp(self string) (string, error) {
 	if fileExists(paths.InstalledApp()) {
 		return appWhere(), appInPlace()
 	}
-	return "ABA will fetch the desktop program from the release in a few minutes", nil
+	return "Decoyline will fetch the desktop program from the release in a few minutes", nil
 }
 
 // leaveAppOut removes the app and remembers that, so updates don't bring
@@ -99,7 +99,7 @@ func leaveAppOut() error {
 	if err := os.MkdirAll(filepath.Dir(paths.AppOffFile()), 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(paths.AppOffFile(), []byte("The ABA app was disabled during installation: updates don't install it. Delete this file to get it back.\n"), 0o644); err != nil {
+	if err := os.WriteFile(paths.AppOffFile(), []byte("The Decoyline app was disabled during installation: updates don't install it. Delete this file to get it back.\n"), 0o644); err != nil {
 		return err
 	}
 	return removeApp()

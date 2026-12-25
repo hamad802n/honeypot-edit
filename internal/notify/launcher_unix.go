@@ -6,8 +6,8 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/alerts"
+	"decoyline/internal/paths"
 )
 
 // AppAvailable reports whether the desktop app is installed.

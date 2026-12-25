@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
-// A Defender change whose maker comes from a WMI report ABA couldn't tie to
+// A Defender change whose maker comes from a WMI report Decoyline couldn't tie to
 // Windows' WMI service: that program is only named. The change is still
 // put back where the program named would be judged dangerous (never
 // weaker than when the report is trusted), but no one is frozen or cut off

@@ -5,9 +5,9 @@ package caught
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // Case captures process details before the engine releases the alert.
@@ -17,8 +17,8 @@ type Case struct {
 	PID     uint32
 	Image   string
 	// CopyCommand: the caught program is a copy tool the system ships
-	// (robocopy, tar, rsync), and this is the exact command it ran, as ABA
-	// saw it. The report can then be calmer about it when ABA can't tell
+	// (robocopy, tar, rsync), and this is the exact command it ran, as Decoyline
+	// saw it. The report can then be calmer about it when Decoyline can't tell
 	// what it took: an ordinary backup is far likelier than a stealer.
 	CopyCommand string
 	Tree        []uint32 // the caught process and what it started, as forensics found them
@@ -28,7 +28,7 @@ type Case struct {
 	// record saw it send after that is said as such: the freeze didn't
 	// hold at once (docs/test-runs/2026-12-10-freeze-holds.md).
 	FrozenAt time.Time
-	// RanAgain: ABA saw it run code again after its freeze (and froze it
+	// RanAgain: Decoyline saw it run code again after its freeze (and froze it
 	// again), first at RanAgainAt (Windows: procinfo.RanAfterFreeze).
 	RanAgain   bool
 	RanAgainAt time.Time
@@ -44,7 +44,7 @@ type Case struct {
 	BaitFiles map[string]string
 	Stores    []baits.Store
 	// NoBaitReads: whoever runs the background check must never open a bait (the CLI,
-	// when the service didn't run it: its read would be an alert against ABA
+	// when the service didn't run it: its read would be an alert against Decoyline
 	// itself). A copy of a bait is then recognised by its name only.
 	NoBaitReads bool
 	// Own are processes that are the genuine app of a store (pid -> store
@@ -61,11 +61,11 @@ type Case struct {
 	// "read", and aren't dropped either. (A browser created suspended never
 	// ran as one: everything it opened counts, and it's in neither map.)
 	Running map[uint32]string
-	// Blocked: ABA cut its network access when it froze it.
+	// Blocked: Decoyline cut its network access when it froze it.
 	Blocked bool
-	// Exited: the program (PID) had exited before ABA looked: nothing is
+	// Exited: the program (PID) had exited before Decoyline looked: nothing is
 	// asked about its PID, perhaps someone else's by now (its open files,
-	// its memory). Start is when it started, from ABA's record of process
+	// its memory). Start is when it started, from Decoyline's record of process
 	// starts (zero if that isn't known).
 	Exited bool
 	Start  time.Time

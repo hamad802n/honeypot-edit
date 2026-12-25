@@ -1,6 +1,6 @@
 package procinfo
 
-// ShellInput is what ABA can check about where a shell takes its commands
+// ShellInput is what Decoyline can check about where a shell takes its commands
 // from, beyond its command line and what started it (Windows: see
 // ShellInputOf). A shell someone types into reads a console; one a
 // program feeds reads a pipe or a file, and one a program keeps out of

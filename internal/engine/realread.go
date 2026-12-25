@@ -2,8 +2,8 @@ package engine
 
 // "Protect my real data": reads of your real secrets, judged like bait reads.
 //
-// ABA catches stealers when they open a bait. A stealer written to dodge
-// ABA could visit only the profiles your browser lists, and only the apps
+// Decoyline catches stealers when they open a bait. A stealer written to dodge
+// Decoyline could visit only the profiles your browser lists, and only the apps
 // that are really installed, and never open a bait. The flight recorder
 // sees those reads (package recorder) but never acts on them. The service
 // hands each one here as well, and the program is judged by the same
@@ -13,7 +13,7 @@ package engine
 //     on. A program the bait judge rates critical (an unknown, unsigned
 //     program; a script or runtime run by one; a trick; one on the
 //     blocklist), and not a command typed at a terminal, a coding agent
-//     ABA trusts, a program you trusted, or one you opened the file in
+//     Decoyline trusts, a program you trusted, or one you opened the file in
 //     yourself, that reads the secret files of two or more different apps
 //     within realSpreadWindow (two browsers' logins, a browser's and a chat
 //     app's) is frozen at its second app. One app's data alone is a quiet
@@ -41,7 +41,7 @@ package engine
 //     data it is, checked by its signature and where it's installed, not
 //     by its name. Then, in handle: your trust rules, the system's own
 //     programs and security tools (the classifier's built-in exceptions),
-//     coding agents ABA trusts, and anything the classifier only notes.
+//     coding agents Decoyline trusts, and anything the classifier only notes.
 //   - What's done: only a critical verdict is acted on, with your
 //     protection level's response for critical (a freeze, the program's
 //     internet cut). A warning is a warning and never more, whatever the
@@ -51,7 +51,7 @@ package engine
 //   - No sweeps, no "second bait": copying a whole profile reads every file
 //     of it, which says nothing a first read didn't.
 //
-// The data was read before the freeze: ABA can't hold your real files the
+// The data was read before the freeze: Decoyline can't hold your real files the
 // way it holds a bait (the app opens them all day). What it stops is the
 // program sending them, and the catch says so plainly.
 //
@@ -71,15 +71,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/cmdline"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // RealData is the bait ID a read of your real data is filed under: one for
@@ -115,7 +115,7 @@ const maxRealSeen = 8192
 func (e *Engine) RealGuardOn() bool { return e.realOn.Load() }
 
 // RealFirst reports whether this is the first read of store by the process
-// pid that ABA hears of, and remembers it: only that one is judged. (The
+// pid that Decoyline hears of, and remembers it: only that one is judged. (The
 // watcher calls it on every open, so it must be cheap.)
 func (e *Engine) RealFirst(pid uint32, store string) bool {
 	k := realKey{pid: pid, ct: e.Ops.CreateTime(pid), store: store}
@@ -153,8 +153,8 @@ func (e *Engine) HandleRealRead(oa *detect.Access) {
 	if live, err := e.Ops.ImagePath(oa.PID); err == nil && live != "" {
 		image = live
 	} else if ct, img := e.exitedReader(oa); ct != 0 {
-		// Gone before ABA looked (a tool that reads the keys and ends
-		// within a millisecond): ABA's record of program starts still
+		// Gone before Decoyline looked (a tool that reads the keys and ends
+		// within a millisecond): Decoyline's record of program starts still
 		// says which program it was, and what started it. Judged as
 		// that, by what started it (exitedView); what started it is
 		// frozen if it's part of it (handle).
@@ -179,14 +179,14 @@ func (e *Engine) HandleRealRead(oa *detect.Access) {
 		return
 	}
 	if e.isOwn(oa.PID, readerCT(e.Ops, oa)) {
-		return // (ABA itself: the service, or what it started, own.go; never a copy of its file)
+		return // (Decoyline itself: the service, or what it started, own.go; never a copy of its file)
 	}
 	ref := e.realRef(oa.Real, oa.Path)
 	if why := e.realOwner(cls, image, oa.PID, ref); why != "" {
 		return // the app at work on its own data
 	}
 	if config.CatalogBaitID(oa.Real.ID) == "keychain" && e.trustRead(oa, image) {
-		e.Ops.Logf("%s (pid %d) read %s (%s): ABA's own look at your trusted certificates (its privacy watch): never judged", image, oa.PID, oa.Path, oa.Real.Name)
+		e.Ops.Logf("%s (pid %d) read %s (%s): Decoyline's own look at your trusted certificates (its privacy watch): never judged", image, oa.PID, oa.Path, oa.Real.Name)
 		return
 	}
 	if why := e.realImportLook(cls, oa, image, ref); why != "" {
@@ -221,7 +221,7 @@ func (e *Engine) HandleRealRead(oa *detect.Access) {
 				oa.Real.Ask, oa.Real.AskName, oa.Real.AskWhere, oa.Real.AskProg = a.kind, a.name, a.where, a.prog
 				e.Ops.Logf("%s (pid %d) read %s (%s): %s, %s: its question", image, oa.PID, oa.Path, oa.Real.Name, own.why, cr.how)
 			case cr.unknown:
-				// (Every read whose starter ABA couldn't see, of this
+				// (Every read whose starter Decoyline couldn't see, of this
 				// account: one stranger's count. Re-check 5.)
 				u := unknownStarter(oa.UserID)
 				oa.Real.CountAs, oa.Real.CountAsWho, oa.Real.Owner = u.key, u.who, true
@@ -362,7 +362,7 @@ func (e *Engine) keychainClient(cls *classify.Classifier, oa *detect.Access, ima
 // agentPassDriven says why a coding agent's own app's program reading the
 // keychain (classify.KeychainFinal's own: VS Code's Code, Code Helper,
 // (GPU), (Renderer)) was started to run someone else's code, so gets no
-// keychain pass ("" when it wasn't, as far as ABA can read). The second
+// keychain pass ("" when it wasn't, as far as Decoyline can read). The second
 // look at 87488894, LATER-1: an extension starting the editor's main
 // program (or a plain helper) as Node on its own script, or with a
 // debugger or a loader, had the pass.
@@ -689,7 +689,7 @@ func clock(t time.Time) string {
 	return t.Local().Format("15:04:05.000")
 }
 
-// heardAfter is how late ABA heard of oa, for the service log:
+// heardAfter is how late Decoyline heard of oa, for the service log:
 // ", heard 1290 ms after it" ("" if not known).
 func heardAfter(oa *detect.Access) string {
 	if oa.Real == nil || oa.Real.Heard.IsZero() || oa.Time.IsZero() {
@@ -752,7 +752,7 @@ func clearCut(v classify.Verdict) string {
 // a script that copies one app's files, then another's).
 //
 // Everything is by the reads' own times (oa.Time: the system's clock for
-// the read), never by when ABA got to them: reports that come in late, or
+// the read), never by when Decoyline got to them: reports that come in late, or
 // out of order (the second app's before the first's), are counted as they
 // happened, and oa.Real.Had is when the program had more than one app's.
 //
@@ -1232,26 +1232,26 @@ func realVerdict(v classify.Verdict, r *detect.RealStore, frozen, gone bool, now
 	line := "It read " + realWhatAll(v.RealData) + "."
 	switch {
 	case gone && v.Tier == config.TierCritical && dev && len(r.Before) > 0:
-		// (It had ended before ABA saw the reads: named from the record
+		// (It had ended before Decoyline saw the reads: named from the record
 		// of program starts, see exitedreader.go. Never "froze it".)
-		line = "It read " + realWhatAll(v.RealData) + " " + withinWords(r.Within) + " and had already finished when ABA saw it. " + fromWords(r.From) +
+		line = "It read " + realWhatAll(v.RealData) + " " + withinWords(r.Within) + " and had already finished when Decoyline saw it. " + fromWords(r.From) +
 			" going through several kinds of developer keys at once is what a stealer does"
 		if frozen {
-			line += ", so ABA froze what started it and cut its internet. Revoke each of them and make new ones"
+			line += ", so Decoyline froze what started it and cut its internet. Revoke each of them and make new ones"
 		} else {
 			line += ": revoke each of them and make new ones"
 		}
 	case gone && v.Tier == config.TierCritical && len(r.Before) > 0:
-		line += " It had already finished when ABA saw it. A program nobody vouches for going through more than one app's secrets is what a stealer does"
+		line += " It had already finished when Decoyline saw it. A program nobody vouches for going through more than one app's secrets is what a stealer does"
 		if frozen {
-			line += ", so ABA froze what started it and cut its internet. Change those passwords and sign out of those accounts everywhere"
+			line += ", so Decoyline froze what started it and cut its internet. Change those passwords and sign out of those accounts everywhere"
 		} else {
 			line += ": change those passwords and sign out of those accounts everywhere"
 		}
 	case gone && !frozen && v.Tier == config.TierCritical && r.Ask == "" && r.Budget != "look":
 		// (It had ended before the freeze could reach it, on any level: never
 		// "your protection level doesn't freeze programs" when it does.)
-		line += " It had already finished when ABA saw it, so there was nothing left to freeze"
+		line += " It had already finished when Decoyline saw it, so there was nothing left to freeze"
 		switch {
 		case dev:
 			line += ". If it wasn't you, revoke those keys and make new ones"
@@ -1264,35 +1264,35 @@ func realVerdict(v classify.Verdict, r *detect.RealStore, frozen, gone bool, now
 		// (Caught for developer keys: how fast, where it came from, and
 		// that they were read first. Never that they're safe.)
 		line = "It read " + realWhatAll(v.RealData) + " " + withinWords(r.Within) + ". " + fromWords(r.From) +
-			" going through several kinds of developer keys at once is what a stealer does, so ABA froze it and cut its internet. It read them first" + late + ": revoke each of them and make new ones"
+			" going through several kinds of developer keys at once is what a stealer does, so Decoyline froze it and cut its internet. It read them first" + late + ": revoke each of them and make new ones"
 	case dev && len(r.Before) > 0:
 		line = "It read " + realWhatAll(v.RealData) + " " + withinWords(r.Within) + ". " + fromWords(r.From) +
 			" going through several kinds of developer keys at once is what a stealer does, but your protection level doesn't freeze programs: kill it, then revoke each of them and make new ones"
 	case v.Untrusted != nil && frozen:
 		// (Judged whatever the switch says: see untrusted.go.)
-		line += " It runs from a folder you marked untrusted, so ABA froze it before it could send them anywhere"
+		line += " It runs from a folder you marked untrusted, so Decoyline froze it before it could send them anywhere"
 	case v.Untrusted != nil:
 		line += " It runs from a folder you marked untrusted, but your protection level doesn't freeze programs"
 	case len(r.Before) > 0 && frozen:
 		// (The standard level: the data was read before the freeze. Never
 		// say it's safe.)
-		line += " A program nobody vouches for going through more than one app's secrets is what a stealer does, so ABA froze it. It read them first" + late + ": change those passwords and sign out of those accounts everywhere"
+		line += " A program nobody vouches for going through more than one app's secrets is what a stealer does, so Decoyline froze it. It read them first" + late + ": change those passwords and sign out of those accounts everywhere"
 	case len(r.Before) > 0:
 		line += " A program nobody vouches for going through more than one app's secrets is what a stealer does, but your protection level doesn't freeze programs: kill it, then change those passwords"
 	case tokenStore(r) && v.Tier == config.TierCritical && frozen:
 		// (A chat app's login on its own, at any level: see tokenStore.)
-		line += " Nothing but " + realApp(r.Name) + " itself reads that, and a program nobody vouches for reading it is what a token stealer does, so ABA froze it. It read it first" + late + ": sign out of " + realApp(r.Name) + " on every device, which ends the copy it took, and change your password"
+		line += " Nothing but " + realApp(r.Name) + " itself reads that, and a program nobody vouches for reading it is what a token stealer does, so Decoyline froze it. It read it first" + late + ": sign out of " + realApp(r.Name) + " on every device, which ends the copy it took, and change your password"
 	case tokenStore(r) && v.Tier == config.TierCritical:
 		line += " Nothing but " + realApp(r.Name) + " itself reads that, and a program nobody vouches for reading it is what a token stealer does, but your protection level doesn't freeze programs: kill it, then sign out of " + realApp(r.Name) + " on every device and change your password"
 	case r.Ask != "" && frozen:
 		// (Something you set up, at its one question: starterask.go. In
 		// plain words, never a stealer's.)
-		line += " ABA paused it until you answer"
+		line += " Decoyline paused it until you answer"
 	case r.Ask != "":
-		line += " ABA tells you this once"
+		line += " Decoyline tells you this once"
 	case r.Budget == "look":
 		// (budget.go: the one look, told; held past it.)
-		line += " That's the one look ABA lets go in a day, whoever asks: another app's secrets, or a bait, are held"
+		line += " That's the one look Decoyline lets go in a day, whoever asks: another app's secrets, or a bait, are held"
 		switch {
 		case dev:
 			line += ". If it wasn't you, kill it (Not mine), then revoke those keys and make new ones"
@@ -1302,13 +1302,13 @@ func realVerdict(v classify.Verdict, r *detect.RealStore, frozen, gone bool, now
 			line += ". If it wasn't you, kill it (Not mine), then change those passwords and sign out of those accounts everywhere"
 		}
 	case r.Budget != "" && frozen:
-		line += " ABA froze it. It read them first" + late + ": if it wasn't you, change those passwords and sign out of those accounts everywhere"
+		line += " Decoyline froze it. It read them first" + late + ": if it wasn't you, change those passwords and sign out of those accounts everywhere"
 	case r.Budget != "":
 		line += " Your protection level doesn't freeze programs: if it wasn't you, kill it, then change those passwords"
 	case v.Tier != config.TierCritical:
-		line += " Protect my real data is on, but this looks like software you installed, so ABA only tells you"
+		line += " Protect my real data is on, but this looks like software you installed, so Decoyline only tells you"
 	case frozen:
-		line += " Protect my real data is set to every read, so ABA froze it. It read them first" + late + ": if you don't know this program, change those passwords"
+		line += " Protect my real data is set to every read, so Decoyline froze it. It read them first" + late + ": if you don't know this program, change those passwords"
 	default:
 		line += " Protect my real data is on, but your protection level doesn't freeze programs"
 	}

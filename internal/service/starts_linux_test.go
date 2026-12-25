@@ -6,7 +6,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
+	"decoyline/internal/netrec"
 )
 
 // The Linux start record keeps time since boot; the engine judges starts on

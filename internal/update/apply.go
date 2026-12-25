@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/baits"
+	"decoyline/internal/install"
+	"decoyline/internal/paths"
+	"decoyline/internal/svcctl"
 )
 
 // Dir holds downloaded updates and the rollback copy, somewhere only
@@ -124,7 +124,7 @@ func Apply(src string, logf func(string, ...any)) error {
 	if places := PlacesBeside(src); fileExists(places) {
 		putList(places, placesTarget(), "the list of bait places")
 	}
-	// SELinux: an install from before ABA labelled its program files (or a
+	// SELinux: an install from before Decoyline labelled its program files (or a
 	// system relabelled since) gets them labelled now, so that the new
 	// service runs as an ordinary service and can watch the baits.
 	if how, err := labelProgram(); err != nil {
@@ -137,7 +137,7 @@ func Apply(src string, logf func(string, ...any)) error {
 		// Installing the launcher can fail after the app itself changed.
 		undo = append(undo, func() error { return restoreApp(appBackup, hadApp) })
 		if err := appInstall(appSrc); err != nil {
-			logf("update: the ABA app wasn't installed: %v", err)
+			logf("update: the Decoyline app wasn't installed: %v", err)
 		}
 	}
 	if err := serviceStart(); errors.Is(err, svcctl.ErrStillStarting) {

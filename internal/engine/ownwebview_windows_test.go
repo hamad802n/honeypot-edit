@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 const (
@@ -76,7 +76,7 @@ func TestOtherWebView2sAreStillJudged(t *testing.T) {
 			e, ops, _ := realLevel(t, config.RealDataStandard)
 			webViewTree(t, e, ops, false, c.parent)
 			if c.register && c.parent == otherApp {
-				e.RegisterOwn(9999, ops.CreateTime(9999)) // (ABA's app runs, elsewhere)
+				e.RegisterOwn(9999, ops.CreateTime(9999)) // (Decoyline's app runs, elsewhere)
 			} else if c.register {
 				e.RegisterOwn(6448, ops.CreateTime(6448))
 			}
@@ -105,12 +105,12 @@ func TestTheRegisteredAppsWebView2AtABait(t *testing.T) {
 	f.sigs[webView2Exe] = provenance.Result{Valid: true, Signer: "Microsoft Corporation"}
 	f.parents[wv] = []procinfo.Ancestor{{PID: app, Image: installedApp, CreateTime: f.CreateTime(app)}}
 	e.RegisterOwn(app, f.CreateTime(app))
-	if ok, why := e.DecideInstantWhy(wv, desktopBait); ok || !strings.Contains(why, "ABA itself") {
+	if ok, why := e.DecideInstantWhy(wv, desktopBait); ok || !strings.Contains(why, "Decoyline itself") {
 		t.Fatalf("the app's WebView2 at a bait: freeze=%v (%s)", ok, why)
 	}
 	// Not elevated under the elevated app: not its WebView2.
 	f.elevated[wv] = false
-	if _, why := e.DecideInstantWhy(wv, desktopBait); strings.Contains(why, "ABA itself") {
+	if _, why := e.DecideInstantWhy(wv, desktopBait); strings.Contains(why, "Decoyline itself") {
 		t.Fatalf("a not-elevated WebView2 under the elevated app was let go: %s", why)
 	}
 }
@@ -168,7 +168,7 @@ func stubEnviron(t *testing.T, set []string, pids ...uint32) {
 }
 
 // The tester's app at 0292 wasn't opened for an alert: Win+R aba-app.exe,
-// then "Open ABA" (UAC). The service never registered it. The installed app,
+// then "Open Decoyline" (UAC). The service never registered it. The installed app,
 // its own file, running with the elevated half of a UAC split token anchors
 // its WebView2 the same way; an app not elevated that way (UAC off, the
 // locked view), or another file named aba-app.exe, doesn't. A WebView2 with
@@ -214,8 +214,8 @@ type uacWrap struct {
 func (u uacWrap) UACElevated(pid uint32) bool { return u.uac[pid] }
 func (u uacWrap) OwnAppFile(p string) bool    { return paths.Same(p, paths.InstalledApp()) }
 
-// The app itself, opened through UAC ("Open ABA", the Start menu, the tray:
-// how most people open it, and the tester's app at 0292), is ABA's own as
+// The app itself, opened through UAC ("Open Decoyline", the Start menu, the tray:
+// how most people open it, and the tester's app at 0292), is Decoyline's own as
 // the service-registered one is: never judged at a caught bait or at your
 // real data. Controls: a copy elsewhere, the installed file started not
 // elevated through UAC (by another program, or with UAC off), a debugging
@@ -254,8 +254,8 @@ func TestTheUACOpenedAppIsABAsOwnAtABait(t *testing.T) {
 			e.Ops = uacWrap{f, map[uint32]bool{pid: c.uac}}
 			stubEnviron(t, c.env, pid)
 			frozen, why := e.DecideInstantWhy(pid, desktopBait)
-			if got := strings.Contains(why, "ABA itself"); got != c.own {
-				t.Fatalf("%s at a bait: ABA itself=%v, want %v (%s)", name, got, c.own, why)
+			if got := strings.Contains(why, "Decoyline itself"); got != c.own {
+				t.Fatalf("%s at a bait: Decoyline itself=%v, want %v (%s)", name, got, c.own, why)
 			}
 			e.HandleAccess(ev(pid, c.image, desktopBait, 1))
 			if told := frozen || len(f.saved) != 0 || len(f.suspended) != 0; told == c.own {
@@ -303,7 +303,7 @@ type rightsOps struct {
 func (r rightsOps) Elevated(pid uint32) bool { return r.elev[pid] }
 
 // The Windows machine, round 3 (2026-12-15): the elevated app's WebView2
-// runs at medium integrity. It gets no pass as ABA's own (the person's
+// runs at medium integrity. It gets no pass as Decoyline's own (the person's
 // programs can put code into it): a read the Security log reports is
 // judged as any program's. It is still the app's WebView2 for the fast
 // watch's opens (OwnWebViewLook, the service's fastwatch.go), and only it:
@@ -340,7 +340,7 @@ func TestTheOwnAppsMediumWebView2(t *testing.T) {
 			e.Configure(cfg, config.NewState())
 			webViewTree(t, e, ro, false, c.parent)
 			if c.reg && c.parent == otherApp {
-				e.RegisterOwn(9999, ro.CreateTime(9999)) // (ABA's app runs, elsewhere)
+				e.RegisterOwn(9999, ro.CreateTime(9999)) // (Decoyline's app runs, elsewhere)
 			} else if c.reg {
 				e.RegisterOwn(6448, ro.CreateTime(6448))
 			}

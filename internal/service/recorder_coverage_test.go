@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
+	"decoyline/internal/config"
+	"decoyline/internal/recorder"
 )
 
 func TestRealCoverageReplacedOnlyBySync(t *testing.T) {

@@ -3,8 +3,8 @@ package classify
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // RunningSig says who made the code pid runs, image being its name: the

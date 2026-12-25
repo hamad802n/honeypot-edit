@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // Security review 2026-12-14, U04 round 5 (a): a program set to start
@@ -28,8 +28,8 @@ func TestDelayedStartIsTheSessions(t *testing.T) {
 		parent  string        // what started it ("": the system)
 		parentA time.Duration // when its parent started, from the session's start
 		entry   time.Duration // when its start-up entry says it was written (0: none)
-		seen    time.Duration // when ABA first saw that entry (0: no record)
-		looked  bool          // ABA looked at the start-up entries as the session began
+		seen    time.Duration // when Decoyline first saw that entry (0: no record)
+		looked  bool          // Decoyline looked at the start-up entries as the session began
 		changed time.Duration // when its own file was last changed (0: not known)
 		want    bool
 	}{
@@ -112,8 +112,8 @@ func TestDelayedStartIsTheSessions(t *testing.T) {
 	}
 }
 
-// Round 6: an ended session is kept across a restart of ABA (or of the
-// computer), with ABA's look at the start-up entries as it began, so a
+// Round 6: an ended session is kept across a restart of Decoyline (or of the
+// computer), with Decoyline's look at the start-up entries as it began, so a
 // program it set to start later is still the session's after the restart;
 // sessions older than a day aren't brought back.
 func TestEndedSessionOutlivesARestart(t *testing.T) {
@@ -128,7 +128,7 @@ func TestEndedSessionOutlivesARestart(t *testing.T) {
 	h.SessionBegan = func() time.Time { looks++; return since.Add(time.Second) }
 	e.remote.hooks = &h
 	e.mu.Unlock()
-	// The session begins (ABA looks at the start-up entries), then ends.
+	// The session begins (Decoyline looks at the start-up entries), then ends.
 	s := anyDeskIn
 	e.NoteRemote([]RemoteSession{s}, since)
 	if looks != 1 || !e.lookedAt(since).Equal(since.Add(time.Second)) {
@@ -155,7 +155,7 @@ func TestEndedSessionOutlivesARestart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// ABA restarts: a new engine, the sessions read back from the file.
+	// Decoyline restarts: a new engine, the sessions read back from the file.
 	e2, o2, _ := remoteEngine(t, false)
 	var back []PastSession
 	if err := json.Unmarshal(b, &back); err != nil {

@@ -15,12 +15,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/people"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/netguard"
+	"decoyline/internal/paths"
+	"decoyline/internal/people"
+	"decoyline/internal/svcctl"
 )
 
 // CurrentUser is the person being protected: the person at this computer,
@@ -43,7 +43,7 @@ func removeOldVersions() []Step {
 	}}}
 }
 
-// detectionSteps check that this Mac can run what ABA watches baits with.
+// detectionSteps check that this Mac can run what Decoyline watches baits with.
 // Nothing has to be switched on in the system (Full Disk Access is asked for
 // once the service runs: permissionSteps).
 func detectionSteps() []Step {
@@ -52,10 +52,10 @@ func detectionSteps() []Step {
 		v := strings.TrimSpace(string(out))
 		major, _ := strconv.Atoi(strings.Split(v, ".")[0])
 		if major != 0 && major < 14 {
-			return "", fmt.Errorf("ABA needs macOS 14 or newer (this Mac has %s)", v)
+			return "", fmt.Errorf("Decoyline needs macOS 14 or newer (this Mac has %s)", v)
 		}
 		if _, err := os.Stat("/usr/bin/eslogger"); err != nil {
-			return "", errors.New("this Mac has no /usr/bin/eslogger, which ABA watches files with")
+			return "", errors.New("this Mac has no /usr/bin/eslogger, which Decoyline watches files with")
 		}
 		return "macOS " + v + ", Apple's Endpoint Security (eslogger)", nil
 	}}}
@@ -77,7 +77,7 @@ func restoreSteps() []Step {
 // service has already asked for it once, which is what put "File Access
 // Monitor" in the list; switching it on takes effect at once.
 func permissionSteps() []Step {
-	return []Step{{Name: "Full Disk Access: switch on \"" + paths.ServiceDisplayName + "\" (ABA's background service) in the window that opens", Soft: true, Run: func() (string, error) {
+	return []Step{{Name: "Full Disk Access: switch on \"" + paths.ServiceDisplayName + "\" (Decoyline's background service) in the window that opens", Soft: true, Run: func() (string, error) {
 		if svcctl.Watching() {
 			return "already on", nil
 		}
@@ -98,7 +98,7 @@ func permissionSteps() []Step {
 			time.Sleep(500 * time.Millisecond)
 		}
 		svcctl.Send(svcctl.CheckNow)
-		return "", fmt.Errorf("not switched on yet. Until it is, ABA can't see the baits being opened: open System Settings > Privacy & Security > Full Disk Access and switch on \"%s\" (ABA's background service; `aba doctor` checks)", paths.ServiceDisplayName)
+		return "", fmt.Errorf("not switched on yet. Until it is, Decoyline can't see the baits being opened: open System Settings > Privacy & Security > Full Disk Access and switch on \"%s\" (Decoyline's background service; `aba doctor` checks)", paths.ServiceDisplayName)
 	}}}
 }
 
@@ -106,7 +106,7 @@ func permissionSteps() []Step {
 // everyone's PATH, to the installed program.
 const pathLink = "/usr/local/bin/" + paths.CommandName
 
-// ours: the link goes to ABA's program (or to where the first version put a
+// ours: the link goes to Decoyline's program (or to where the first version put a
 // second copy of it, "aba" next to the service's).
 func ours(dir string) bool {
 	target, err := os.Readlink(pathLink)
@@ -127,7 +127,7 @@ func AddToPath(dir string) error {
 		os.Remove(pathLink) // the first version's link, to a copy that's gone
 	}
 	if _, err := os.Lstat(pathLink); err == nil {
-		return fmt.Errorf("%s already exists and isn't ABA's: run %s directly, or remove it", pathLink, filepath.Join(dir, paths.CLIExe))
+		return fmt.Errorf("%s already exists and isn't Decoyline's: run %s directly, or remove it", pathLink, filepath.Join(dir, paths.CLIExe))
 	}
 	if err := os.MkdirAll(filepath.Dir(pathLink), 0o755); err != nil {
 		return err
@@ -144,7 +144,7 @@ func RemoveFromPath(dir string) error {
 }
 
 // deleteProgramFiles removes the app on uninstall (a running program can be
-// deleted on macOS, the one doing the uninstalling included), and ABA's
+// deleted on macOS, the one doing the uninstalling included), and Decoyline's
 // folder if nothing else is left in it.
 func deleteProgramFiles() (string, error) {
 	if err := os.RemoveAll(paths.AppBundle()); err != nil {

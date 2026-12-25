@@ -33,7 +33,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // prefsMax: how much of a prefs.js is read. A big one (many add-ons,
@@ -72,7 +72,7 @@ var ffWallets = struct {
 // Every copy of the pref in the file counts. Firefox takes the last one
 // (and a user.js's over its prefs.js's), but the file is the person's, so
 // anything running as them can write a copy of its own ahead of or behind
-// the real one: ABA guards the folders every copy names, so an added copy
+// the real one: Decoyline guards the folders every copy names, so an added copy
 // can only add a guard, never hide one (and see ffFound for a copy taken
 // away).
 func WalletUUIDs(prefs []byte, wallets map[string]string) map[string]string {
@@ -300,13 +300,13 @@ func walletPatterns(p, prof string) []string {
 
 // What was found before. prefs.js, user.js and profiles.ini are the
 // person's files: anything running as them can take a wallet's line out
-// (or the whole file away) for a moment, read the wallet while ABA no
+// (or the whole file away) for a moment, read the wallet while Decoyline no
 // longer guards it, and put it back. So a look can add a guard, never take
 // one away: a wallet folder found in a profile stays guarded while it's
 // there on disk (gone: the add-on was removed, and Firefox deleted it),
 // and a profile found outside its browser's folder while that folder is
-// there. Kept across a restart of ABA by the service (TakeFirefoxFound,
-// KeepFirefoxFound), in ABA's own data folder.
+// there. Kept across a restart of Decoyline by the service (TakeFirefoxFound,
+// KeepFirefoxFound), in Decoyline's own data folder.
 var ffFound = struct {
 	sync.Mutex
 	wallets  map[string]map[string]string // profile folder -> uuid -> wallet name
@@ -421,8 +421,8 @@ func TakeFirefoxFound() (FirefoxFound, bool) {
 	return f, changed
 }
 
-// KeepFirefoxFound takes back what was found before ABA's restart (f, from
-// ABA's own file), added to anything found since. What isn't shaped as ABA
+// KeepFirefoxFound takes back what was found before Decoyline's restart (f, from
+// Decoyline's own file), added to anything found since. What isn't shaped as Decoyline
 // writes it (a folder that isn't a full path, a uuid that isn't one) is
 // left out, and the limits hold.
 func KeepFirefoxFound(f FirefoxFound) {

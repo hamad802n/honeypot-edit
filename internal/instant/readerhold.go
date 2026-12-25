@@ -5,7 +5,7 @@ package instant
 // so their tests run anywhere).
 //
 // The guard names an opener by letting it go and seeing who wakes. Until
-// 2026-12-10 the opener then ran while ABA decided about it: findstr.exe,
+// 2026-12-10 the opener then ran while Decoyline decided about it: findstr.exe,
 // started by an unsigned program from Downloads, read a one-line bait and
 // exited in the ~30 ms before the decision, so it couldn't be frozen, the
 // program that started it ran on, and certutil.exe's read ended as a nameless
@@ -52,7 +52,7 @@ func heldSplit(cands []Thread, held map[[2]uint32]bool, now []Thread) (kept, mov
 }
 
 // keepHeld: once the guard let go and saw who woke, the held threads that
-// stay suspended (keep: those of the one program that woke, never ABA's) and
+// stay suspended (keep: those of the one program that woke, never Decoyline's) and
 // those let go again (resume: all the others; all of them when nobody, or
 // more than one program, woke).
 func keepHeld(held []Thread, woke []uint32, self uint32) (keep, resume []Thread) {

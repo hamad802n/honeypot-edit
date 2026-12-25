@@ -3,7 +3,7 @@ package update
 import (
 	"errors"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/plainerr"
+	"decoyline/internal/plainerr"
 )
 
 // What the update's failures are, for the person (package plainerr): the

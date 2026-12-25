@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 const (
@@ -175,7 +175,7 @@ func TestNoTrickWhereItCantBeTold(t *testing.T) {
 	}
 }
 
-// Who wrote the hijack point it went through is named, when ABA saw it.
+// Who wrote the hijack point it went through is named, when Decoyline saw it.
 func TestElevatedByATrickNamesWhoSetItUp(t *testing.T) {
 	c := elClassifier([]elNode{{elJavaw, "", false}, {elFod, "", true}}, map[int]bool{0: true}, nil)
 	c.Armed = func(id string) string {

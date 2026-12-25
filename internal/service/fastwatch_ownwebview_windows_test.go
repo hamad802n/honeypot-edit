@@ -7,15 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/logx"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/engine"
+	"decoyline/internal/logx"
+	"decoyline/internal/recorder"
 )
 
 const (
-	ownWV      = 5200 // the WebView2 of ABA's own app, by the engine's rule
+	ownWV      = 5200 // the WebView2 of Decoyline's own app, by the engine's rule
 	otherWV    = 5300 // a WebView2 that isn't (another app's, a debugging switch, a steering value)
 	wvImage    = `C:\Program Files (x86)\Microsoft\EdgeWebView\Application\158.0.4370.45\msedgewebview2.exe`
 	chromeData = `C:\Users\bob\AppData\Local\Google\Chrome\User Data`
@@ -65,7 +65,7 @@ func TestOwnWebView2sFastOpenIsNotARead(t *testing.T) {
 	if handed(s, ownWV) {
 		t.Fatal("the own app's WebView2's open, heard by the fast watch, was handed on as a read")
 	}
-	if l := readLog(t, logPath); !strings.Contains(l, "the WebView2 of ABA's own app; counted only if the Security log reports a read") {
+	if l := readLog(t, logPath); !strings.Contains(l, "the WebView2 of Decoyline's own app; counted only if the Security log reports a read") {
 		t.Fatalf("no line about it: %q", l)
 	}
 }
@@ -103,7 +103,7 @@ func TestFastOpenHandedOnWhereTheLogCantTell(t *testing.T) {
 			if !handed(s, c.pid) {
 				t.Fatal("the fast watch's open wasn't handed on")
 			}
-			if strings.Contains(readLog(t, logPath), "the WebView2 of ABA's own app") {
+			if strings.Contains(readLog(t, logPath), "the WebView2 of Decoyline's own app") {
 				t.Fatal("said as the own app's WebView2")
 			}
 		})
@@ -119,7 +119,7 @@ func TestOwnWebView2WithTheGuardOff(t *testing.T) {
 	if s.ownWebViewOpen(st, recorder.Open{At: time.Now(), Path: chromeData + `\Default\Login Data`, PID: ownWV, Image: wvImage}) {
 		t.Fatal("taken with the guard off")
 	}
-	if strings.Contains(readLog(t, logPath), "the WebView2 of ABA's own app") {
+	if strings.Contains(readLog(t, logPath), "the WebView2 of Decoyline's own app") {
 		t.Fatal("said with the guard off")
 	}
 }

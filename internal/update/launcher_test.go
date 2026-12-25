@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"decoyline/internal/install"
 )
 
 // fakeApp switches the desktop app on (whatever this system is) and installs
@@ -228,7 +228,7 @@ func TestEnsureAppChecksAgainBeforeInstalling(t *testing.T) {
 	}
 }
 
-// AppArrives: the "ABA has an app now" notification is owed only when an
+// AppArrives: the "Decoyline has an app now" notification is owed only when an
 // update brings the app to a PC that should have it and doesn't.
 func TestAppArrives(t *testing.T) {
 	target, _ := fakeApp(t, true)

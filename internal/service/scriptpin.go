@@ -4,13 +4,13 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // pinMu: one pin at a time.
 var pinMu sync.Mutex
 
-// PinScript is the engine's (engine.pinOld): rule, made by an older ABA
+// PinScript is the engine's (engine.pinOld): rule, made by an older Decoyline
 // for a script host, now remembers the script it runs (script, "" for code
 // written into its command) by fingerprint sum. Only while it's still
 // unpinned: a rule changed meanwhile is left as it is.

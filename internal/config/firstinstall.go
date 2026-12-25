@@ -2,7 +2,7 @@ package config
 
 import "sync/atomic"
 
-// firstInstall: this process is setting ABA up where no ABA service is
+// firstInstall: this process is setting Decoyline up where no Decoyline service is
 // registered (install.FreshDataDir). The data folder is then only kept if
 // SYSTEM, the Administrators group or Windows' installer owns it (Windows:
 // claimDir), never because an administrator's own account does.

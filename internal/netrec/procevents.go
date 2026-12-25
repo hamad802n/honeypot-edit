@@ -25,7 +25,7 @@ type ProcEvent struct {
 }
 
 // procEvents reads the fork, exec and exit events in a netlink datagram from the
-// process connector. Netlink is in the host's byte order: every Linux ABA
+// process connector. Netlink is in the host's byte order: every Linux Decoyline
 // runs on is little-endian.
 func procEvents(b []byte) []ProcEvent {
 	le := binary.LittleEndian

@@ -7,11 +7,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/platform"
+	"decoyline/internal/ui"
 )
 
 // hideWait is how long `aba bait hide` waits for the service to change the
@@ -72,9 +72,9 @@ func baitHideCmd() *cobra.Command {
 			case applied:
 				fmt.Println(ui.Good.Render(ui.IconOK) + " " + name + " is shown again.")
 			case rerr != nil:
-				fmt.Println(ui.Warn.Render("!") + " " + ui.Plain.Render("Saved. ABA's service isn't running, so the file changes once it is ("+rerr.Error()+")."))
+				fmt.Println(ui.Warn.Render("!") + " " + ui.Plain.Render("Saved. Decoyline's service isn't running, so the file changes once it is ("+rerr.Error()+")."))
 			default:
-				fmt.Println(ui.Warn.Render("!") + " " + ui.Plain.Render("Saved. ABA changes the file at its next check (within 5 minutes): `aba doctor` says if it can't."))
+				fmt.Println(ui.Warn.Render("!") + " " + ui.Plain.Render("Saved. Decoyline changes the file at its next check (within 5 minutes): `aba doctor` says if it can't."))
 			}
 			return nil
 		},

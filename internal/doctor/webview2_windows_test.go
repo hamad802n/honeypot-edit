@@ -4,13 +4,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
+	"decoyline/internal/appsec"
 )
 
 // doctor --fix asked the service moments after another repair: it says
 // that, not "couldn't check WebView2 ... the details say why".
 func TestServiceLineSaysWhenTheRepairWaits(t *testing.T) {
-	limited := serviceLine(appsec.RepairResult{Limited: true, Kind: appsec.KindOther, Error: "ABA was asked to do this moments ago. Wait a minute and try again."})
+	limited := serviceLine(appsec.RepairResult{Limited: true, Kind: appsec.KindOther, Error: "Decoyline was asked to do this moments ago. Wait a minute and try again."})
 	if limited != webView2Limited || strings.Contains(limited, "couldn't check") || strings.Contains(limited, "could not") {
 		t.Errorf("limited: %q", limited)
 	}

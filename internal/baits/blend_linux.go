@@ -1,7 +1,7 @@
 package baits
 
 // Planting on Linux: making a bait look used, and doing it without letting a
-// program running as you turn ABA's root rights against the system.
+// program running as you turn Decoyline's root rights against the system.
 
 import (
 	"errors"
@@ -135,9 +135,9 @@ func controller(path string) (uid, gid uint32) {
 // asOwner runs fn, which plants or removes files at or around path, with the
 // file-system rights of whoever controls that place instead of root's.
 //
-// ABA plants baits as root in folders that belong to you, and so to anything
+// Decoyline plants baits as root in folders that belong to you, and so to anything
 // running as you. A program there could swap a folder for a link to
-// /etc/cron.d just before ABA writes into it, and have root create or delete
+// /etc/cron.d just before Decoyline writes into it, and have root create or delete
 // files where it chooses. Doing the work as the folder's owner takes that
 // away: a link then leads nowhere its maker couldn't go already. It also
 // makes every bait yours from the start, like the files around it.

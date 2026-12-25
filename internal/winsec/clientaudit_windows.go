@@ -9,7 +9,7 @@ package winsec
 //
 // Like the flight recorder's rule (recorder_windows.go), it's added to
 // whatever audit rules the folder has, never on the folder itself
-// (INHERIT_ONLY), and recognised as ABA's by its exact shape (that mask,
+// (INHERIT_ONLY), and recognised as Decoyline's by its exact shape (that mask,
 // those flags, Everyone), so removing it takes only it.
 
 import (
@@ -30,11 +30,11 @@ const clientInherit = windows.OBJECT_INHERIT_ACE | windows.CONTAINER_INHERIT_ACE
 // folder, not writing one) names its mover as well.
 const pluginInherit = windows.OBJECT_INHERIT_ACE | windows.CONTAINER_INHERIT_ACE
 
-// clientACEs lists the indexes of ABA's client rules in acl, of either
+// clientACEs lists the indexes of Decoyline's client rules in acl, of either
 // shape.
 func clientACEs(acl *windows.ACL) []uint32 { return clientACEsOf(acl, 0) }
 
-// clientACEsOf lists the indexes of ABA's client rules in acl of the shape
+// clientACEsOf lists the indexes of Decoyline's client rules in acl of the shape
 // whose flags are inherit (clientInherit or pluginInherit; 0: either).
 func clientACEsOf(acl *windows.ACL, inherit uint8) []uint32 {
 	if acl == nil {
@@ -69,7 +69,7 @@ func clientACEsOf(acl *windows.ACL, inherit uint8) []uint32 {
 	return out
 }
 
-// HasClientAudit reports whether ABA's client rule is on dir.
+// HasClientAudit reports whether Decoyline's client rule is on dir.
 func HasClientAudit(dir string) (bool, error) {
 	sacl, _, err := folderSACL(dir)
 	if err != nil {
@@ -78,7 +78,7 @@ func HasClientAudit(dir string) (bool, error) {
 	return len(clientACEs(sacl)) > 0, nil
 }
 
-// HasPluginAudit reports whether ABA's plugin-folder rule is on dir.
+// HasPluginAudit reports whether Decoyline's plugin-folder rule is on dir.
 func HasPluginAudit(dir string) (bool, error) {
 	sacl, _, err := folderSACL(dir)
 	if err != nil {
@@ -87,12 +87,12 @@ func HasPluginAudit(dir string) (bool, error) {
 	return len(clientACEsOf(sacl, pluginInherit)) > 0, nil
 }
 
-// SetClientAudit adds ABA's client rule to dir (if it isn't there), keeping
+// SetClientAudit adds Decoyline's client rule to dir (if it isn't there), keeping
 // any audit rules the folder has. Windows passes it on to everything below
 // dir, there now and made later.
 func SetClientAudit(dir string) error { return setClientAudit(dir, clientInherit) }
 
-// SetPluginAudit adds ABA's plugin-folder rule to dir: the client rule, on
+// SetPluginAudit adds Decoyline's plugin-folder rule to dir: the client rule, on
 // the folder itself as well. ClearClientAudit takes it off.
 func SetPluginAudit(dir string) error { return setClientAudit(dir, pluginInherit) }
 
@@ -124,7 +124,7 @@ func setClientAudit(dir string, inherit uint8) error {
 	return windows.SetNamedSecurityInfo(dir, windows.SE_FILE_OBJECT, windows.SACL_SECURITY_INFORMATION, nil, nil, nil, acl)
 }
 
-// ClearClientAudit removes ABA's client rules (either shape) from dir (and
+// ClearClientAudit removes Decoyline's client rules (either shape) from dir (and
 // so from what's below it), and nothing else.
 func ClearClientAudit(dir string) error {
 	sacl, _, err := folderSACL(dir)

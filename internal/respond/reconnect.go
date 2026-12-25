@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
+	"decoyline/internal/config"
+	"decoyline/internal/netguard"
 )
 
 // PreviewReconnect uses the same read-only preview as Home. The desktop
@@ -39,7 +39,7 @@ func Reconnect(id, digest string) (ReconnectResult, error) {
 			return err
 		}
 		if status.Isolated {
-			return errors.New("ABA's isolation rules are still in place")
+			return errors.New("Decoyline's isolation rules are still in place")
 		}
 		return nil
 	})

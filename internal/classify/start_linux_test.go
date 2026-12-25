@@ -4,9 +4,9 @@ import (
 	"io/fs"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // A scheduled backup trusted by its exact command, in its folder, with every
@@ -75,7 +75,7 @@ func TestTrustedBackupCommand(t *testing.T) {
 	check(7, false, "with an environment that can't be read")
 	env[7] = []string{"PATH=/usr/bin:/bin", "LANG=C.UTF-8"}
 	check(7, true, "with an ordinary environment")
-	// What ABA's record of process starts saw it started with decides, never
+	// What Decoyline's record of process starts saw it started with decides, never
 	// what it shows now.
 	recorded := func(args []string, ok bool) {
 		view.Exec = func(pid uint32) (procinfo.Exec, bool) {
@@ -92,7 +92,7 @@ func TestTrustedBackupCommand(t *testing.T) {
 	recorded(nil, false)
 	// (tar is a packaged tool that runs no code of anyone's in itself: the
 	// command line it shows is the one it started with. Final test phase.)
-	check(7, true, "not on ABA's record of process starts")
+	check(7, true, "not on Decoyline's record of process starts")
 	view.Exec = nil
 	procs[7] = proc{parent: 6, image: "/usr/bin/tar", args: []string{"tar", "czf", "/var/backups/HOME.tgz", "/home/u"}, cwd: "/home/u"}
 	check(7, false, "with words that differ only in case")

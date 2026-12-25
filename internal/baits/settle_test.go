@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // A bait the way the catalog's document baits are made: one file in dir,
@@ -101,7 +101,7 @@ func TestBaitIsLeftOutWhenEveryNameIsYours(t *testing.T) {
 	}
 }
 
-// What's not in the way: ABA's own baits (a rename looks at names while the
+// What's not in the way: Decoyline's own baits (a rename looks at names while the
 // old baits are still there). Settle never opens a file to tell (it might be a
 // bait), so a file of the original honeypot script is in the way like any
 // other, and left as it is.
@@ -110,9 +110,9 @@ func TestOwnBaitsAreNotInTheWay(t *testing.T) {
 	s := pooled(dir)
 	u := config.UserInfo{Variant: "a1b2c3"}
 	p := s.Files(u)[0].Path
-	write(t, p, "an ABA bait")
+	write(t, p, "an Decoyline bait")
 	if in := Settle(s, &u, map[string]bool{paths.Key(p): true}); len(in) != 0 || len(u.Names) != 0 {
-		t.Fatalf("ABA's own bait counted as yours: %v %v", in, u.Names)
+		t.Fatalf("Decoyline's own bait counted as yours: %v %v", in, u.Names)
 	}
 
 	legacy := "login: " + legacyMarkers[0]

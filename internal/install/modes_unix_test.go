@@ -49,11 +49,11 @@ func TestCopyFileMakesAProgramEveryoneRunsUnderTheServiceUmask(t *testing.T) {
 	}
 }
 
-// The same day's ABA.app: the bundle made under umask 077 was root's
+// The same day's Decoyline.app: the bundle made under umask 077 was root's
 // alone, and macOS called it "damaged or incomplete".
 func TestPublicTreeGivesABundleTheInstallerModes(t *testing.T) {
 	underServiceUmask(t)
-	root := filepath.Join(t.TempDir(), "ABA.app")
+	root := filepath.Join(t.TempDir(), "Decoyline.app")
 	files := map[string]os.FileMode{
 		"Contents/Info.plist":                   0o644,
 		"Contents/Resources/aba.icns":           0o644,

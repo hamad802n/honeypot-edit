@@ -31,8 +31,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 	"golang.org/x/sys/unix"
 )
 
@@ -235,7 +235,7 @@ func eachShadow(val string, shadow func(mine, system string) bool) string {
 			if errors.Is(err, fs.ErrNotExist) {
 				continue // (nothing in it to run)
 			}
-			return "PATH with " + d + ", which not only root can write to, and ABA couldn't see what's in it"
+			return "PATH with " + d + ", which not only root can write to, and Decoyline couldn't see what's in it"
 		}
 		if len(names) > maxPathNames {
 			return "PATH with " + d + ", which not only root can write to, and has too many programs to look at"
@@ -256,7 +256,7 @@ func eachShadow(val string, shadow func(mine, system string) bool) string {
 	return ""
 }
 
-// maxPathNames is the most programs one PATH folder may hold for ABA to
+// maxPathNames is the most programs one PATH folder may hold for Decoyline to
 // look through them all, at a trusted command's every bait read.
 const maxPathNames = 4096
 

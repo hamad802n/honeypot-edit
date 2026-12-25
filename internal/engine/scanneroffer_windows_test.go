@@ -3,8 +3,8 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // Windows: an installed scanner (signed, in Program Files, as osquery's

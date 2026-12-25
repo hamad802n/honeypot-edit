@@ -2,12 +2,12 @@ package procinfo
 
 // Keeping what a program from a folder marked untrusted starts offline, on
 // Windows (see package untrusted and netguard's KeepTagOffline): the
-// program's access token gets a mark of ABA's (a security attribute, the
+// program's access token gets a mark of Decoyline's (a security attribute, the
 // kind Windows itself puts on a packaged app's token), and the firewall
 // filter blocks any connection made with a token that carries it. Windows
 // copies a token, marks and all, into every process the program starts,
 // as it creates it: a system tool it runs (curl, PowerShell) is born
-// offline, before its first instruction, with no race for ABA to win.
+// offline, before its first instruction, with no race for Decoyline to win.
 
 import (
 	"errors"
@@ -111,7 +111,7 @@ func (s ntStatus) Error() string { return fmt.Sprintf("NTSTATUS 0x%08X", uint32(
 
 func ntError(r uintptr) error { return ntStatus(uint32(r)) }
 
-// MarkOffline puts ABA's offline mark, with value (which folder), on pid's
+// MarkOffline puts Decoyline's offline mark, with value (which folder), on pid's
 // token: from now on what pid starts carries it from its first instant,
 // and the firewall's filter for value blocks all of them (pid itself too)
 // while it's in place. Needs the service's rights (SYSTEM).
@@ -141,11 +141,11 @@ func UnmarkOffline(pid uint32) error {
 	return setMark(pid, "", attrOpDelete)
 }
 
-// OfflineMarkOf is the value of ABA's offline mark on pid's token, if it
+// OfflineMarkOf is the value of Decoyline's offline mark on pid's token, if it
 // has one (inherited from what started it, or put there).
 func OfflineMarkOf(pid uint32) (string, bool) { return namedMarkOf(pid, OfflineMark) }
 
-// namedMarkOf is the value of ABA's mark named mark on pid's token.
+// namedMarkOf is the value of Decoyline's mark named mark on pid's token.
 func namedMarkOf(pid uint32, mark string) (string, bool) {
 	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
 	if err != nil {

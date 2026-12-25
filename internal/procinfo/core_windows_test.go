@@ -45,7 +45,7 @@ func TestClockPutBackIsNoParent(t *testing.T) {
 }
 
 // Windows' own core processes are never frozen or ended, whatever tree
-// they turn up in; ABA's own test process is no such thing.
+// they turn up in; Decoyline's own test process is no such thing.
 func TestWindowsCore(t *testing.T) {
 	sys, err := windows.GetSystemDirectory()
 	if err != nil {

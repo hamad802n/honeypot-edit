@@ -4,13 +4,13 @@ package provenance
 //
 // A certificate (or, on macOS, a notarisation) can be cancelled by whoever
 // issued it, typically once it's found signing malware. The quick check
-// ABA makes before a verdict never asks about that: it must answer at
+// Decoyline makes before a verdict never asks about that: it must answer at
 // once and work offline. So the answer here comes from a list kept in
 // memory (and the cancelled ones on disk), and anything not on it yet is
 // asked about in the background, one file at a time, by the operating
 // system's own check (Windows: its revocation checking of the signing
 // certificate's chain; macOS: Gatekeeper's assessment, which asks Apple
-// about the developer's certificate and the notarisation). ABA itself
+// about the developer's certificate and the notarisation). Decoyline itself
 // contacts nobody for this.
 //
 // The rules:

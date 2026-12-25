@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // Issue #101: a fake movie app installed in AppData (HappnMovie.exe,
 // unsigned, three copies running) had a bundled, validly signed javaw.exe
 // run its jar, and that read the browser and wallet baits. At the default
-// level ABA only told: a signed runtime running a script from AppData was a
+// level Decoyline only told: a signed runtime running a script from AppData was a
 // warning. Now what started it decides: frozen the moment it opens the bait,
 // with the app that started it and the app's other copies.
 func TestRuntimeStartedByAnUnsignedAppIsFrozen(t *testing.T) {
@@ -81,7 +81,7 @@ func TestRuntimeWhoseLauncherIsGoneStaysAWarning(t *testing.T) {
 
 // Issue #101 again (BigoApp, v0.11.2): the fake app starts javaw.exe
 // detached and closes, so when Java reads the bait nothing running says who
-// started it, and ABA only warned. ABA's record of what started what still
+// started it, and Decoyline only warned. Decoyline's record of what started what still
 // knows: the Java is frozen the moment it opens the bait, the app's file is
 // cut off from the internet, and its other copies still running are frozen.
 // The app itself, gone, is never touched by its old PID.
@@ -336,7 +336,7 @@ func TestPythonFromATerminalStaysAWarning(t *testing.T) {
 }
 
 // A stealer that starts its bundled, signed Python naming Explorer as the
-// parent (to look double-clicked): Windows lists Explorer; ABA's record of
+// parent (to look double-clicked): Windows lists Explorer; Decoyline's record of
 // process starts says the stealer made it. Frozen, the stealer with it,
 // and the card says how it hid. The same Python really double-clicked
 // stays the warning it was.

@@ -1,5 +1,5 @@
-// Package people finds the accounts ABA protects: the person using the
-// computer when ABA is set up (not the administrator whose password was
+// Package people finds the accounts Decoyline protects: the person using the
+// computer when Decoyline is set up (not the administrator whose password was
 // typed for them), an account's folders from its ID, and whose folder a
 // path is in.
 //
@@ -26,8 +26,8 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // The system lookups FillOwners makes (tests swap them).
@@ -92,13 +92,13 @@ func Under(p string, u config.UserInfo) bool {
 	return false
 }
 
-// FillOwners marks the baits planted before ABA recorded whose they are
+// FillOwners marks the baits planted before Decoyline recorded whose they are
 // with the person whose folder they're in, and keeps those people's folders
 // on record (State.BaitOwners), so every bait can be put right and taken
 // away through its own person's folders. cur is the protected person. It
 // reports whether it changed anything.
 //
-// (Baits in someone else's folder are what an older ABA left when it was set
+// (Baits in someone else's folder are what an older Decoyline left when it was set
 // up again from another account: it switched the protected person and lost
 // track of the first one's baits.)
 func FillOwners(st *config.State, cur config.UserInfo) bool {
@@ -139,7 +139,7 @@ func FillOwners(st *config.State, cur config.UserInfo) bool {
 
 // Planter is the person whose baits are on record: the owner of the oldest
 // bait still in place ("" when there are none, or none is marked). That is
-// whom ABA was set up for, whatever an older version's re-run made of the
+// whom Decoyline was set up for, whatever an older version's re-run made of the
 // settings since.
 func Planter(st *config.State) string {
 	who, first := "", int64(0)

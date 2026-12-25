@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 const (
@@ -67,7 +67,7 @@ func TestBlinderFrozenAndPutBack(t *testing.T) {
 	if !strings.Contains(a.Title, "setup_x64.exe") || !strings.Contains(a.Summary, "put it back") {
 		t.Fatalf("title %q summary %q", a.Title, a.Summary)
 	}
-	if !strings.Contains(strings.Join(a.Verdict.Reasons, "|"), "how ABA knows") {
+	if !strings.Contains(strings.Join(a.Verdict.Reasons, "|"), "how Decoyline knows") {
 		t.Fatalf("reasons: %v", a.Verdict.Reasons)
 	}
 
@@ -84,7 +84,7 @@ func TestBlinderFrozenAndPutBack(t *testing.T) {
 
 	// Reported again within seconds (Defender's log after the WMI one): once.
 	// (A second report of a change carries that change's own time, from
-	// before ABA put it back; one stamped after that is the change made
+	// before Decoyline put it back; one stamped after that is the change made
 	// again, news (blind_readd_windows_test.go). Stamped with the clock
 	// now, this passed only when Windows' clock hadn't ticked since the undo.)
 	u3 := &undoCounter{}
@@ -218,7 +218,7 @@ func TestBlinderRunAgainIsFrozenAgain(t *testing.T) {
 }
 
 // reg.exe that has exited, with nothing known of what started it (the change
-// was made while ABA was stopped): the tool isn't called a stealer.
+// was made while Decoyline was stopped): the tool isn't called a stealer.
 func TestOnlyTheToolKnown(t *testing.T) {
 	e, f := blindSetup("balanced")
 	f.gone[300] = true
@@ -238,23 +238,23 @@ func TestOnlyTheToolKnown(t *testing.T) {
 const blindSc = `C:\Windows\System32\sc.exe`
 
 // eventLogStop is the Event Log watch's word that sc.exe (pid; 0: nobody
-// known) stopped Windows' Event Log, and ABA started it again.
+// known) stopped Windows' Event Log, and Decoyline started it again.
 func eventLogStop(pid uint32) *detect.Access {
 	oa := &detect.Access{Op: detect.OpBlind, Time: time.Now(),
 		Blind: &detect.Blind{Kind: "eventlog", Key: "eventlog-stop", Target: "Windows Event Log",
 			Setting: "Windows Event Log (the EventLog service)",
-			What:    "stopped Windows' Event Log, which ABA reads to see which program opens a bait",
-			Done:    "ABA started Windows' Event Log again"}}
+			What:    "stopped Windows' Event Log, which Decoyline reads to see which program opens a bait",
+			Done:    "Decoyline started Windows' Event Log again"}}
 	if pid != 0 {
 		oa.PID, oa.Image, oa.Created = pid, blindSc, 5
-		oa.Blind.How = `ABA's record of program starts: it ran "sc stop eventlog" at 08:37:29`
+		oa.Blind.How = `Decoyline's record of program starts: it ran "sc stop eventlog" at 08:37:29`
 	}
 	return oa
 }
 
 // F3 (PC test 2026-12-14): a miner stopped Windows' Event Log. sc.exe, run
 // by an unsigned program in Temp, did it: the program is named, frozen as
-// one that blinded Defender, cut off, and the alert says ABA started the
+// one that blinded Defender, cut off, and the alert says Decoyline started the
 // log again.
 func TestEventLogStopperIsNamedAndFrozen(t *testing.T) {
 	e, f := blindSetup("balanced")
@@ -274,7 +274,7 @@ func TestEventLogStopperIsNamedAndFrozen(t *testing.T) {
 	if !a.Did(config.ActionFreeze) || !hasPID(f.suspended, 100) {
 		t.Fatalf("want it frozen: %+v suspended %v", a.Actions, f.suspended)
 	}
-	if !strings.Contains(a.Title, "stopped Windows' Event Log") || !strings.Contains(a.Summary, "ABA started Windows' Event Log again") {
+	if !strings.Contains(a.Title, "stopped Windows' Event Log") || !strings.Contains(a.Summary, "Decoyline started Windows' Event Log again") {
 		t.Fatalf("title %q summary %q", a.Title, a.Summary)
 	}
 	if r := strings.Join(a.Verdict.Reasons, "|"); !strings.Contains(r, "sc stop eventlog") || !strings.Contains(r, "leave no trace") {
@@ -285,7 +285,7 @@ func TestEventLogStopperIsNamedAndFrozen(t *testing.T) {
 	}
 }
 
-// Nobody ABA can name (the record has no command line that did it): told
+// Nobody Decoyline can name (the record has no command line that did it): told
 // as "something", never a guess, nothing frozen; still says it was started
 // again.
 func TestEventLogStopByNobodyKnown(t *testing.T) {

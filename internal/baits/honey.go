@@ -24,7 +24,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // HoneyEnding is what every honey host ends in.
@@ -50,7 +50,7 @@ func honeyDomain(last, tag string) string {
 // newHoneyTag is a random tag, once per install.
 func newHoneyTag() string { return randAlnum(4, honeyChars) }
 
-// derivedHoneyTag is the tag of a fake person kept by an ABA from before
+// derivedHoneyTag is the tag of a fake person kept by an Decoyline from before
 // honey hosts (no "honey" on record): taken from what is on record, so it
 // stays the same every time the persona is read, until it's saved.
 func derivedHoneyTag(p map[string]string) string {
@@ -190,8 +190,8 @@ func HoneyHostForPort(port int, domain string) string {
 // planted with: 1 for the decoys that name honey hosts (they named other
 // servers before), 0 for the rest (unchanged since revisions were kept).
 // Raise it for a bait whose content changes in a way installs should get:
-// an update refreshes the ones ABA planted with less, while still exactly as
-// ABA left them (install.RefreshDecoys). The fake Firefox installs and
+// an update refreshes the ones Decoyline planted with less, while still exactly as
+// Decoyline left them (install.RefreshDecoys). The fake Firefox installs and
 // profiles: 2 with the logins.db newer Firefox keeps passwords in, 3 with
 // that file Mozilla's own layout and the same logins as logins.json.
 func ContentRev(id string) int {

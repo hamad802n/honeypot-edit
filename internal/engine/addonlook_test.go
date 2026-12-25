@@ -12,12 +12,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
 )
 
 func TestAddOnHostGetsTheDailyAllowance(t *testing.T) {

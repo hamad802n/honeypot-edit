@@ -36,7 +36,7 @@ func TestPromptOf(t *testing.T) {
 		{"a plain dialog", osa, []string{"osascript", "-e", `display dialog "Backup finished" buttons {"OK"}`}, "", 0},
 		{"a dialog asking for a name, not hidden", osa, []string{"osascript", "-e", `display dialog "Name?" default answer ""`}, "", 0},
 		{"the words only in the script's arguments", osa, []string{"osascript", "-e", "on run argv", "-e", "display dialog (item 1 of argv)", "-e", "end run", "type your hidden answer"}, "", 0},
-		{"ABA's own popup", osa, []string{"osascript", "-e", "on run argv", "-e", `display dialog (item 2 of argv) with title (item 1 of argv) buttons {"OK"} default button "OK" with icon stop`, "-e", "end run", "ABA", "Fake password window frozen: don't type your password in it"}, "", 0},
+		{"Decoyline's own popup", osa, []string{"osascript", "-e", "on run argv", "-e", `display dialog (item 2 of argv) with title (item 1 of argv) buttons {"OK"} default button "OK" with icon stop`, "-e", "end run", "Decoyline", "Fake password window frozen: don't type your password in it"}, "", 0},
 		{"a text script file", osa, []string{"osascript", "/tmp/x.applescript"}, "/", PromptWindow},
 		{"a compiled script, relative", osa, []string{"osascript", "c.scpt", "arg"}, "/Users/a/Downloads", PromptWindow},
 		{"a compiled script with no hidden answer", osa, []string{"osascript", "/Users/a/ok.scpt"}, "", 0},

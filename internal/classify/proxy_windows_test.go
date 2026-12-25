@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // A stealer that never opens a file itself has a trustworthy program do
@@ -82,7 +82,7 @@ func TestReaderForAProgramNobodyVouchesFor(t *testing.T) {
 		// vouches for: the installed-software rule (miss M1), whatever it read.
 		{"a fresh unsigned copy in Program Files, started by the stealer", []string{freshZip, stealer}, files, nil, config.TierCritical, "it sits where installed software goes"},
 
-		// A program ABA knows the kind of is weighed by what it touched.
+		// A program Decoyline knows the kind of is weighed by what it touched.
 		{"a browser started by an installer, importing", []string{chrome, dl}, edge, nil, config.TierInfo, "web browser"},
 	}
 	for _, tc := range cases {

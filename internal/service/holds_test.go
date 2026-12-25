@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/detect"
 )
 
 // A program's second bait open, while its first is being decided, waits for
@@ -74,7 +74,7 @@ func TestOpenHoldsHeldMarksAreUsedOnce(t *testing.T) {
 }
 
 // An opener that exited before the instant path could look at it (pc-r3:
-// one of a burst of ten went unreported) is handed on as the process ABA's
+// one of a burst of ten went unreported) is handed on as the process Decoyline's
 // record of process starts knew: its start and program, so the handlers
 // judge it as the reader it was. Unknown to the record: nothing is made up.
 func TestExitedOpener(t *testing.T) {

@@ -32,7 +32,7 @@ type Story struct {
 	// was made here.
 	Downloaded time.Time `json:"downloaded,omitzero"`
 	Appeared   time.Time `json:"appeared,omitzero"`
-	// Archive is the archive's name, Link how ABA knows (Link*), Unpacker
+	// Archive is the archive's name, Link how Decoyline knows (Link*), Unpacker
 	// the program that unpacked it (a name people know: "File Explorer").
 	Archive  string `json:"archive,omitempty"`
 	Link     string `json:"link,omitempty"`
@@ -218,9 +218,9 @@ func (s *Story) Sentence(loc *time.Location) string {
 		case s.Site != "":
 			out = "Came out of " + s.Archive + ", which was downloaded from " + s.Site + "."
 		case s.Link == LinkVolume:
-			out = "Ran from the disk image " + s.Archive + ". ABA can't tell where the disk image came from."
+			out = "Ran from the disk image " + s.Archive + ". Decoyline can't tell where the disk image came from."
 		default:
-			out = "Came out of " + s.Archive + ". ABA can't tell where " + s.Archive + " came from."
+			out = "Came out of " + s.Archive + ". Decoyline can't tell where " + s.Archive + " came from."
 		}
 	case "starter":
 		out = "Started by " + s.Starter + ", which was downloaded from " + s.Site + "."
@@ -231,7 +231,7 @@ func (s *Story) Sentence(loc *time.Location) string {
 			out = "Downloaded from the internet" + when + ", but the download stamp doesn't name the site."
 		}
 	default:
-		out = "ABA can't tell where this came from: " + WhyWords(s.Why, s.OS) + "."
+		out = "Decoyline can't tell where this came from: " + WhyWords(s.Why, s.OS) + "."
 	}
 	switch s.Opened {
 	case "explorer", "files":
@@ -252,7 +252,7 @@ func WhyWords(why, goos string) string {
 	case WhyLocal:
 		return "its stamp says it came from this PC or your local network, not the internet"
 	case WhyUnread:
-		return "ABA couldn't look at the file"
+		return "Decoyline couldn't look at the file"
 	}
 	switch goos {
 	case "darwin":

@@ -1,6 +1,6 @@
 package engine
 
-// ABA's own look at the person's trusted certificates (trustread.go):
+// Decoyline's own look at the person's trusted certificates (trustread.go):
 // launchctl asuser → sudo → /usr/bin/security dump-trust-settings, which
 // goes through the login keychain. Only exactly that, for the login
 // keychain only. Nothing here runs a tool or reads a keychain.
@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 const (
@@ -46,7 +46,7 @@ func TestABAsOwnTrustSettingsLookIsNeverJudged(t *testing.T) {
 		e.HandleRealRead(keychainRead(t, trustSecPID, "/usr/bin/security"))
 	}
 	if len(ops.alerts()) != 0 || ops.frozen(trustSecPID) {
-		t.Fatalf("ABA's own trust-settings look judged: %s", alertWords(ops.alerts()))
+		t.Fatalf("Decoyline's own trust-settings look judged: %s", alertWords(ops.alerts()))
 	}
 }
 
@@ -64,7 +64,7 @@ func TestOnlyThatChainAndOnlyTheKeychain(t *testing.T) {
 		"cat under it":             {image: "/bin/cat", cmd: "cat /Users/bob/Library/Keychains/login.keychain-db"},
 		"security dumping keys":    {image: "/usr/bin/security", cmd: "/usr/bin/security dump-keychain -d"},
 		"security, other code":     {image: "/usr/bin/security", cmd: "/usr/bin/security dump-trust-settings", unsigned: true},
-		"not ABA's chain":          {image: "/usr/bin/security", cmd: "/usr/bin/security dump-trust-settings", notReg: true},
+		"not Decoyline's chain":    {image: "/usr/bin/security", cmd: "/usr/bin/security dump-trust-settings", notReg: true},
 	} {
 		e, ops, _ := realLevel(t, "standard")
 		if c.unsigned {
@@ -79,12 +79,12 @@ func TestOnlyThatChainAndOnlyTheKeychain(t *testing.T) {
 			t.Errorf("%s: read the login keychain and nothing was said", name)
 		}
 	}
-	// ABA's own chain reading anything but the login keychain: judged.
+	// Decoyline's own chain reading anything but the login keychain: judged.
 	e, ops, _ := realLevel(t, "standard")
 	trustChain(t, ops, e, trustSecPID, "/usr/bin/security", "/usr/bin/security dump-trust-settings")
 	e.HandleRealRead(chromeRead(t, trustSecPID, "/usr/bin/security"))
 	if len(ops.alerts()) == 0 && !ops.frozen(trustSecPID) {
-		t.Error("ABA's trust-settings chain read Chrome's logins and nothing was said")
+		t.Error("Decoyline's trust-settings chain read Chrome's logins and nothing was said")
 	}
 }
 
@@ -117,7 +117,7 @@ func TestABAsWholeMacTrustLookIsNeverJudged(t *testing.T) {
 		e.HandleRealRead(keychainRead(t, trustSecPID, "/usr/bin/security"))
 	}
 	if len(ops.alerts()) != 0 || ops.frozen(trustSecPID) {
-		t.Fatalf("ABA's whole-Mac trust-settings look judged: %s", alertWords(ops.alerts()))
+		t.Fatalf("Decoyline's whole-Mac trust-settings look judged: %s", alertWords(ops.alerts()))
 	}
 	for name, c := range map[string]struct {
 		cmd      string
@@ -134,7 +134,7 @@ func TestABAsWholeMacTrustLookIsNeverJudged(t *testing.T) {
 	}
 }
 
-// Mac look on 4h, line 5: ABA's own look was "noted (warn)" every time but
+// Mac look on 4h, line 5: Decoyline's own look was "noted (warn)" every time but
 // the first after the service started. The start the record of process
 // starts gives an ended sudo (the time of the event that told of it) isn't
 // the one registered (the running process's) to the microsecond. Near

@@ -9,8 +9,8 @@ package notify
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/streamer"
+	"decoyline/internal/alerts"
+	"decoyline/internal/streamer"
 )
 
 // ForStream is p as it's shown while Streamer mode is on.
@@ -41,11 +41,11 @@ func StreamToast() Plan {
 }
 
 // ShowStreamPopup is the popup while Streamer mode is on: what happened in
-// a line, and (when the app is there) "Open ABA to see the details?". The
+// a line, and (when the app is there) "Open Decoyline to see the details?". The
 // answers are given in the app, away from the stream.
 func ShowStreamPopup(a *alerts.Alert, lang string) {
 	w := PlanFor(a).ForStream().In(lang)
-	title := "ABA: " + w.Head
+	title := "Decoyline: " + w.Head
 	if AppAvailable() {
 		if messageBox(title, w.Body+"\n\n"+say(lang, "stream.openAsk"), mbYesNo|mbIconWarning|mbSetForeground) == idYes {
 			openAlertWindow(a)

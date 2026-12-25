@@ -1,12 +1,12 @@
 package engine
 
-// A reader of your data that has ended before ABA looked.
+// A reader of your data that has ended before Decoyline looked.
 //
 // A tool that reads your SSH, AWS and Google Cloud keys and ends within a
-// millisecond is gone by the time ABA asks the system which program it
+// millisecond is gone by the time Decoyline asks the system which program it
 // was: it was judged by nothing, and nothing was said (2026-12-10). Now:
 //
-//   - ABA's record of program starts (Windows' network record; the start
+//   - Decoyline's record of program starts (Windows' network record; the start
 //     record on macOS and Linux, which hears every program run) names it:
 //     which program, when it started, what started it, and for a script
 //     host the script. It's judged as that, by what started it
@@ -17,7 +17,7 @@ package engine
 //   - Where even the record can't say which program it was, the read is a
 //     line in the log, and reads that would have made a stealer of a
 //     program (several kinds of developer keys, or several apps' secrets,
-//     by the same process) raise a warning: something read them, and ABA
+//     by the same process) raise a warning: something read them, and Decoyline
 //     can't tell what (nameless). Never nothing.
 
 import (
@@ -25,14 +25,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
 )
 
 // exitedReader is when the reader of oa started and its program, when it
-// has ended and ABA's record of program starts says which process it was
+// has ended and Decoyline's record of program starts says which process it was
 // (0 and "" when it's running, or the record can't say for sure, or names
 // another program than the event).
 func (e *Engine) exitedReader(oa *detect.Access) (int64, string) {
@@ -43,7 +43,7 @@ func (e *Engine) exitedReader(oa *detect.Access) (int64, string) {
 		return oa.Created, oa.Image
 	}
 	if live := e.Ops.CreateTime(oa.PID); live != 0 && (oa.Created == 0 || live == oa.Created) {
-		return 0, "" // running (its program unreadable: not ABA's to guess)
+		return 0, "" // running (its program unreadable: not Decoyline's to guess)
 	}
 	ct, img := e.Ops.StartOf(oa.PID, oa.Time)
 	if ct == 0 || (img != "" && oa.Image != "" && !strings.EqualFold(baseName(img), baseName(oa.Image))) {
@@ -67,8 +67,8 @@ type namelessRead struct {
 	at    time.Time
 }
 
-// nameless: a process read your data and had ended before ABA could see
-// which program it was, and ABA's record of program starts doesn't know it
+// nameless: a process read your data and had ended before Decoyline could see
+// which program it was, and Decoyline's record of program starts doesn't know it
 // either. Said in the log, always; reads by it that would make a stealer
 // of a program (devCaught, or two apps' secrets) within realSpreadWindow
 // raise a warning, once: nothing can be frozen, but you're told.
@@ -77,7 +77,7 @@ func (e *Engine) nameless(oa *detect.Access) {
 	if at.IsZero() {
 		at = time.Now()
 	}
-	e.Ops.Logf("pid %d read %s (%s) at %s%s and had ended before ABA could see which program it was (not on ABA's record of program starts either)",
+	e.Ops.Logf("pid %d read %s (%s) at %s%s and had ended before Decoyline could see which program it was (not on Decoyline's record of program starts either)",
 		oa.PID, oa.Path, oa.Real.Name, clock(oa.Time), heardAfter(oa))
 	e.mu.Lock()
 	if e.namelessReads == nil || len(e.namelessReads) >= maxRealSpread {
@@ -144,7 +144,7 @@ func (e *Engine) nameless(oa *detect.Access) {
 		advice = "revoke each of them and make new ones"
 	}
 	title := "Something read " + what + " and had already finished"
-	summary := fmt.Sprintf("A program read %s %s and had already finished when ABA saw it: ABA couldn't tell which program it was, so nothing could be frozen. Going through that much at once is what a stealer does: %s.",
+	summary := fmt.Sprintf("A program read %s %s and had already finished when Decoyline saw it: Decoyline couldn't tell which program it was, so nothing could be frozen. Going through that much at once is what a stealer does: %s.",
 		what, withinWords(to.Sub(from)), advice)
 	e.Ops.Logf("pid %d (ended, unnamed) read %s %s: a warning raised", oa.PID, what, withinWords(to.Sub(from)))
 	e.SystemAlert(alerts.KindRead, config.TierWarn, title, summary, nil)

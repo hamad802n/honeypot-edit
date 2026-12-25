@@ -7,7 +7,7 @@ package engine
 // longer in that tree: its parent exited, it double-forked, ran setsid or
 // nohup, or Windows' `start`. That worker keeps running (and for bash or
 // python, keeps its internet: only the caught processes are cut, see
-// sharedcut.go). ABA's own record of process starts (netrec: ETW on
+// sharedcut.go). Decoyline's own record of process starts (netrec: ETW on
 // Windows, the kernel's process connector on Linux, eslogger on macOS)
 // still knows who started it: what it says is frozen with the catch here.
 //
@@ -33,7 +33,7 @@ package engine
 //   - Left running and named on the catch: signed programs installed on
 //     this computer (a browser a script opened, a text editor), a trusted
 //     coding agent, anything your own rules let read.
-//   - Never touched: ABA itself, the system's critical processes, other
+//   - Never touched: Decoyline itself, the system's critical processes, other
 //     people's or administrators' processes, the terminal a typed command
 //     came from, and anything already frozen for another catch.
 //   - A command typed at a terminal (or a coding agent's) has only its own
@@ -44,13 +44,13 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
-// Offspring is one process ABA's record of process starts says the process
+// Offspring is one process Decoyline's record of process starts says the process
 // asked about started, directly or further down (see Ops.Offspring).
 type Offspring struct {
 	PID  uint32

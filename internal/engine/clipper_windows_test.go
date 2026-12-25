@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
 )
 
 func swap(pid uint32, image string) *detect.Access {

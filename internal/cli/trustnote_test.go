@@ -3,11 +3,11 @@ package cli
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/remotelive"
-	"github.com/vulnix0x4/a-better-antivirus/internal/respond"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/remotelive"
+	"decoyline/internal/respond"
 )
 
 // Final test phase, Fedora: after `aba trust <id>` the alert list said "let

@@ -8,14 +8,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/pehash"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"decoyline/internal/alerts"
+	"decoyline/internal/appsec"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/paths"
+	"decoyline/internal/pehash"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/session"
 )
 
 // appReady reports whether the desktop app can open: it's installed (in the
@@ -67,7 +67,7 @@ func (s *server) openAlertWindow(a *alerts.Alert, fallback func(session uint32))
 	launched, err := session.LaunchAppVisibleTo(audienceOf(a).visible, paths.InstalledApp(), "--alert", a.ID, "--from-service")
 	for _, l := range launched {
 		if l.Pick == session.PickLinked && s.eng != nil {
-			// ABA itself while it runs (engine's own.go: by its process
+			// Decoyline itself while it runs (engine's own.go: by its process
 			// number and start time, never by its file): started here,
 			// from the admin-only install folder, with the linked
 			// (elevated) twin of the person's filtered token, which their
@@ -105,7 +105,7 @@ func (s *server) openAlertWindow(a *alerts.Alert, fallback func(session uint32))
 
 // UACElevated reports whether pid runs with the elevated half of a UAC
 // split token (procinfo.UACElevated): the engine's anchor for the WebView2
-// of ABA's app opened through UAC (engine's ownwebview.go).
+// of Decoyline's app opened through UAC (engine's ownwebview.go).
 func (s *server) UACElevated(pid uint32) bool { return procinfo.UACElevated(pid) }
 
 func (s *server) OwnAppFile(path string) bool {
@@ -179,7 +179,7 @@ func (s *server) repairWebView2() {
 	if !r.allow(now) {
 		s.log.Printf("WebView2 repair: asked too often (%d in the last hour); not repeated", len(r.runs))
 		appsec.WriteRepairResult(appsec.RepairResult{At: now, Limited: true, Kind: appsec.KindOther,
-			Error: "ABA was asked to do this moments ago. Wait a minute and try again."})
+			Error: "Decoyline was asked to do this moments ago. Wait a minute and try again."})
 		return
 	}
 	s.log.Printf("WebView2 repair: asked; putting the normal Windows permissions back on WebView2's folder")

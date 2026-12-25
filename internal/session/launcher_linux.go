@@ -22,7 +22,7 @@ import (
 
 	"github.com/godbus/dbus/v5"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/loginscreen"
+	"decoyline/internal/loginscreen"
 	"golang.org/x/sys/unix"
 )
 
@@ -243,7 +243,7 @@ var contextRe = regexp.MustCompile(`^[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+(:
 // SELinux is on ("" otherwise). The session's leader is often the login
 // manager's helper (plasmalogin-helper, sddm-helper, gdm-session-worker): a
 // root process in the login manager's own domain (xdm_t), which nothing of
-// the person's runs in, and a unit started in it can't even run ABA's app.
+// the person's runs in, and a unit started in it can't even run Decoyline's app.
 // The person's own context is then their first program the helper started
 // (startplasma-wayland, gdm-wayland-session…).
 func sessionContext(leader, uid uint32) string {

@@ -10,8 +10,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // CleanRecent deletes Recent-files shortcuts (.lnk) that point at baits.

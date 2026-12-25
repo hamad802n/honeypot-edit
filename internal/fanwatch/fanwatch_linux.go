@@ -1,9 +1,9 @@
 // Package fanwatch notices a bait being opened on Linux, with fanotify
 // permission events.
 //
-// ABA marks each bait file and asks for FAN_OPEN_PERM. From then on, whenever
+// Decoyline marks each bait file and asks for FAN_OPEN_PERM. From then on, whenever
 // any program opens that file, the kernel stops it inside the open(), tells
-// ABA which process it is, and waits for "allow" or "deny". That is the
+// Decoyline which process it is, and waits for "allow" or "deny". That is the
 // "opener is held" case of package detect, without any guessing: Windows
 // needs an oplock and a hunt through thread states to get the same thing.
 //
@@ -62,7 +62,7 @@ type Event struct {
 	// (several opens reported together, or a kernel that gives none for an
 	// open that wasn't held). The watcher closes it once OnOpen returns:
 	// Dup it to keep it. Quit: the kernel said the opener had already quit
-	// when ABA heard of the open (one that wasn't held): its number is
+	// when Decoyline heard of the open (one that wasn't held): its number is
 	// nobody's, or someone else's, by now.
 	Proc *Handle
 	Quit bool
@@ -177,7 +177,7 @@ func (w *Watcher) Held() bool { return w.held }
 // policy refusing them (see Denied).
 func (w *Watcher) HoldErr() error { return w.holdErr }
 
-// Denied reports whether err is the system refusing ABA something it could
+// Denied reports whether err is the system refusing Decoyline something it could
 // otherwise do (EACCES, EPERM): on Fedora and the like, SELinux, when the
 // service doesn't run in the domain of an ordinary service (see package
 // selinux). Not the kernel lacking the feature.
@@ -196,9 +196,9 @@ func (w *Watcher) mask() uint64 {
 //
 // It must be a file of the person whose folder it's in (see homeOwner): a
 // bait is planted as them, a real store is theirs. The folders on the way
-// are theirs to swap for links, and ABA, as root, would follow one: to a
+// are theirs to swap for links, and Decoyline, as root, would follow one: to a
 // file of root's or of someone else's with a bait's name, whose every
-// reader ABA would then hold as a stealer.
+// reader Decoyline would then hold as a stealer.
 func identify(path string) (fd int, id fileID, err error) {
 	fd, err = unix.Open(path, unix.O_PATH|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
 	if err != nil {
@@ -516,7 +516,7 @@ func (w *Watcher) event(fd, pid int32, mask uint64, own bool, pidfd int32) {
 			return
 		}
 	}
-	// ABA's own open, a file that isn't a bait (any more), or an opener the
+	// Decoyline's own open, a file that isn't a bait (any more), or an opener the
 	// kernel can't name (another PID namespace's kernel thread): let it go.
 	w.answer(fd, mask, false)
 	unix.Close(int(fd))

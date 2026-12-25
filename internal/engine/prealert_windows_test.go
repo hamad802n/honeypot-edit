@@ -7,15 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
-	"github.com/vulnix0x4/a-better-antivirus/internal/wintest"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/provenance"
+	"decoyline/internal/safefile"
+	"decoyline/internal/wintest"
 )
 
-// A signed program in a user folder whose loaded DLLs ABA couldn't all
+// A signed program in a user folder whose loaded DLLs Decoyline couldn't all
 // check (a slow laptop, a cold cache) keeps its verdict, with the reason
 // said: a genuine app reading its own decoy isn't frozen for that.
 func TestSideloadUnsureIsSaidNotHeldAgainst(t *testing.T) {
@@ -32,7 +32,7 @@ func TestSideloadUnsureIsSaidNotHeldAgainst(t *testing.T) {
 	e2, f2 := setup("balanced")
 	installed := `C:\Users\bob\AppData\Local\Discord\app-1.0.9172\Discord.exe`
 	signed(f2, installed, "Discord Inc.")
-	f2.sideUnsure[300] = "ABA couldn't finish listing what it had loaded"
+	f2.sideUnsure[300] = "Decoyline couldn't finish listing what it had loaded"
 	e2.HandleAccess(ev(300, installed, discordBait, 1))
 	if a := only(f2); len(f2.retired) != 1 || a.Kind != alerts.KindDecoyRetired || a.Tier == config.TierCritical {
 		t.Fatalf("genuine install, unsure: %+v retired=%v", a, f2.retired)
@@ -124,7 +124,7 @@ func TestUnknownSignatureInAdminFolderNotFrozenOnTheSpot(t *testing.T) {
 }
 
 // No pass for what the program caused itself (holding its own file, a
-// link: taken as unsigned), nor for ABA being too busy to look, nor in the
+// link: taken as unsigned), nor for Decoyline being too busy to look, nor in the
 // Windows folders anyone can write to: frozen on the spot, as before the
 // checks were bounded.
 func TestNoPassForWhatTheProgramCaused(t *testing.T) {
@@ -312,7 +312,7 @@ func TestOwnerSlowHeldWhileChecked(t *testing.T) {
 	e, f := setup("balanced")
 	f.images[300] = installed
 	f.sigs[installed] = slow
-	if ok, why := e.DecideInstantOpWhy(300, discordBait, detect.OpRead); !ok || !strings.Contains(why, "held while ABA checks it") {
+	if ok, why := e.DecideInstantOpWhy(300, discordBait, detect.OpRead); !ok || !strings.Contains(why, "held while Decoyline checks it") {
 		t.Errorf("instant: %v %q", ok, why)
 	}
 }

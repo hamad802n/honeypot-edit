@@ -1,4 +1,4 @@
-// Package firstseen keeps when ABA first saw each program run: an arrival
+// Package firstseen keeps when Decoyline first saw each program run: an arrival
 // no program can set back.
 //
 // Some rules judge a program by how long it has been where it is (an
@@ -8,23 +8,23 @@
 // file's own times are no witness to that: whoever can write the file can
 // set them (Windows' SetFileTime, a Mac's creation time), and writing over
 // an old file keeps its creation time. So the age those rules use is the
-// smaller of what the file's times say and how long ago ABA first saw this
+// smaller of what the file's times say and how long ago Decoyline first saw this
 // very file run (classify's Floor). A program the person has used for
-// weeks is old because ABA watched it be old.
+// weeks is old because Decoyline watched it be old.
 //
 // "This very file" is the file's identity and a mark of its last change no
 // program can set back: on Windows the drive's change journal number
 // (USN), on macOS and Linux the inode and the time its details last
-// changed. A file ABA never saw run, or whose mark changed since
+// changed. A file Decoyline never saw run, or whose mark changed since
 // (overwritten, replaced, moved in), arrived just now, whatever its times
 // say; so did one whose mark can't be read (no change journal on that
 // drive). A program with a valid signature is the same program for as long
 // as the same signer signs what's at its path: an app that updates itself
 // in place keeps its age.
 //
-// Where ABA sees programs run: its record of process starts (noted a
+// Where Decoyline sees programs run: its record of process starts (noted a
 // minute later, never in the record's own path) and each look a rule
-// takes. Nothing walks the disk. Kept in ABA's data folder (only SYSTEM
+// takes. Nothing walks the disk. Kept in Decoyline's data folder (only SYSTEM
 // or root can write there), capped (Max), written whole and renamed into
 // place.
 package firstseen
@@ -38,14 +38,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // Max is how many programs are kept: the ones seen run longest ago go
 // first (the least recently run).
 const Max = 8192
 
-// fileMax: a bigger file isn't read back (it can't be one ABA wrote).
+// fileMax: a bigger file isn't read back (it can't be one Decoyline wrote).
 const fileMax = 8 << 20
 
 // recheck: a program heard starting again within this of its last look
@@ -55,11 +55,11 @@ const recheck = 10 * time.Minute
 // entry is one program path.
 type entry struct {
 	// Mark: the file's identity and change mark when last looked at
-	// ("" none could be read); MarkFirst: when ABA first saw a file with
+	// ("" none could be read); MarkFirst: when Decoyline first saw a file with
 	// that mark there.
 	Mark      string `json:"m,omitempty"`
 	MarkFirst int64  `json:"mf"`
-	// First: when ABA first saw a program run at this path; Signer: who
+	// First: when Decoyline first saw a program run at this path; Signer: who
 	// signs it, as a rule last found ("" none found yet).
 	First  int64  `json:"f"`
 	Signer string `json:"s,omitempty"`
@@ -88,13 +88,13 @@ type Store struct {
 	Now    func() time.Time
 	MarkOf func(path string) (string, bool)
 	// SignerOf (nil: none) is who validly signs the file at path ("" no
-	// one), asked once, when ABA first sees a program run there: an app
+	// one), asked once, when Decoyline first sees a program run there: an app
 	// that updates itself before any rule looks at it keeps its time.
 	SignerOf func(path string) string
 }
 
 // Open reads the record kept in file (none, or unreadable: a new one,
-// begun now; ABA knows of nothing having run before).
+// begun now; Decoyline knows of nothing having run before).
 func Open(file string) *Store {
 	s := &Store{file: file, m: map[string]*entry{}, Now: time.Now, MarkOf: Mark}
 	s.began = s.Now()
@@ -109,7 +109,7 @@ func Open(file string) *Store {
 				}
 				for k, e := range d.Files {
 					if e == nil || k == "" || e.First <= 0 || e.First > now || e.MarkFirst > now || e.First < d.Began || e.MarkFirst != 0 && e.MarkFirst < d.Began {
-						continue // (not what ABA wrote)
+						continue // (not what Decoyline wrote)
 					}
 					if e.MarkFirst == 0 {
 						e.MarkFirst = e.First
@@ -125,8 +125,8 @@ func Open(file string) *Store {
 	return s
 }
 
-// Began is when the record was begun: nothing ABA saw run is older than
-// that to it (the first days after ABA arrives, or after this record
+// Began is when the record was begun: nothing Decoyline saw run is older than
+// that to it (the first days after Decoyline arrives, or after this record
 // first came with an update).
 func (s *Store) Began() time.Time {
 	s.mu.Lock()
@@ -192,7 +192,7 @@ func (s *Store) note(k, mark string, ok bool, now time.Time) *entry {
 	return e
 }
 
-// Unsigned is when ABA first saw this very file at path (its mark
+// Unsigned is when Decoyline first saw this very file at path (its mark
 // unchanged since) run: now for a file never seen, changed since, or
 // whose mark can't be read. For a program with no valid signature.
 func (s *Store) Unsigned(path string) time.Time {
@@ -227,7 +227,7 @@ func (s *Store) Unsigned(path string) time.Time {
 	return now
 }
 
-// Signed is when ABA first saw a program run at path that signer signs
+// Signed is when Decoyline first saw a program run at path that signer signs
 // (validly): an update in place keeps it, another signer's program there
 // arrived just now.
 func (s *Store) Signed(path, signer string) time.Time {

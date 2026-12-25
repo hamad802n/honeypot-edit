@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/config"
+	"decoyline/internal/svcctl"
 )
 
 // Bait upkeep the command line asks for (aba bait add, remove, rename,
-// replant) is done by the service while it runs: ABA's own program is let
+// replant) is done by the service while it runs: Decoyline's own program is let
 // go reading a bait only as the service itself (the engine's SelfPID), so
 // an `aba` command is judged like any program (round 2, 2026-12-14). With
 // the service stopped nothing watches the baits, and the command does it

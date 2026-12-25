@@ -17,7 +17,7 @@ var words = struct {
 	testNothingLeaves: "You'll watch it get frozen and see the alert. The test program runs locally.",
 	testNetwork:       "exactly the way a stealer would. It runs locally.",
 	uninstallShort:    "Remove it and every bait, and undo everything it changed",
-	uninstallDesc:     "Removes the service, every bait and ABA's network rules (pf), lets go of anything still frozen,\nand takes back its Full Disk Access.",
+	uninstallDesc:     "Removes the service, every bait and Decoyline's network rules (pf), lets go of anything still frozen,\nand takes back its Full Disk Access.",
 	uninstallDone:     " Everything it changed is undone.",
 	signed:            "  signed: ",
 	unsigned:          "  NO VALID SIGNATURE",
@@ -25,9 +25,9 @@ var words = struct {
 	noRules:           "No ignore rules (Spotlight, Time Machine, XProtect and known antivirus scanners are always ignored).",
 	ignoreExample:     `  sudo aba ignore add "/Applications/Your Backup.app/**" --signer "Your Backup's developer"`,
 	tricks:            "--allow-tricks needs --signer for a program in a folder you can write to: anything could be put at that path later",
-	catalogShort:      "Every bait ABA knows and whether it fits this Mac",
+	catalogShort:      "Every bait Decoyline knows and whether it fits this Mac",
 	renameShort:       "Give the baits new file names, this Mac's own",
-	instantLong: "On macOS ABA hears of a bait being opened from Apple's Endpoint Security (eslogger), a few\n" +
+	instantLong: "On macOS Decoyline hears of a bait being opened from Apple's Endpoint Security (eslogger), a few\n" +
 		"milliseconds after the open, and freezes a suspicious opener right then. macOS doesn't let it\n" +
 		"hold a program inside its open yet, so this setting changes nothing here.",
 	demoTitle:   "Possible stealer: FreeRobux read your bait",

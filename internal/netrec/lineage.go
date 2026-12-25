@@ -22,7 +22,7 @@ type Forebear struct {
 	// began), so who really made it isn't known.
 	Unconfirmed bool
 	// Unseen: it ran a program the record couldn't see (it ended before
-	// ABA could look: Record.ExecUnseen); Image is then "", and Comm the
+	// Decoyline could look: Record.ExecUnseen); Image is then "", and Comm the
 	// short name it gave itself (a hint only: any program can call itself
 	// anything).
 	Unseen bool
@@ -95,7 +95,7 @@ const (
 
 // lineage is Lineage from what has reached the record; whole is false when
 // the list ended before it reached a process that started from nothing
-// ABA can see (PID 0) or depth.
+// Decoyline can see (PID 0) or depth.
 func (r *Record) lineage(pid uint32, start time.Time, depth int) (out []Forebear, whole bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()

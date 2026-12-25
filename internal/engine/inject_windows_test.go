@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
 )
 
 const discordStart = `C:\Users\bob\AppData\Local\Discord\app-1.0.9271\modules\discord_desktop_core-1\discord_desktop_core\index.js`
@@ -17,7 +17,7 @@ func inject(pid uint32, image string, in *detect.Inject) *detect.Access {
 }
 
 // A stealer wrote its code into Discord's startup file: caught and frozen,
-// with what ABA did about the file and what to do now.
+// with what Decoyline did about the file and what to do now.
 func TestInjectIntoDiscordIsCaught(t *testing.T) {
 	e, f := setup("balanced")
 	img := `C:\Users\bob\Downloads\NitroGen.exe`
@@ -77,12 +77,12 @@ func TestInjectLoaderIsAWarning(t *testing.T) {
 	if hasPID(f.suspended, 702) {
 		t.Errorf("a loader was frozen")
 	}
-	if !strings.Contains(a.Title, "changed Discord to load something ABA doesn't know") || a.Baits[0].Access != AccessInjectLoad {
+	if !strings.Contains(a.Title, "changed Discord to load something Decoyline doesn't know") || a.Baits[0].Access != AccessInjectLoad {
 		t.Errorf("title %q access %q", a.Title, a.Baits[0].Access)
 	}
 }
 
-// Written, then made so that ABA can't read it: frozen, and said so.
+// Written, then made so that Decoyline can't read it: frozen, and said so.
 func TestInjectHiddenIsCaught(t *testing.T) {
 	e, f := setup("balanced")
 	img := `C:\Users\bob\Downloads\FreeSkins.exe`

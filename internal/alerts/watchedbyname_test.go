@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// Test, beta.19, alert 3867: "What ABA was watching" said both "not here your Windows Credential Manager" and
+// Test, beta.19, alert 3867: "What Decoyline was watching" said both "not here your Windows Credential Manager" and
 // "watched your Windows Credential Manager" (its two folders, one name). One truth per name. In a time zone
 // that isn't UTC, as the test's guest was.
 func TestWatchedByName(t *testing.T) {

@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // A tool init or the session's service manager took over from a starter
-// that has exited is judged by that starter, from ABA's record of process
+// that has exited is judged by that starter, from Decoyline's record of process
 // starts (recorded_unix.go). What the manager started itself, a command
 // left running after its terminal closed, and what the record can't say
 // for sure stay as before.
@@ -27,7 +27,7 @@ func TestLinuxStarterOnRecord(t *testing.T) {
 		// starter: the starter that had exited the verdict is about
 		// (Verdict.ExitedStarter), "" for none.
 		starter string
-		// unseen: the verdict says the starter quit before ABA could see it
+		// unseen: the verdict says the starter quit before Decoyline could see it
 		// (Verdict.UnseenStarter), with this short name.
 		unseen string
 	}{
@@ -44,19 +44,19 @@ func TestLinuxStarterOnRecord(t *testing.T) {
 			record: []procinfo.Ancestor{{PID: 31, Image: game, Exited: true}, {PID: 30, Image: game, CreateTime: 30}},
 			tier:   config.TierCritical, reason: game},
 
-		// Try 29 (2026-12-10): the starter quit within 3 ms, before ABA
+		// Try 29 (2026-12-10): the starter quit within 3 ms, before Decoyline
 		// could see which program it was; it had been named as the
 		// systemd-executor it was forked from. Judged as one nobody vouches
 		// for, by its short name only as a hint; never as what it ran
 		// before, never past it.
-		{name: "a starter that quit before ABA could see it",
+		{name: "a starter that quit before Decoyline could see it",
 			procs:  map[uint32]proc{5: user, 32: byUser},
 			record: []procinfo.Ancestor{{PID: 500, Unseen: true, Comm: "updater5", Exited: true}, {PID: 5, Image: "/usr/lib/systemd/systemd", CreateTime: 5}},
-			tier:   config.TierCritical, reason: `cat was started by a program that quit before ABA could see which it was (it called itself "updater5"`, unseen: "updater5"},
+			tier:   config.TierCritical, reason: `cat was started by a program that quit before Decoyline could see which it was (it called itself "updater5"`, unseen: "updater5"},
 		{name: "the same, through a shell it started",
 			procs:  map[uint32]proc{5: user, 32: byUser},
 			record: []procinfo.Ancestor{{PID: 501, Image: "/usr/bin/dash", Exited: true}, {PID: 500, Unseen: true, Exited: true}},
-			tier:   config.TierCritical, reason: "quit before ABA could see which it was: nobody vouches for it", unseen: "-"},
+			tier:   config.TierCritical, reason: "quit before Decoyline could see which it was: nobody vouches for it", unseen: "-"},
 		{name: "the same, by init",
 			procs:  map[uint32]proc{32: byInit},
 			record: []procinfo.Ancestor{{PID: 500, Unseen: true, Comm: "systemd-executor", Exited: true}},
@@ -139,10 +139,10 @@ func TestEndedCodeOnRecordLinux(t *testing.T) {
 	checkEnded(t, procs, "/usr/bin/cat", []endedCase{
 		{name: "an ended script in Downloads, by its full path",
 			record: []procinfo.Ancestor{py("python3 /home/u/Downloads/x/grab.py"), typed},
-			tier:   config.TierCritical, reason: "/home/u/Downloads/x/grab.py (run by python3), a script nobody vouches for in a folder you can write to, and had finished before ABA looked"},
+			tier:   config.TierCritical, reason: "/home/u/Downloads/x/grab.py (run by python3), a script nobody vouches for in a folder you can write to, and had finished before Decoyline looked"},
 		{name: "an ended script given relative to its folder: no name, no guess",
 			record: []procinfo.Ancestor{py("python3 grab.py"), typed},
-			tier:   config.TierCritical, reason: "a script ABA can't name (run by python3"},
+			tier:   config.TierCritical, reason: "a script Decoyline can't name (run by python3"},
 		{name: "a shell fed through a pipe by the typed one, both gone (echo … | base64 -d | sh)",
 			record: []procinfo.Ancestor{{PID: 31, Image: "/usr/bin/sh", Exited: true, CmdLine: "sh"}, typed},
 			tier:   config.TierCritical, reason: "sh running commands fed to it through its input"},
@@ -163,6 +163,6 @@ func TestEndedCodeOnRecordLinux(t *testing.T) {
 		checkGoneReader(t, session(), "/usr/bin/node", "node /usr/lib/node_modules/npm/bin/npm-cli.js", config.TierInfo, "installed program")
 	})
 	t.Run("the reader itself, an ended node, nothing on record", func(t *testing.T) {
-		checkGoneReader(t, session(), "/usr/bin/node", "", config.TierWarn, "had finished before ABA could see what started it")
+		checkGoneReader(t, session(), "/usr/bin/node", "", config.TierWarn, "had finished before Decoyline could see what started it")
 	})
 }

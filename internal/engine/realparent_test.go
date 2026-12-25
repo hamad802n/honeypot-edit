@@ -3,11 +3,11 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // originOps is realOps with a chain of running processes (anc: each one's
-// parents as the system lists them, the parent it was given), what ABA's
+// parents as the system lists them, the parent it was given), what Decoyline's
 // record of process starts says really made each (origins), and the
 // record's lineage of those that have exited.
 type originOps struct {
@@ -38,7 +38,7 @@ func (o *originOps) Origin(pid uint32, _ int64) (procinfo.Ancestor, bool, bool, 
 // The chain the engine's rules judge by goes by what really started each
 // process: a program that named Explorer as its child's parent takes
 // Explorer's place (Explorer kept as Claimed), and the chain goes on from
-// it; a parent ABA only has the child's word for is marked Unconfirmed.
+// it; a parent Decoyline only has the child's word for is marked Unconfirmed.
 // (realOps' create times are the PID times ten.)
 func TestAncestorsByRealStarter(t *testing.T) {
 	const (

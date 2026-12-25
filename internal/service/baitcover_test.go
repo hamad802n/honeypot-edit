@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/logx"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
+	"decoyline/internal/logx"
+	"decoyline/internal/recorder"
 )
 
 // Bait-cover (2026-12-10): while a bait has no guard (the search indexer

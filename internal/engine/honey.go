@@ -6,13 +6,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // HoneyLookup is a program's lookup of (or connection to) a name, as a
@@ -181,7 +181,7 @@ func (e *Engine) honeyLookup(h HoneyLookup, bait, path string) {
 			// (Not on record: the watcher's own word, when it said which
 			// program, started when.)
 			if h.Created == 0 || h.Image == "" {
-				e.Ops.Logf("honey host %s looked up by pid %d, which had ended, and ABA's record of program starts doesn't know it: left", h.Name, h.PID)
+				e.Ops.Logf("honey host %s looked up by pid %d, which had ended, and Decoyline's record of program starts doesn't know it: left", h.Name, h.PID)
 				return
 			}
 			rct, rimg = h.Created, h.Image
@@ -193,7 +193,7 @@ func (e *Engine) honeyLookup(h HoneyLookup, bait, path string) {
 			image = ""
 		}
 	}
-	if image == "" || e.isOwn(h.PID, ct) { // (ABA by its process, never a file like ABA's: part E)
+	if image == "" || e.isOwn(h.PID, ct) { // (Decoyline by its process, never a file like Decoyline's: part E)
 		return
 	}
 	if indexer(image) {
@@ -243,7 +243,7 @@ func (e *Engine) browserOf(cls *classify.Classifier, pid uint32, image string, s
 }
 
 // honeyDriver is who is driving the browser (its main process root) as far
-// as ABA knows: "hidden-desktop" (ABA caught it put on one), "remote:<who>"
+// as Decoyline knows: "hidden-desktop" (Decoyline caught it put on one), "remote:<who>"
 // (the remote-access watch sees a session live), "debug" (started to be
 // driven by another program), "started:<file>" (started by a program
 // nobody vouches for); "" for nobody known.
@@ -300,7 +300,7 @@ func honeyBaitName(m *classify.HoneyMark) string {
 	return m.Bait
 }
 
-// honeyWhy says it in ABA's own words (the app says it in the person's
+// honeyWhy says it in Decoyline's own words (the app says it in the person's
 // language, from the mark).
 func honeyWhy(m *classify.HoneyMark) string {
 	why := fmt.Sprintf("It went for %s, a server named only in your %s bait. Only something that read the bait would know that name", m.Host, honeyBaitName(m))

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // legacyMarkers identify baits planted by the original PowerShell honeypot
@@ -46,7 +46,7 @@ func Create(s Spec, u config.UserInfo, g *Gen) (bs *config.BaitState, err error)
 	return bs, err
 }
 
-// maxAdoptText is the most of a file you make a bait that ABA keeps a copy
+// maxAdoptText is the most of a file you make a bait that Decoyline keeps a copy
 // of (to put it back if it's deleted, and for `aba bait show`). A bigger one
 // is still a bait; it just isn't read.
 const maxAdoptText = 64 << 10
@@ -58,7 +58,7 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 	for _, f := range s.Files(u) {
 		dir := filepath.Dir(f.Path)
 		if s.Within != nil {
-			// Inside a real app's own folder: never made by ABA (see
+			// Inside a real app's own folder: never made by Decoyline (see
 			// inner.go). Not there now: nothing is planted.
 			if !fs.plainDir(dir) {
 				return bs, fmt.Errorf("%s isn't there (or is a link): %s wasn't planted: %w", dir, s.Name, ErrInnerNotReady)
@@ -85,7 +85,7 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 			// away from such files; this is for one that appeared since). It is
 			// not a bait and never becomes one. Not opened to look: it could be
 			// a bait itself, and opening one gets this program frozen.
-			return bs, fmt.Errorf("%s is already there and isn't ABA's: left as it is, and %s wasn't planted", f.Path, s.Name)
+			return bs, fmt.Errorf("%s is already there and isn't Decoyline's: left as it is, and %s wasn't planted", f.Path, s.Name)
 		}
 		if there {
 			// Take over the file you chose yourself (`aba bait add <path>`):
@@ -97,7 +97,7 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 			if f.Text && b != nil {
 				bf.Text = string(b)
 			}
-			bf.Created = hasLegacyMarker(b) // the original honeypot script's: cleaned up as ABA's
+			bf.Created = hasLegacyMarker(b) // the original honeypot script's: cleaned up as Decoyline's
 		} else {
 			data := f.Gen(g)
 			if err := fs.writeNew(f.Path, data); err != nil {
@@ -110,7 +110,7 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 			ageFile(fs, f.Path)
 			fs.ownedNew(f.Path)
 			// Hidden from the start, if you chose that (see hidden.go): before
-			// its tripwire, while it's nobody's but ABA's. Not a reason to fail
+			// its tripwire, while it's nobody's but Decoyline's. Not a reason to fail
 			// planting: the health check tries again (KeepHidden).
 			if s.Hide {
 				fs.setHidden(f.Path, true)
@@ -130,7 +130,7 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 		}
 		bs.Files = append(bs.Files, bf)
 	}
-	// Folders ABA made: owned by you and older than what's in them, like a
+	// Folders Decoyline made: owned by you and older than what's in them, like a
 	// real app's. (Last, because creating a file updates its folder's dates.)
 	for _, d := range bs.CreatedDirs {
 		ageTree(fs, d)
@@ -162,7 +162,7 @@ func topMissingDir(dir string) string {
 // A bait has to pass for an ordinary file at a glance, because a stealer can
 // look at a file's properties (a folder listing gives them all) without
 // opening it, and so without tripping anything. Things real files have that a
-// freshly planted one doesn't, unless ABA takes care of them:
+// freshly planted one doesn't, unless Decoyline takes care of them:
 //
 //   - an age: nothing a browser wrote was created this minute;
 //   - three different timestamps: created, modified and last opened are never
@@ -171,7 +171,7 @@ func topMissingDir(dir string) string {
 //   - you as the owner: files created by an installer running as
 //     administrator belong to "Administrators", which nothing on your Desktop
 //     normally does;
-//   - the same indexing setting as their neighbours. (ABA used to mark baits
+//   - the same indexing setting as their neighbours. (Decoyline used to mark baits
 //     "don't index" to keep Windows Search away, which made them the only such
 //     files in Documents. Windows Search is ignored by name anyway.)
 //
@@ -198,7 +198,7 @@ func ageFile(fs *bfs, path string) {
 	fs.setTimes(path, created, accessed, written)
 }
 
-// ageTree makes a folder ABA created (and the folders inside it) look as old
+// ageTree makes a folder Decoyline created (and the folders inside it) look as old
 // as its contents: created a while before its oldest entry, last changed when
 // its newest was. It returns the folder's creation time.
 func ageTree(fs *bfs, dir string) time.Time {
@@ -245,7 +245,7 @@ const legacyEmptyDB = 4096
 
 // Blend brings the baits of an install made by an older version in line with
 // the list above: owner and indexing, and real-looking databases in place of
-// the empty ones (see sqlite.go). Only files ABA created itself and nothing
+// the empty ones (see sqlite.go). Only files Decoyline created itself and nothing
 // has written to since. It reports whether it rewrote anything.
 func Blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed bool) {
 	if len(bs.Files) == 0 {
@@ -275,7 +275,7 @@ func blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed boo
 	return blendDirs(bs, fs) || changed
 }
 
-// blendFile is blend for one of the bait's files: ABA's own look at it
+// blendFile is blend for one of the bait's files: Decoyline's own look at it
 // (its owner, its times, maybe its contents), announced (OwnOpen).
 func blendFile(fs *bfs, f *config.BaitFile, gens map[string]FileSpec, g *Gen) (changed bool) {
 	if alreadyBlended != nil && alreadyBlended(fs, f) {
@@ -320,7 +320,7 @@ func blendFile(fs *bfs, f *config.BaitFile, gens map[string]FileSpec, g *Gen) (c
 
 func blendDirs(bs *config.BaitState, fs *bfs) (changed bool) {
 	for _, d := range bs.CreatedDirs {
-		// A folder newer than something in it is one ABA made in a hurry.
+		// A folder newer than something in it is one Decoyline made in a hurry.
 		newer := false
 		if !fs.plainDir(d) {
 			continue
@@ -339,7 +339,7 @@ func blendDirs(bs *config.BaitState, fs *bfs) (changed bool) {
 			ageTree(fs, d)
 		}
 	}
-	// Owner: only of folders ABA made itself, not of whatever else turned up
+	// Owner: only of folders Decoyline made itself, not of whatever else turned up
 	// inside them since.
 	for _, d := range madeDirs(bs) {
 		fs.ownedBy(d)
@@ -347,9 +347,9 @@ func blendDirs(bs *config.BaitState, fs *bfs) (changed bool) {
 	return changed
 }
 
-// madeDirs lists the folders ABA made for bs: each one it recorded making
+// madeDirs lists the folders Decoyline made for bs: each one it recorded making
 // (CreatedDirs, the highest it made on the way to a file) and those between
-// it and the files ABA made below it (made at the same time).
+// it and the files Decoyline made below it (made at the same time).
 func madeDirs(bs *config.BaitState) []string {
 	var out []string
 	seen := map[string]bool{}
@@ -387,23 +387,23 @@ type Problem struct {
 	Detail string
 }
 
-// OwnOpen (optional) is told before ABA itself opens a bait to look at it
+// OwnOpen (optional) is told before Decoyline itself opens a bait to look at it
 // (Check: its size, its tripwire; Blend: its owner and times), and the func
-// it returns after: Windows' instant guard lets ABA's own open go at once
+// it returns after: Windows' instant guard lets Decoyline's own open go at once
 // instead of finding out who opened it (round 6: every health check held
 // each bait's look for seconds on a busy PC). See instant.Watcher.Own.
 var OwnOpen func(path string) (done func())
 
-// OwnChange (optional, macOS and Linux) is told before ABA itself changes a
+// OwnChange (optional, macOS and Linux) is told before Decoyline itself changes a
 // bait's attributes, times, permissions, hidden flag or contents (hide and
 // show, Blend, an app file's rewrite), and the func it returns after: the
 // service's backup check (last-read times) judges the file as it was, then
-// takes ABA's change as the file's new normal, that file only (security
+// takes Decoyline's change as the file's new normal, that file only (security
 // review 2026-12-14, U02 round 4: each hide made a "times were changed"
 // warning per bait).
 var OwnChange func(path string) (done func())
 
-// ownChange announces ABA's own change of path (OwnChange); call what it
+// ownChange announces Decoyline's own change of path (OwnChange); call what it
 // returns after.
 func ownChange(path string) (done func()) {
 	if OwnChange == nil {
@@ -412,17 +412,17 @@ func ownChange(path string) (done func()) {
 	return OwnChange(path)
 }
 
-// OwnRead announces ABA's own read of bait path's contents (the service's
+// OwnRead announces Decoyline's own read of bait path's contents (the service's
 // background process checksumming a bait, to know a copy of it among what a caught
-// program left): on macOS and Linux the watch doesn't see ABA's own opens,
+// program left): on macOS and Linux the watch doesn't see Decoyline's own opens,
 // and the backup check of last-read times would take the read for one it
-// missed (final test phase, Mac line 1+: two "read without ABA's watch
+// missed (final test phase, Mac line 1+: two "read without Decoyline's watch
 // seeing who read it" alerts after a background check). The bait is judged as it was
 // first, so a read by anyone else before is still said (OwnChange). Call
 // what it returns after.
 func OwnRead(path string) (done func()) { return ownChange(path) }
 
-// ownLook announces ABA's own look at path (OwnOpen); call what it returns after.
+// ownLook announces Decoyline's own look at path (OwnOpen); call what it returns after.
 func ownLook(path string) (done func()) {
 	if OwnOpen == nil {
 		return func() {}
@@ -570,7 +570,7 @@ func repair(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen, probs []Pro
 }
 
 // Remove takes a bait away: audit rules first (so deleting doesn't alert),
-// then files ABA created, then folders it created if they're now empty.
+// then files Decoyline created, then folders it created if they're now empty.
 // Adopted files the user made themselves are kept. u is the person whose
 // bait it is.
 func Remove(bs *config.BaitState, u config.UserInfo) (err error) {
@@ -613,7 +613,7 @@ func remove(bs *config.BaitState, u config.UserInfo) error {
 				}
 			}
 		}
-		// A file ABA hid (see hidden.go): one that stays is shown again, and
+		// A file Decoyline hid (see hidden.go): one that stays is shown again, and
 		// on Linux its name comes off the folder's ".hidden" list either way.
 		if bs.Hidden && f.Created {
 			if _, err := os.Lstat(f.Path); err == nil || runtime.GOOS == "linux" {
@@ -635,7 +635,7 @@ func remove(bs *config.BaitState, u config.UserInfo) error {
 		return firstErr
 	}
 	// A just-deleted file can linger for a moment while another handle on it
-	// closes (e.g. ABA's own instant-freeze guard letting go), so retry briefly.
+	// closes (e.g. Decoyline's own instant-freeze guard letting go), so retry briefly.
 	for i := len(bs.CreatedDirs) - 1; i >= 0; i-- {
 		for try := 0; try < 5; try++ {
 			if removeEmptyTree(fs, bs.CreatedDirs[i]) {
@@ -652,7 +652,7 @@ func remove(bs *config.BaitState, u config.UserInfo) error {
 
 // removeFile deletes path, giving a program that has it open a few seconds to
 // let go. On Windows a file can't be deleted while a program has it open
-// without allowing that (most do, e.g. ABA's own guard; many don't, e.g. any
+// without allowing that (most do, e.g. Decoyline's own guard; many don't, e.g. any
 // Go or C program's plain open), and the bait was often read just before it
 // is removed: by a reader that was frozen, then let go or killed, and is still
 // on its way out.
@@ -693,11 +693,11 @@ func removeEmptyTree(fs *bfs, dir string) bool {
 	return false
 }
 
-// RemoveCreatedDirs makes a last pass over folders ABA created for baits
+// RemoveCreatedDirs makes a last pass over folders Decoyline created for baits
 // that are all gone now. One made for one bait can hold another's (~/.config,
 // made for the first bait planted in it, holds the next one's folder too), so
 // it's only empty once the last of them is removed: uninstalling left it.
-// Only the folders ABA recorded making, deepest first, and only when empty:
+// Only the folders Decoyline recorded making, deepest first, and only when empty:
 // one an app made in there since (~/.config/autostart) keeps it.
 func RemoveCreatedDirs(dirs []string, u config.UserInfo) {
 	sort.Slice(dirs, func(i, j int) bool { return len(dirs[i]) > len(dirs[j]) })
@@ -793,11 +793,11 @@ func onlyPendingDeletes(dir string, bs *config.BaitState) bool {
 }
 
 // Replantable says why bait bs can't be planted again with fresh fake
-// content ("" when it can): only a bait whose every file ABA made, and
-// still exactly as ABA left it. A file of yours you made a bait, a file
+// content ("" when it can): only a bait whose every file Decoyline made, and
+// still exactly as Decoyline left it. A file of yours you made a bait, a file
 // something rewrote since (the real app may have moved in), a retired
-// decoy: ABA never writes over those. Decided from each file's metadata
-// alone (Lstat, exact: this is asked right before ABA writes).
+// decoy: Decoyline never writes over those. Decided from each file's metadata
+// alone (Lstat, exact: this is asked right before Decoyline writes).
 func Replantable(bs *config.BaitState) string {
 	return replantable(bs, func(p string) (fileLook, error) {
 		fi, err := os.Lstat(p)
@@ -811,7 +811,7 @@ func Replantable(bs *config.BaitState) string {
 // ReplantableShown is Replantable for showing (the desktop app's Baits
 // screen, asked again at every refresh): from each file's entry in its
 // folder, never opening the file (lookAt; on Windows os.Lstat opens it, see
-// look.go). What ABA then writes is decided by Replantable, right before.
+// look.go). What Decoyline then writes is decided by Replantable, right before.
 func ReplantableShown(bs *config.BaitState) string { return replantable(bs, lookAt) }
 
 func replantable(bs *config.BaitState, look func(string) (fileLook, error)) string {
@@ -821,21 +821,21 @@ func replantable(bs *config.BaitState, look func(string) (fileLook, error)) stri
 	case bs.Status == "retired":
 		return "the real app is installed where it was, so it isn't a bait any more"
 	case len(bs.Files) == 0:
-		return "it has no files ABA made"
+		return "it has no files Decoyline made"
 	}
 	for _, f := range bs.Files {
 		if !f.Created {
-			return f.Path + " is a file of yours (you made it a bait): ABA never writes over it"
+			return f.Path + " is a file of yours (you made it a bait): Decoyline never writes over it"
 		}
 		fi, err := look(f.Path)
 		if errors.Is(err, os.ErrNotExist) {
 			continue // gone: planted again
 		}
 		if err != nil {
-			return fmt.Sprintf("ABA can't look at %s (%v)", f.Path, err)
+			return fmt.Sprintf("Decoyline can't look at %s (%v)", f.Path, err)
 		}
 		if !fi.regular || fi.size != f.Size || !fi.mod.Equal(f.ModTime) {
-			return f.Path + " changed after ABA made it (something else may use it now): ABA leaves it as it is"
+			return f.Path + " changed after Decoyline made it (something else may use it now): Decoyline leaves it as it is"
 		}
 	}
 	return ""

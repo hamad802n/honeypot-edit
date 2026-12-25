@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
 )
 
-// Mac night 2026-12-10: on a Mac a typed cat has ended before ABA hears of
+// Mac night 2026-12-10: on a Mac a typed cat has ended before Decoyline hears of
 // it, so its read is put down to the shell it was typed into; when that
 // was a catch (the second of two typed cats), the shell was frozen as the
 // reader, and the Terminal window took no keys until it was let go. A

@@ -16,8 +16,8 @@ package winsec
 //   - Never the folder itself (INHERIT_ONLY), never other rules: it's added
 //     to whatever audit rules the folder has, and removing it takes only it.
 //
-// It's recognised as ABA's by its exact shape (that mask, those flags,
-// Everyone), so uninstalling removes exactly what ABA added.
+// It's recognised as Decoyline's by its exact shape (that mask, those flags,
+// Everyone), so uninstalling removes exactly what Decoyline added.
 
 import (
 	"unsafe"
@@ -49,7 +49,7 @@ func folderSACL(dir string) (*windows.ACL, *windows.SECURITY_DESCRIPTOR, error) 
 	return sacl, sd, err
 }
 
-// recorderACEs lists the indexes of ABA's recorder rules in acl.
+// recorderACEs lists the indexes of Decoyline's recorder rules in acl.
 func recorderACEs(acl *windows.ACL) []uint32 {
 	if acl == nil {
 		return nil
@@ -80,7 +80,7 @@ func recorderACEs(acl *windows.ACL) []uint32 {
 	return out
 }
 
-// HasRecorderAudit reports whether ABA's recorder rule is on dir.
+// HasRecorderAudit reports whether Decoyline's recorder rule is on dir.
 func HasRecorderAudit(dir string) (bool, error) {
 	sacl, _, err := folderSACL(dir)
 	if err != nil {
@@ -89,7 +89,7 @@ func HasRecorderAudit(dir string) (bool, error) {
 	return len(recorderACEs(sacl)) > 0, nil
 }
 
-// SetRecorderAudit adds ABA's recorder rule to dir (if it isn't there),
+// SetRecorderAudit adds Decoyline's recorder rule to dir (if it isn't there),
 // keeping any audit rules the folder has. Windows passes it on to the files
 // directly in the folder, the ones there now and every new one.
 func SetRecorderAudit(dir string) error {
@@ -120,7 +120,7 @@ func SetRecorderAudit(dir string) error {
 	return windows.SetNamedSecurityInfo(dir, windows.SE_FILE_OBJECT, windows.SACL_SECURITY_INFORMATION, nil, nil, nil, acl)
 }
 
-// ClearRecorderAudit removes ABA's recorder rule from dir (and so from the
+// ClearRecorderAudit removes Decoyline's recorder rule from dir (and so from the
 // files in it), and nothing else.
 func ClearRecorderAudit(dir string) error {
 	sacl, _, err := folderSACL(dir)

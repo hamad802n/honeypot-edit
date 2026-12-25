@@ -28,20 +28,20 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/caught"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trusted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/untrusted"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/caught"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/hosted"
+	"decoyline/internal/paths"
+	"decoyline/internal/platform"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/safefile"
+	"decoyline/internal/trusted"
+	"decoyline/internal/untrusted"
 )
 
 // RunningCoder, where Ops has it (macOS, Windows), says who made the code a
@@ -108,7 +108,7 @@ type Ops interface {
 	RetireDecoy(baitID string, why string)
 	PendingTest() *TestRequest
 	UserSession(pid uint32) bool // runs in an interactive user session (not session 0)
-	IsSelf(image string) bool    // the executable is ABA itself (same file hash as the service)
+	IsSelf(image string) bool    // the executable is Decoyline itself (same file hash as the service)
 	Elevated(pid uint32) bool    // runs with an elevated (admin) token
 	Hash(image string) string    // SHA-256 of a file (cached)
 	CommandLine(pid uint32) string
@@ -120,10 +120,10 @@ type Ops interface {
 	VerifyWithin(image string, d time.Duration) provenance.Result
 	// SideLoaded looks for a DLL loaded from the program's own folder that
 	// nothing vouches for (a stealer riding inside a signed program): dll is
-	// its path, why says why (not signed, or the program kept ABA from
+	// its path, why says why (not signed, or the program kept Decoyline from
 	// checking it: held, a link, padded too big to check in time). unsure
 	// says what couldn't be told for reasons the program had no hand in (a
-	// slow check, ABA too busy, a list it couldn't finish): that's only
+	// slow check, Decoyline too busy, a list it couldn't finish): that's only
 	// said, never held against it.
 	// d bounds checking the DLLs (see sideLoadLong).
 	SideLoaded(pid uint32, image string, d time.Duration) (dll, why, unsure string)
@@ -147,16 +147,16 @@ type Ops interface {
 	// Ancestors are the processes that started pid: parent first.
 	Ancestors(pid uint32) []procinfo.Ancestor
 	// Lineage is what started the process pid created at createTime, as
-	// ABA's record of process starts saw it (netrec.Record.Lineage):
+	// Decoyline's record of process starts saw it (netrec.Record.Lineage):
 	// parent first, those that have exited since too (Exited set). Nil
 	// where the record can't say for sure.
 	Lineage(pid uint32, createTime int64) []procinfo.Ancestor
 	// StartOf is when the process pid that was running at at started (a
-	// FILETIME), and its program, as ABA's record of process starts saw it
-	// (netrec.Record.StartOf): for a reader that has exited before ABA
+	// FILETIME), and its program, as Decoyline's record of process starts saw it
+	// (netrec.Record.StartOf): for a reader that has exited before Decoyline
 	// looked. 0 where the record can't say for sure.
 	StartOf(pid uint32, at time.Time) (createTime int64, image string)
-	// RecordedCommandLine is the command line ABA's record of process
+	// RecordedCommandLine is the command line Decoyline's record of process
 	// starts kept for the process pid created at createTime: a script
 	// host's, so one that has exited is still judged by its script. ""
 	// where the record has none.
@@ -184,12 +184,12 @@ type Ops interface {
 	// doesn't say.
 	HandleHolders(pids []uint32) []procinfo.Holder
 	// SuspendTreeSparing freezes root and what it started, elevated or not
-	// (never ABA itself), leaving out every process spare says to: the
+	// (never Decoyline itself), leaving out every process spare says to: the
 	// program that put its code into the browser you're using is frozen,
 	// the browser never, even when that program started it.
 	SuspendTreeSparing(root uint32, spare func(pid uint32, image string) bool) []uint32
 	// Offspring lists what the process pid created at createTime started,
-	// and what those started, as ABA's record of process starts saw it,
+	// and what those started, as Decoyline's record of process starts saw it,
 	// whoever their parent is now (netrec.Record.Offspring): parents
 	// first, at most DetachedDepth generations and DetachedMax processes.
 	// A running one carries its live CreateTime, checked against the
@@ -229,14 +229,14 @@ type Engine struct {
 	// lookAhead: the ancestry looks an instant decision started ahead of its
 	// verdict that may still be running (see decideInstant).
 	lookAhead sync.WaitGroup
-	// Touched, when set, counts every bait touch that isn't a test or ABA
-	// itself: quiet (a program ABA trusts or that looked legitimate,
+	// Touched, when set, counts every bait touch that isn't a test or Decoyline
+	// itself: quiet (a program Decoyline trusts or that looked legitimate,
 	// nothing done) or one that made an alert or added to one. Package
 	// activity keeps the counts (the app's 30-day chart).
 	Touched   func(at time.Time, quiet bool)
 	touchSeen map[string]bool // (touchCount; under mu)
 	// Trusted, when set, is told about each such quiet touch that never
-	// becomes an alert because ABA trusts the program outright (the
+	// becomes an alert because Decoyline trusts the program outright (the
 	// system's own scanner, your rule, the genuine app in its decoy…): the
 	// program, why (a trusted.Why* word), the words behind it and the
 	// bait's ID. Package trusted keeps it, so History can say who it was.
@@ -318,7 +318,7 @@ type Engine struct {
 	snapUsed              map[string]time.Time // update-snapshot copies that have explained a read, and when (under mu)
 
 	// QuietRead (optional, set once before use): a bait was read by a
-	// program ABA ignores (Spotlight, Quick Look, iCloud, Time Machine, a
+	// program Decoyline ignores (Spotlight, Quick Look, iCloud, Time Machine, a
 	// scanner, a rule of yours). The service's backup tripwire then doesn't
 	// make that bait sensitive again soon (round 5: a re-arm right after
 	// such a read is a free "is this a bait" probe, and an index or sync
@@ -371,7 +371,7 @@ type Engine struct {
 	// when WarmScanners is set (the service sets it, before Configure).
 	scanWarm     scannerWarm
 	WarmScanners bool
-	// envLimited: ABA can't read every program's environment here (see
+	// envLimited: Decoyline can't read every program's environment here (see
 	// SetEnvironLimited).
 	envLimited atomic.Bool
 }
@@ -418,7 +418,7 @@ const sweepApps = 3
 // kindWindow is how close together a program's reads of two unrelated
 // kinds of secrets (a browser's passwords, then a wallet, a chat app's
 // login) must be to make a sweep of kinds (see kindSweep). Stealers go
-// through everything they know in seconds: the real ones in ABA's test took
+// through everything they know in seconds: the real ones in Decoyline's test took
 // well under a second from their first bait to the next, and even on a PC
 // several times slower than a normal one that stays a few seconds. A
 // minute leaves plenty of room for a slow PC or a stealer that takes its
@@ -539,7 +539,7 @@ func (e *Engine) IsBait(path string) (string, bool) {
 	return id, ok
 }
 
-// touchable: ABA never suspends or kills itself or the Windows processes that
+// touchable: Decoyline never suspends or kills itself or the Windows processes that
 // would take the desktop down with them (see classify.ProtectedProcess, which
 // goes by the real file, not by the name).
 func (e *Engine) touchable(pid uint32, image string) bool {
@@ -627,7 +627,7 @@ func (e *Engine) flood(pid uint32) string {
 // floodHostile: a flood of bait opens (NoteFlood) makes critical a reader
 // that would only have been warned about: one nothing vouches for in the
 // role it's in (a program an administrator put in by hand, code that isn't
-// in a file ABA can check, a program started in the background that reads
+// in a file Decoyline can check, a program started in the background that reads
 // whatever it's told). Never a command typed at a terminal, a coding agent
 // at work, a reader a rule of yours allows, or one the system vouches for in
 // its role (an installed program, a backup tool, an indexer: those are
@@ -695,9 +695,9 @@ func (e *Engine) evasion(pid uint32) string {
 	return m.why
 }
 
-// ownCopy reports whether the reader is a copy of ABA's own program not
-// running as administrator: something else using ABA's program as a
-// disguise (started it and injected code into it). ABA's own program
+// ownCopy reports whether the reader is a copy of Decoyline's own program not
+// running as administrator: something else using Decoyline's program as a
+// disguise (started it and injected code into it). Decoyline's own program
 // reads a bait only as the service (SelfPID), which does the upkeep the
 // command line asks for. One that is elevated is judged like any program
 // (round 2, 2026-12-14).
@@ -730,11 +730,11 @@ func (e *Engine) DecideInstantWhy(pid uint32, path string) (bool, string) {
 // open asked for: to read the bait, only to change it (OpWrite) or only to
 // delete it (OpDelete).
 // WhyExited is the instant decision's reason when the opener had exited
-// before ABA could look at it: a burst stealer, let go from its open, read
+// before Decoyline could look at it: a burst stealer, let go from its open, read
 // the bait and left in the moment its turn took (pc-r3: one of ten went
-// unreported). The service reports such an open from ABA's record of
+// unreported). The service reports such an open from Decoyline's record of
 // process starts, as the event log's word of it would be.
-const WhyExited = "it had exited before ABA could look at it"
+const WhyExited = "it had exited before Decoyline could look at it"
 
 // Reasons an open is let through that say the reader is a system or
 // trusted program going about its work (a search indexer, an antivirus, a
@@ -786,10 +786,10 @@ func (e *Engine) decideInstant(pid uint32, path string, op detect.Op, look bool)
 	cfg, cls := e.cfg, e.classifierLocked(key)
 	e.mu.Unlock()
 	if cfg == nil || !isBait || pid == e.SelfPID {
-		return false, "not a bait / ABA itself"
+		return false, "not a bait / Decoyline itself"
 	}
 	if e.ownPID(pid) {
-		return false, "ABA itself (a program its service started, or its app opened through UAC and that app's WebView2: own.go)"
+		return false, "Decoyline itself (a program its service started, or its app opened through UAC and that app's WebView2: own.go)"
 	}
 	image, err := e.Ops.ImagePath(pid)
 	if err != nil || image == "" {
@@ -819,7 +819,7 @@ func (e *Engine) decideInstant(pid uint32, path string, op detect.Op, look bool)
 	if op == detect.OpRead && !look {
 		// A run you answered (It's mine, Let it run), or a program it
 		// started for the same job: its reads are part of that alert, never
-		// frozen again (see answered.go). A program it started that ABA
+		// frozen again (see answered.go). A program it started that Decoyline
 		// hadn't seen is judged as usual.
 		if ar := e.answerFor(cls, pid, e.Ops.CreateTime(pid), image, time.Now()); ar != nil && !ar.joined && (ar.account == "" || ar.account == key) {
 			return false, fmt.Sprintf("%s is part of the run you answered (alert %s): its reads are added to that alert", image, ar.alert)
@@ -835,7 +835,7 @@ func (e *Engine) decideInstant(pid uint32, path string, op detect.Op, look bool)
 	if done == nil {
 		return false, image + " is already being handled (another bait or the event log got there first)"
 	}
-	// (What started it as far as ABA's record of process starts has got:
+	// (What started it as far as Decoyline's record of process starts has got:
 	// the freeze never waits for the record to catch up. See instantView.)
 	var late atomic.Bool
 	cls = decisionView(e.instantView(cls, &late))
@@ -866,7 +866,7 @@ func (e *Engine) decideInstant(pid uint32, path string, op detect.Op, look bool)
 			return false, why
 		}
 		done(true)
-		return true, why + "; held while ABA's record of program starts catches up with what started it"
+		return true, why + "; held while Decoyline's record of program starts catches up with what started it"
 	}
 	// From a folder the person marked untrusted, or started by something
 	// from one: frozen in the open, whatever it is or runs as (see
@@ -920,7 +920,7 @@ func (e *Engine) decideInstant(pid uint32, path string, op detect.Op, look bool)
 	// same verdict the event log would give its read, so an admin tool (signed,
 	// or trusted) isn't frozen here either; and as in the event log, an
 	// admin tool's reads don't count towards a sweep, a team or wrecking (see
-	// sweepable). (ABA's own program is let go only as the service itself,
+	// sweepable). (Decoyline's own program is let go only as the service itself,
 	// SelfPID, above: an `aba` command is judged like any program; the bait
 	// upkeep it asks for is done by the service. Round 2, 2026-12-14.)
 	elevated := e.Ops.Elevated(pid)
@@ -949,7 +949,7 @@ func (e *Engine) decideInstant(pid uint32, path string, op detect.Op, look bool)
 		// write to whose signature couldn't be checked in time: not a
 		// reason to freeze it on the spot. The event log judges its read.
 		// (Only a slow check: one the program kept from happening, holding
-		// its file or behind a link, counts as no signature; and ABA being
+		// its file or behind a link, counts as no signature; and Decoyline being
 		// too busy to look is no reason to let anything go.)
 		done(false)
 		return false, image + "'s signature couldn't be checked in time" + asAdmin
@@ -971,7 +971,7 @@ func (e *Engine) decideInstant(pid uint32, path string, op detect.Op, look bool)
 			return false, image + " is where the genuine app installs, its signature not checked yet; critical readers aren't frozen right now"
 		}
 		done(true)
-		return true, image + " is where the genuine app installs, but its signature couldn't be checked in time: held while ABA checks it"
+		return true, image + " is where the genuine app installs, but its signature couldn't be checked in time: held while Decoyline checks it"
 	}
 	ref := e.baitRef(baitID)
 	ref.Path = path
@@ -1027,7 +1027,7 @@ func (e *Engine) decideInstant(pid uint32, path string, op detect.Op, look bool)
 		}
 	}
 	if !v.Builtin && !v.DecoyOwner {
-		// (A copy of ABA that isn't elevated is something using ABA's
+		// (A copy of Decoyline that isn't elevated is something using Decoyline's
 		// program as a disguise; one that is is judged like any program.)
 		if disguise {
 			v = evasive(v, disguiseWhy)
@@ -1116,7 +1116,7 @@ func (e *Engine) decideInstant(pid uint32, path string, op detect.Op, look bool)
 // looked up once in it, however many of its rules ask (an agent behind
 // it, in the verdict and again for the sweep; a trick). Each look goes
 // through every running process, and for a program whose launcher has
-// exited, ABA's record of process starts too: done over and over for
+// exited, Decoyline's record of process starts too: done over and over for
 // each of many readers at once, before their freezes, it made them late.
 // (Only for the moment of one decision: what's running changes.)
 // lookAheadWaits makes each instant decision wait for its look ahead before
@@ -1376,16 +1376,16 @@ func (e *Engine) baitRef(id string) classify.Bait {
 	return b
 }
 
-// adopted is baits.Adopted, without ever opening one of ABA's own baits to
+// adopted is baits.Adopted, without ever opening one of Decoyline's own baits to
 // find out. Where the browser isn't installed, the file it would list its
-// profiles in belongs to ABA's fake browser (a decoy) and is itself a bait,
+// profiles in belongs to Decoyline's fake browser (a decoy) and is itself a bait,
 // so nothing real has taken an embedded profile through it. And reading it
 // can hang: an instant decision runs while the bait's oplock is held with a
-// program paused inside its open (see package instant), and ABA's own open
+// program paused inside its open (see package instant), and Decoyline's own open
 // of that file would wait for the very oplock the decision is holding. That
 // froze find.exe in CI for good, mid-sweep, as it went from Discord's data to
 // the fake Brave's Local State: deciding about it asked whether a real Brave
-// had adopted ABA's fake profile inside it (see probe.go's browserCandidates).
+// had adopted Decoyline's fake profile inside it (see probe.go's browserCandidates).
 func (e *Engine) adopted(s baits.Spec, u config.UserInfo) bool {
 	if idx := baits.ProfilesIndex(s, u); idx != "" {
 		if _, bait := e.IsBait(idx); bait {
@@ -1402,7 +1402,7 @@ func (e *Engine) touchCount(oa *detect.Access, quiet bool) {
 	e.countTouch(oa, quiet, nil)
 }
 
-// trustedTouch counts a quiet touch by a program ABA trusts outright (no
+// trustedTouch counts a quiet touch by a program Decoyline trusts outright (no
 // alert) and, counted once like that, tells Trusted who it was and why.
 func (e *Engine) trustedTouch(oa *detect.Access, image, why, detail, baitID string) {
 	e.countTouch(oa, true, func(at time.Time) {
@@ -1507,7 +1507,7 @@ func (e *Engine) freezeReader(oa *detect.Access, root uint32) (frozen []uint32, 
 	if len(frozen) > 0 {
 		e.Ops.Resume(frozen)
 	}
-	e.Ops.Logf("pid %d had exited and its number was another program's when ABA froze it: let go of %d process(es) at once; judged as a reader that had exited", oa.PID, len(frozen))
+	e.Ops.Logf("pid %d had exited and its number was another program's when Decoyline froze it: let go of %d process(es) at once; judged as a reader that had exited", oa.PID, len(frozen))
 	return nil, false
 }
 
@@ -1540,16 +1540,16 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 	}
 	// Windows' event log names the process by its number only. One that
 	// has exited by now (a command that lasted milliseconds) may still be
-	// known to ABA's record of process starts: then it's the process it
+	// known to Decoyline's record of process starts: then it's the process it
 	// was, judged by what started it (see exitedView).
 	if live := e.Ops.CreateTime(oa.PID); !instant && oa.Created == 0 && !oa.Exited && live != 0 {
 		// Its number belongs to a running process now, but the event comes
 		// seconds late, with no start time. Which process had the number
-		// when it read the bait: ABA's record of process starts says,
+		// when it read the bait: Decoyline's record of process starts says,
 		// exactly (Windows' own start time, to the 100 ns, as GetProcessTimes
 		// gives it). Another one: the reader has exited and its number is
 		// someone else's, who is never judged, frozen or named for it. Not
-		// on record (it started before ABA did): the one running now, pinned
+		// on record (it started before Decoyline did): the one running now, pinned
 		// by its start time, so every later look-up and freeze re-checks it
 		// is still that one (stillReader).
 		cp := *oa
@@ -1677,7 +1677,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 		baitID, ok = UntrustedStartup, true
 	}
 	if !ok || oa.PID == e.SelfPID || e.isOwn(oa.PID, readerCT(e.Ops, oa)) {
-		return // (ABA itself: the service, or what it started and registered, own.go; never a copy of its file)
+		return // (Decoyline itself: the service, or what it started and registered, own.go; never a copy of its file)
 	}
 	fb.baitID = baitID
 	access := "read"
@@ -1977,7 +1977,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 	// new freeze always gets its own alert and its own record in state (the
 	// earlier alert may already be resolved, e.g. the user resumed the process).
 	// (A process that has exited is matched by when it started as the watcher
-	// or ABA's record of process starts says, procCT: the number's owner now
+	// or Decoyline's record of process starts says, procCT: the number's owner now
 	// is nobody, or someone else. B14: a caught stealer, killed, got a second
 	// alert when the event log's late word of its read came in.)
 	if inc := e.incidentOf(oa.PID, procCT); !instant && inc != nil && time.Since(inc.last) < window &&
@@ -2134,7 +2134,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 	// One of your rules covers it: done, unless it used a trick to dodge
 	// detection (decided further down). Only a rule an administrator made for
 	// exactly that covers a trick (`aba ignore add --allow-tricks`), and none
-	// covers a copy of ABA.
+	// covers a copy of Decoyline.
 	tricky := oa.Alias != "" || e.evasion(oa.PID) != ""
 	tricksOK := false
 	if tricky && !disguise && image != "" && cls.HasTricksRule() {
@@ -2152,7 +2152,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 			}
 			why, detail := trustedWhy(pre)
 			e.trustedTouch(oa, image, why, detail, baitID)
-			e.pinOld(cls, image, oa.PID, "", false) // (a rule from an older ABA: scriptpin.go)
+			e.pinOld(cls, image, oa.PID, "", false) // (a rule from an older Decoyline: scriptpin.go)
 			if pre.ByScanner {
 				e.scannerReadQuiet(oa.PID, createTime, image, baitID, oa.Path)
 			}
@@ -2198,7 +2198,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 		sig = e.verifyRunning(oa.PID, image)
 	}
 	ownerHeld := false
-	// What's frozen before its verdict, while ABA takes long to decide, is on
+	// What's frozen before its verdict, while Decoyline takes long to decide, is on
 	// record as pending (a service that stops meanwhile lets it go when it
 	// starts again); off the record once handle is done with it.
 	var pendingDone func()
@@ -2264,7 +2264,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 	}
 	if ownerHeld {
 		v = classify.Verdict{Tier: config.TierCritical, Reasons: []string{
-			filepath.Base(image) + " is where the genuine app installs, but ABA couldn't check its signature even in " + ownerCheck.String() + ": it isn't let go on its place alone", sig.String()}}
+			filepath.Base(image) + " is where the genuine app installs, but Decoyline couldn't check its signature even in " + ownerCheck.String() + ": it isn't let go on its place alone", sig.String()}}
 	}
 	if isSweep && !cls.SweepExempt(image, oa.PID, &sig) && !e.sweepVouched(cls, image, oa.PID, &sig, swept) {
 		v = e.sweepVerdict(v, swept)
@@ -2302,7 +2302,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 		}
 		v = e.strikeVerdict(v, oa.Strike)
 	}
-	// It looked up a server only ABA's decoys name: see honey.go.
+	// It looked up a server only Decoyline's decoys name: see honey.go.
 	if access == "honey" {
 		if v.Ignored || v.Builtin || v.DecoyOwner || v.KeepRunning {
 			e.letGo(frozen, oa.PID, procCT, instant)
@@ -2382,7 +2382,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 		case why != "":
 			v = evasive(v, why)
 		case e.retiringRead(v, image, baitID):
-			// the genuine app reading the decoy ABA is retiring for it: not a
+			// the genuine app reading the decoy Decoyline is retiring for it: not a
 			// catch, however late or blind the event (retiring.go)
 		default:
 			if why := e.flood(oa.PID); why != "" && floodHostile(v) {
@@ -2413,14 +2413,14 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 				// Not judged on what couldn't be checked (a slow laptop, a cold
 				// cache: a genuine app reading its own decoy mustn't be frozen
 				// for that); only said.
-				v.Reasons = append(v.Reasons, "ABA couldn't check everything it loaded from its own folder: "+unsure)
+				v.Reasons = append(v.Reasons, "Decoyline couldn't check everything it loaded from its own folder: "+unsure)
 			}
 		}
 	}
 	if real && !v.Ignored && v.Budget == nil && oa.Real.Budget != "look" && (v.DecoyOwner || v.Host || (v.Tier == config.TierInfo && !oa.Real.ForRemote) || v.NoStop || v.Agent != "") {
 		// The app reading its own data, a program that looks legitimate (the
 		// system's own, a backup or sync tool, a browser importing), or a
-		// coding agent ABA trusts: never judged on real data. (Its one look
+		// coding agent Decoyline trusts: never judged on real data. (Its one look
 		// is told, a coding agent's too; past it, it's held as anyone: see
 		// budget.go.)
 		e.letGo(frozen, oa.PID, procCT, instant)
@@ -2532,7 +2532,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 		}
 	}
 	if v.DecoyOwner && !v.Host && embedded(baitID) {
-		v = e.tookVerdict(image, baitID) // listed as its own before ABA even looked
+		v = e.tookVerdict(image, baitID) // listed as its own before Decoyline even looked
 	}
 	if startedAs != "" {
 		v.Reasons = append(v.Reasons, "its file was renamed after it started (it was started as "+startedAs+")")
@@ -2598,7 +2598,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 		// path the watcher named.)
 		acts = without(acts, config.ActionKill)
 	}
-	// A command typed into a shell window that ended before ABA heard of
+	// A command typed into a shell window that ended before Decoyline heard of
 	// it (on a Mac a typed cat always has) is put down to the shell: the
 	// shell is still the window you typed into, never part of it. It's
 	// left running, and so is your prompt; the catch is the command's. A
@@ -2707,7 +2707,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 		// off (procinfo.ReportOnly): the walk ends at the first such link
 		// (the verdict names it, where it was the launcher).
 		if c, u := reportSure(chain); u != nil {
-			e.Ops.Logf("chain of %s (pid %d): ends at %s (pid %d): only ABA's record of program starts names it, unconfirmed", filepath.Base(image), oa.PID, filepath.Base(u.Image), u.PID)
+			e.Ops.Logf("chain of %s (pid %d): ends at %s (pid %d): only Decoyline's record of program starts names it, unconfirmed", filepath.Base(image), oa.PID, filepath.Base(u.Image), u.PID)
 			chain = c
 		}
 		for i, anc := range chain {
@@ -2889,7 +2889,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 			// what a trick started that's bash or powershell.exe is frozen,
 			// not cut off for everyone.)
 			// (combined build: by file on purpose: img is never oa's own program, deleted above, so oa's running code would judge the wrong program; a decision about blocking a file)
-			// (Nor the file ABA runs: cutting it off would cut off ABA; a
+			// (Nor the file Decoyline runs: cutting it off would cut off Decoyline; a
 			// process running it is still judged by itself, own.go. By
 			// its path: a copy of it elsewhere is cut off like any.)
 			if sharedProgram(cls, img, e.Ops.Verify(img), nil, false, func() bool { return e.usedByOthers(img, append(append([]uint32(nil), frozen...), oa.PID), oa.UserID) }) || e.selfFile(img) {
@@ -2945,7 +2945,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 	v.Reasons = typedToolReasons(v, image, oa.Opener)
 	if !v.Ignored && !test && (classify.CopyTool(image) || classify.CopyScript(image, clsCmd(cls, oa.PID)) != "") && len(v.Reasons) > 0 {
 		// A backup you said was yours, but its script has changed since,
-		// this run was started differently (or ABA couldn't see how), or it
+		// this run was started differently (or Decoyline couldn't see how), or it
 		// connected somewhere new: judged as any other, and said (backup.go).
 		if d := cls.BackupMiss(image, oa.PID, ref, sig.Signer, true); d != nil {
 			v.Reasons = append([]string{v.Reasons[0], d.Words()}, v.Reasons[1:]...)
@@ -3043,7 +3043,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 	case starter != nil:
 		a.Process = starterProcess(starter, starterSig, image, oa.User)
 		a.Process.CopiesFrozen, a.Process.LeftRunning, a.Process.LeftChecked = copies.frozen, copies.left, true
-		e.Ops.Logf("%s of %s by %s (pid %d), which had exited: put down to %s, which started it and had exited too (ABA's record of process starts)", access, oa.Path, image, oa.PID, starter.Image)
+		e.Ops.Logf("%s of %s by %s (pid %d), which had exited: put down to %s, which started it and had exited too (Decoyline's record of process starts)", access, oa.Path, image, oa.PID, starter.Image)
 	case copyOf != "":
 		// (The reader itself had exited: its other copies, frozen above
 		// or not, so the words say what's true.)
@@ -3212,7 +3212,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 		a.Process.CreateTime = e.Ops.CreateTime(oa.PID) // ("Not mine" later: is that PID still this process?)
 		e.Ops.Forensics(oa.PID, a.Process)
 		if len(frozen) == 0 && !e.stillReader(oa) {
-			// It quit while ABA looked: what was read may be the next
+			// It quit while Decoyline looked: what was read may be the next
 			// program's with its number. None of it is kept.
 			*a.Process = before
 			a.Process.Exited = true
@@ -3258,7 +3258,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 		}
 		a.Process.Dest = e.captureDestination(cls, oa.PID, createTime, a.Process.CommandLine, gone)
 		if cls.SentHosts != nil && gone {
-			// Where this run connected, as ABA's network record saw it: for
+			// Where this run connected, as Decoyline's network record saw it: for
 			// "It's mine" to remember (config.IgnoreRule.Hosts). Only a
 			// finished run can establish "none". For a frozen run, afterAlert
 			// collects positive observations in the background.
@@ -3362,7 +3362,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 					more := e.sameUserCopies(blockImg, append(append([]uint32(nil), frozen...), oa.PID), oa.UserID)
 					cut = append(append([]uint32(nil), cut...), more...)
 					if len(more) > 0 {
-						a.Summary += fmt.Sprintf(". ABA also closed the connections of %s started with it (in the same session or after it); they can connect again, and your other %s programs weren't touched",
+						a.Summary += fmt.Sprintf(". Decoyline also closed the connections of %s started with it (in the same session or after it); they can connect again, and your other %s programs weren't touched",
 							config.Processes(len(more)), filepath.Base(blockImg))
 					}
 				}
@@ -3477,7 +3477,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 			if c := in.copy; c != nil && c.inst != nil && c.inst.Main != host.inst.Main && !e.inInstance(*host, c.inst.Main) {
 				// A second copy of the browser a stealer runs its code in:
 				// all of that copy, and what started it unless that's one of
-				// Windows' own, ABA, or beyond reach.
+				// Windows' own, Decoyline, or beyond reach.
 				root = c.inst.Main
 				if c.starter == starterUntrusted || c.starter == starterWarn {
 					if e.Ops.CreateTime(c.inst.Starter) == c.inst.StarterCreate && e.touchable(c.inst.Starter, c.inst.StarterImage) && !e.isOwn(c.inst.Starter, c.inst.StarterCreate) && e.frozenBy(c.inst.Starter, c.inst.StarterCreate) == "" {
@@ -3559,7 +3559,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 		if len(frozen) > 0 && !test && host.starter == starterUntrusted && !host.inst.CreatedSuspended && len(host.inst.Hidden) == 0 {
 			if vis, known := e.Ops.VisibleWindow(host.inst.PIDs); known && vis {
 				words, name, where := e.starterWords(host)
-				line := "Your " + alerts.BrowserName(image) + " window froze because " + words + " started it, and then it opened ABA's fake profile. Resume gives it back."
+				line := "Your " + alerts.BrowserName(image) + " window froze because " + words + " started it, and then it opened Decoyline's fake profile. Resume gives it back."
 				a.Verdict.OnScreen, a.Verdict.StartedBy, a.Verdict.StartedWhere = true, name, where
 				a.Verdict.Reasons = append([]string{line}, a.Verdict.Reasons...)
 				a.Summary = line + " " + a.Summary
@@ -3572,9 +3572,9 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 	if v.KeepRunning {
 		name := alerts.BrowserName(image)
 		if blocked {
-			a.Summary += ". ABA left it running, since it's the browser you're using, and cut the internet of every " + name + " window instead"
+			a.Summary += ". Decoyline left it running, since it's the browser you're using, and cut the internet of every " + name + " window instead"
 		} else {
-			a.Summary += ". ABA left it running: it's the browser you're using"
+			a.Summary += ". Decoyline left it running: it's the browser you're using"
 		}
 		if len(injectedBy) > 0 {
 			a.Summary += ". It froze " + strings.Join(injectedBy, ", ") + ", the program that put its code in"
@@ -3692,7 +3692,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 	members := map[uint32]int64{}
 	if !gone || createTime != 0 {
 		// (One that had exited joins it by when it started too: its next
-		// baits are this same run, one alert. Not one ABA can't say when it
+		// baits are this same run, one alert. Not one Decoyline can't say when it
 		// started: its PID may be someone else's, whose next bait read is
 		// its own alert.)
 		members[oa.PID] = createTime
@@ -3809,15 +3809,15 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) (releasedProvisio
 			c.CopyCommand = a.Process.CommandLine // (the report: see caught.Case)
 		}
 		if gone {
-			// (When it started, from ABA's record, the watcher or what was
+			// (When it started, from Decoyline's record, the watcher or what was
 			// seen of it while it ran: zero if not known. Each system's own
 			// unit: on macOS and Linux it isn't a FILETIME.)
 			c.Start = procinfo.CreateTimeAt(createTime)
 		}
 		if starter != nil {
 			// The starter that had exited: what it, and what it started,
-			// did, from when it started (ABA's record knows, or it's "can't
-			// tell", as for any program gone before ABA looked). One still
+			// did, from when it started (Decoyline's record knows, or it's "can't
+			// tell", as for any program gone before Decoyline looked). One still
 			// running, held frozen with the tool it had read the bait
 			// (exitedstarter.go): looked into as itself.
 			c.PID, c.Image, c.Exited = starter.PID, starter.Image, starter.Exited
@@ -4147,7 +4147,7 @@ func (e *Engine) partOfItWhy(cls *classify.Classifier, pid uint32, image string)
 	case !e.Ops.UserSession(pid):
 		return false, "not in a user's session (a service)"
 	case e.ownPID(pid):
-		return false, "ABA itself"
+		return false, "Decoyline itself"
 	}
 	// (An administrator's program isn't, unless it got its rights by a
 	// way around the prompt: see tricked.)
@@ -4321,7 +4321,7 @@ func (e *Engine) touch(pid uint32, baitID string, now time.Time) []string {
 }
 
 // unitSecret is what kind of secret a sweep unit (see sweepUnit) stands
-// for (classify.SecretOf; "" for none ABA knows).
+// for (classify.SecretOf; "" for none Decoyline knows).
 func unitSecret(unit string) string {
 	if unit == filesUnit {
 		return classify.SecretFiles
@@ -4606,7 +4606,7 @@ const ancestorDepth = 8 // as deep as Ops.Ancestors goes: a coding agent's chain
 
 // ancestors are the processes that started pid, parent first: the running
 // ones (liveAncestors), and where that list ends because one of them is
-// gone, on from ABA's record of what started what (Ops.Lineage), those that
+// gone, on from Decoyline's record of what started what (Ops.Lineage), those that
 // have exited marked so. A fake app that starts a signed Java on its jar and
 // closes (issue #101) is still named as the Java's launcher. The record is as
 // careful as liveAncestors: where it can't be sure, the list ends.
@@ -4654,14 +4654,14 @@ func (e *Engine) instantView(cls *classify.Classifier, late *atomic.Bool) *class
 	return &v
 }
 
-// ancestorsBy is ancestors with lineage for ABA's record of process starts.
+// ancestorsBy is ancestors with lineage for Decoyline's record of process starts.
 func (e *Engine) ancestorsBy(pid uint32, lineage func(uint32, int64) []procinfo.Ancestor) []procinfo.Ancestor {
 	return e.withCommandLines(e.chainBy(pid, ancestorDepth, lineage))
 }
 
 // chainBy is ancestorsBy (room links at most) without the command lines.
 // The one walk every chain is made by: Windows' running tree (trueLive)
-// as far as it goes, then ABA's record of process starts (fromRecordBy),
+// as far as it goes, then Decoyline's record of process starts (fromRecordBy),
 // which hands back to the running tree where it reaches a program still
 // running. So a link between two running programs is always Windows' own
 // word, never only the record's.
@@ -4675,7 +4675,7 @@ func (e *Engine) chainBy(pid uint32, room int, lineage func(uint32, int64) []pro
 	}
 	if i, from, ct, ok := e.reparented(pid, out, lineage); ok {
 		// (macOS, Linux: a program whose parent quit is handed to the
-		// system's root process, which the running tree then names; ABA's
+		// system's root process, which the running tree then names; Decoyline's
 		// record, the system's own word there, remembers who started it)
 		return e.fromRecordRoom(out[:i], from, ct, room, lineage)
 	}
@@ -4702,7 +4702,7 @@ type origins interface {
 	Origin(pid uint32, createTime int64) (real procinfo.Ancestor, faked, confirmed, ok bool)
 }
 
-// trueLive is liveAncestors (room at most) as ABA's record of process
+// trueLive is liveAncestors (room at most) as Decoyline's record of process
 // starts says they came to be. Where a process named another program as
 // its parent (on Windows any program may: a stealer names Explorer, to
 // look double-clicked, or a terminal, to look typed), what really started
@@ -4753,7 +4753,7 @@ func (e *Engine) trueLive(pid uint32, room int) (out []procinfo.Ancestor, done b
 }
 
 // fromRecord adds to out (up to ancestorDepth) what started the process
-// pid created at ct, as ABA's record of process starts saw it.
+// pid created at ct, as Decoyline's record of process starts saw it.
 func (e *Engine) fromRecord(out []procinfo.Ancestor, pid uint32, ct int64) []procinfo.Ancestor {
 	return e.fromRecordBy(out, pid, ct, e.Ops.Lineage)
 }
@@ -4768,7 +4768,7 @@ func (e *Engine) fromRecordBy(out []procinfo.Ancestor, pid uint32, ct int64, lin
 // record's word: so its parent, which Windows lists, is followed and
 // judged even where the record couldn't confirm that start (one made
 // before the kernel's record was running: after boot, after installing
-// ABA without a restart).
+// Decoyline without a restart).
 func (e *Engine) fromRecordRoom(out []procinfo.Ancestor, pid uint32, ct int64, max int, lineage func(uint32, int64) []procinfo.Ancestor) []procinfo.Ancestor {
 	list := lineage(pid, ct)
 	for i, a := range list {
@@ -4782,7 +4782,7 @@ func (e *Engine) fromRecordRoom(out []procinfo.Ancestor, pid uint32, ct int64, m
 		if !a.Exited && !strings.ContainsAny(a.Image, `\/`) {
 			// Known to the record by its short name only (the look at what
 			// ran when the record began: after a restart or an update of
-			// ABA, every Terminal window's shell): its file, as it runs
+			// Decoyline, every Terminal window's shell): its file, as it runs
 			// now. Mac night: a "zsh" was judged a program whose file is
 			// gone, and the Terminal window it was was frozen.
 			if img, err := e.Ops.ImagePath(a.PID); err == nil && img != "" && e.Ops.CreateTime(a.PID) == a.CreateTime {
@@ -4806,7 +4806,7 @@ func (e *Engine) fromRecordRoom(out []procinfo.Ancestor, pid uint32, ct int64, m
 
 // reparented finds, in the running tree out of pid, the first link that
 // stands in for a parent that quit: the program it is the parent of was,
-// in ABA's record, started by another, confirmed, process that has since
+// in Decoyline's record, started by another, confirmed, process that has since
 // exited. On macOS and Linux a program's parent changes only so: when its
 // parent exits it is handed to the nearest still-running ancestor that
 // made itself a "child subreaper" (Linux prctl PR_SET_CHILD_SUBREAPER:
@@ -4856,7 +4856,7 @@ func handedOver(e *Engine, s procinfo.Ancestor) bool {
 }
 
 // exitedAncestors are what started a reader that had exited (pid, created
-// at ct): from ABA's record of process starts, and where that ends at one
+// at ct): from Decoyline's record of process starts, and where that ends at one
 // still running, on from it as ancestors goes. Nothing is asked about pid
 // itself, perhaps someone else's by now.
 func (e *Engine) exitedAncestors(pid uint32, ct int64) []procinfo.Ancestor {
@@ -4866,7 +4866,7 @@ func (e *Engine) exitedAncestors(pid uint32, ct int64) []procinfo.Ancestor {
 	return e.withCommandLines(e.fromRecord(nil, pid, ct))
 }
 
-// recordStart is when the reader of oa started (a FILETIME), from ABA's
+// recordStart is when the reader of oa started (a FILETIME), from Decoyline's
 // record of process starts, when it's the program the event names: 0 if
 // the record can't say, or names another program.
 func (e *Engine) recordStart(oa *detect.Access) int64 {
@@ -4886,7 +4886,7 @@ func baseName(p string) string {
 }
 
 // exitedView is cls for judging a reader that had exited (pid, created at
-// ct, known from ABA's record of process starts): what started it comes
+// ct, known from Decoyline's record of process starts): what started it comes
 // from that record (exitedAncestors), and nothing is read off its PID,
 // perhaps someone else's by now (its command line, its environment).
 func (e *Engine) exitedView(cls *classify.Classifier, pid uint32, ct int64) *classify.Classifier {
@@ -5139,7 +5139,7 @@ func (e *Engine) describe(a *alerts.Alert, v classify.Verdict) {
 	case a.Kind == alerts.KindClipper:
 		a.Title = "Clipper caught: " + exe + " swapped a wallet address on your clipboard"
 	case a.Test && len(a.Baits) > 0 && a.Baits[0].Access == "mine":
-		a.Title = "Test detection: " + exe + " was caught trying to mine at ABA's fake pool"
+		a.Title = "Test detection: " + exe + " was caught trying to mine at Decoyline's fake pool"
 	case a.Kind == alerts.KindPoolClient:
 		a.Title = "Crypto miner caught: " + exe + " tried to mine on your " + platform.PC
 	case a.Kind == alerts.KindPassword:
@@ -5151,7 +5151,7 @@ func (e *Engine) describe(a *alerts.Alert, v classify.Verdict) {
 	case len(a.Baits) > 0 && a.Baits[0].Access == AccessInject:
 		a.Title = "Stealer caught: " + exe + " changed Discord to steal your Discord login"
 	case len(a.Baits) > 0 && a.Baits[0].Access == AccessInjectLoad:
-		a.Title = exe + " changed Discord to load something ABA doesn't know"
+		a.Title = exe + " changed Discord to load something Decoyline doesn't know"
 	case len(a.Baits) > 0 && a.Baits[0].Access == "elevate" && v.Tier != config.TierCritical:
 		a.Title = exe + " made itself the program your folders open in"
 	case len(a.Baits) > 0 && a.Baits[0].Access == "elevate" && a.Baits[0].ID == MockFolderTrap:
@@ -5180,7 +5180,7 @@ func (e *Engine) describe(a *alerts.Alert, v classify.Verdict) {
 	case a.Test:
 		a.Title = "Test detection: " + exe + " read a bait"
 	case v.DecoyOwner && v.Host:
-		a.Title = alerts.BrowserName(exe) + " made a fake profile's folder its own: ABA moved the fake profile"
+		a.Title = alerts.BrowserName(exe) + " made a fake profile's folder its own: Decoyline moved the fake profile"
 	case v.DecoyOwner:
 		a.Title = exe + " is installed: retiring its decoy"
 	case v.KeepRunning:
@@ -5233,7 +5233,7 @@ func (e *Engine) describe(a *alerts.Alert, v classify.Verdict) {
 }
 
 // readerOr is what people call the program the verdict is about, when
-// ABA knows its kind ("Notepad"), else its file's name.
+// Decoyline knows its kind ("Notepad"), else its file's name.
 func readerOr(v classify.Verdict, exe string) string {
 	if v.Reader != "" {
 		return v.Reader
@@ -5241,29 +5241,29 @@ func readerOr(v classify.Verdict, exe string) string {
 	return exe
 }
 
-// AddressDecoy is the bait ID of the fake wallet address ABA puts on the
+// AddressDecoy is the bait ID of the fake wallet address Decoyline puts on the
 // clipboard. It's not a file, so it's never in the index.
 const AddressDecoy = "clipboard"
 
 const addressDecoyName = "Clipboard (a fake wallet address)"
 
-// swapVerdict: a program replaced ABA's fake wallet address with another
+// swapVerdict: a program replaced Decoyline's fake wallet address with another
 // address. Nothing legitimate does that, whatever it is and whoever signed
 // it, so it's critical; no rule makes it otherwise.
 func swapVerdict(sw *detect.Swap) classify.Verdict {
-	why := "it replaced the wallet address ABA put on the clipboard with a different one: that's a clipper, malware that makes whatever you paste into your wallet send the money to the attacker"
+	why := "it replaced the wallet address Decoyline put on the clipboard with a different one: that's a clipper, malware that makes whatever you paste into your wallet send the money to the attacker"
 	if sw.Replacement == "" {
-		why = "it wiped the wallet address ABA put on the clipboard the moment it appeared, and did it again each time: a clipper that tried to swap in its own address"
+		why = "it wiped the wallet address Decoyline put on the clipboard the moment it appeared, and did it again each time: a clipper that tried to swap in its own address"
 	}
 	reasons := []string{why}
 	if sw.How != "" {
-		reasons = append(reasons, "how ABA knows it was this program: "+sw.How)
+		reasons = append(reasons, "how Decoyline knows it was this program: "+sw.How)
 	}
 	if sw.Replacement != "" {
 		reasons = append(reasons, "the address it swapped in (the attacker's): "+sw.Replacement)
 	}
 	if sw.Keyed {
-		reasons = append(reasons, "the bait address: "+sw.Bait+" (a real one, whose key ABA holds: anything sent to it isn't lost)")
+		reasons = append(reasons, "the bait address: "+sw.Bait+" (a real one, whose key Decoyline holds: anything sent to it isn't lost)")
 	} else {
 		reasons = append(reasons, "the bait address: "+sw.Bait+" (invalid on purpose: no wallet accepts it)")
 	}
@@ -5272,7 +5272,7 @@ func swapVerdict(sw *detect.Swap) classify.Verdict {
 
 const PoolLogin = "miners"
 
-const PoolLoginName = "Mining pool (ABA's fake one on this " + platform.PC + ")"
+const PoolLoginName = "Mining pool (Decoyline's fake one on this " + platform.PC + ")"
 
 // MinePlace is the pool a miner wanted, for the alert: "pool.example.org:443".
 func MinePlace(m *detect.Mine) string {
@@ -5326,7 +5326,7 @@ func mineVerdict(m *detect.Mine, image string, system bool) classify.Verdict {
 		reasons = append(reasons, fmt.Sprintf("the pool it most likely wanted: %s, looked up just before (port %d)", m.Pool, m.Port))
 	}
 	reasons = append(reasons, "whatever started it may still be on this "+platform.PC+" and start it again: run a full antivirus scan")
-	reasons = append(reasons, "nothing reached the real pool, and ABA sent nothing anywhere: the pool it reached is ABA's fake one, on this "+platform.PC)
+	reasons = append(reasons, "nothing reached the real pool, and Decoyline sent nothing anywhere: the pool it reached is Decoyline's fake one, on this "+platform.PC)
 	if m.Wallet != "" {
 		reasons = append(reasons, "you can report the wallet to the pool: pools block wallets that malware mines for")
 	}
@@ -5576,7 +5576,7 @@ func (e *Engine) cutFile(a *alerts.Alert, act config.Action, img string) bool {
 	return err == nil
 }
 
-// reportSure is chain up to the first link only ABA's record's start
+// reportSure is chain up to the first link only Decoyline's record's start
 // reports name (procinfo.ReportOnly), and that link (nil: none).
 func reportSure(chain []procinfo.Ancestor) ([]procinfo.Ancestor, *procinfo.Ancestor) {
 	return procinfo.ReportSure(chain)
@@ -5595,7 +5595,7 @@ func (e *Engine) startsUnchecked() bool {
 }
 
 // relaunchFirst: a program you had ended, started again and gone before
-// ABA could stop it (words: the service's, empty when it wasn't), said
+// Decoyline could stop it (words: the service's, empty when it wasn't), said
 // first, and never only noted quietly, whoever its read was put down to.
 // Told, nothing more done to what it was put down to (Terminal, on the
 // Mac look on 4h, lines 1 and 3).

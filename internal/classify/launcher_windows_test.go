@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/cmdline"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // A signed Java or Python started by an unsigned program in your folders
@@ -213,7 +213,7 @@ func TestPythonScript(t *testing.T) {
 
 // The launcher may have exited by the time its runtime reads the bait (issue
 // #101, BigoApp: the fake app starts javaw.exe detached and closes; the jar
-// may restart Java as administrator and leave). ABA's record of what started
+// may restart Java as administrator and leave). Decoyline's record of what started
 // what still names it (Exited), and it's judged by its file as before.
 func TestRuntimeJudgedByALauncherThatHasExited(t *testing.T) {
 	const (
@@ -254,7 +254,7 @@ func TestRuntimeJudgedByALauncherThatHasExited(t *testing.T) {
 		{"restarted as administrator through an exited Java", javaw, "", []anc{{javaw, true, ""}, {bigo, true, ""}}, nil, nil, config.TierCritical,
 			"javaw.exe was started by BigoApp.exe (through javaw.exe), which has exited, an unsigned program"},
 		{"exited launcher whose file is gone", javaw, "", []anc{{bigo, true, ""}}, nil, map[string]provenance.Result{bigo: gone}, config.TierCritical,
-			"which has exited, a program ABA couldn't check any more (taken as unsigned) in your AppData folder"},
+			"which has exited, a program Decoyline couldn't check any more (taken as unsigned) in your AppData folder"},
 		{"exited signed launcher", javaw, "", []anc{{mcLaunch, true, ""}, {explorer, false, ""}}, nil, nil, config.TierWarn, "scripting runtime"},
 		{"exited launcher you trusted", javaw, "", []anc{{bigo, true, ""}}, []config.IgnoreRule{{Path: bigo}}, nil, config.TierWarn, "scripting runtime"},
 		// A rule pinned to its command line can't be checked once it's gone

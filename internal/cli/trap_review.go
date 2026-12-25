@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 func reviewedTest(kind string, run func() error) error {

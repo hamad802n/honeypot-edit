@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
 )
 
 // A configuration reload (an answer to a catch) looks again only at the

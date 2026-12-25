@@ -10,9 +10,9 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/loopback"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/loopback"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/safefile"
 )
 
 // keptOpen keeps the helper's handle from being closed by the garbage

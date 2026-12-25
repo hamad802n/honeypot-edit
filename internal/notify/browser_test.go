@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
 )
 
-const keptSummary = "Chrome opened a fake profile that only a stealer would open: something is running inside the Chrome you're using (an add-on, or code a stealer put into it). ABA left it running, since it's the browser you're using, and cut the internet of every Chrome window instead"
+const keptSummary = "Chrome opened a fake profile that only a stealer would open: something is running inside the Chrome you're using (an add-on, or code a stealer put into it). Decoyline left it running, since it's the browser you're using, and cut the internet of every Chrome window instead"
 
 func browserAlert(v classify.Verdict, summary string, acts ...config.Action) *alerts.Alert {
 	a := &alerts.Alert{ID: "20261123-101500-ab12", Tier: config.TierCritical, Kind: alerts.KindRead, Verdict: v, Summary: summary,
@@ -43,7 +43,7 @@ func TestPopupForTheBrowserYoureUsing(t *testing.T) {
 	}
 
 	// Alert only: nothing was cut, nothing to answer.
-	a = browserAlert(classify.Verdict{Host: true, KeepRunning: true}, "Chrome opened a fake profile. ABA left it running: it's the browser you're using")
+	a = browserAlert(classify.Verdict{Host: true, KeepRunning: true}, "Chrome opened a fake profile. Decoyline left it running: it's the browser you're using")
 	if text, flags, yes, _ := browserPopup(a, Details(a)); flags&0xF != mbOK || yes != nil || strings.Contains(text, "cut the internet") {
 		t.Fatalf("alert only:\n%s", text)
 	}
@@ -60,7 +60,7 @@ func TestPopupForAFrozenBrowser(t *testing.T) {
 	if flags&0xF != mbYesNoCancel || strings.Join(yes, " ") != "kill "+a.ID || strings.Join(no, " ") != "resume "+a.ID {
 		t.Fatalf("buttons %x, yes %v, no %v", flags, yes, no)
 	}
-	for _, want := range []string{"ABA froze that Chrome", "nothing gets trusted", "✓ Froze that whole Chrome (from its main process, pid 9120) and what started it: ghost.exe",
+	for _, want := range []string{"Decoyline froze that Chrome", "nothing gets trusted", "✓ Froze that whole Chrome (from its main process, pid 9120) and what started it: ghost.exe",
 		"✓ Cut the internet of what started it (ghost.exe)"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("missing %q in:\n%s", want, text)
@@ -75,7 +75,7 @@ func TestPopupForAFrozenBrowser(t *testing.T) {
 		t.Log("\n" + text)
 	}
 
-	// Gone before ABA could look: nothing to answer.
+	// Gone before Decoyline could look: nothing to answer.
 	a = browserAlert(classify.Verdict{Host: true}, "Chrome opened a fake profile and had already exited")
 	a.Process.Exited = true
 	if text, flags, yes, _ := browserPopup(a, Details(a)); flags&0xF != mbOK || yes != nil || !strings.Contains(text, "left to stop") {

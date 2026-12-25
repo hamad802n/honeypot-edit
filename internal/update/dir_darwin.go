@@ -3,7 +3,7 @@ package update
 import (
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // updatesDir is next to the app, not inside it: a file added to a signed

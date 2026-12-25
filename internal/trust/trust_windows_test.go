@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/provenance"
 )
 
 func alert(image string, sig provenance.Result, cmd string, baits ...string) *alerts.Alert {
@@ -92,7 +92,7 @@ func TestRuleNeverReadsTheFile(t *testing.T) {
 
 // "It's mine" is worded "for good" exactly when it will be: a rule now, or
 // an unsigned program whose fingerprint the service reads a moment after
-// the alert (its file was read before it). One ABA couldn't read (held,
+// the alert (its file was read before it). One Decoyline couldn't read (held,
 // too big) is let go once.
 func TestForGood(t *testing.T) {
 	img := `C:\Users\bob\AppData\Local\Temp\tool.exe`
@@ -115,7 +115,7 @@ func TestForGood(t *testing.T) {
 		}
 	}
 	big := &alerts.Alert{ID: "b", Process: &alerts.Process{Image: img, Signature: provenance.Result{Unknown: true, Unchecked: provenance.UncheckedBig, Error: "not checked: too big to check before the alert"}}}
-	if _, why := Rule(big); !strings.Contains(why, "too big for ABA to check before it runs") {
+	if _, why := Rule(big); !strings.Contains(why, "too big for Decoyline to check before it runs") {
 		t.Errorf("too big: %q", why)
 	}
 	// Checked after the alert and signed (shown so), or fingerprinted: still

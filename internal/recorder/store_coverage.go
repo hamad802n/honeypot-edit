@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
 )
 
 // WatchesStores reports whether any enabled feature calls for store watches.

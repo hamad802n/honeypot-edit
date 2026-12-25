@@ -8,7 +8,7 @@ import (
 
 // A fake table of the threads in a kernel wait: the opener (pid 100) is
 // inside its open, an innocent (pid 200) in a pipe read, a burst's other
-// opener (pid 300) inside its own bait's open, and ABA (pid 7).
+// opener (pid 300) inside its own bait's open, and Decoyline (pid 7).
 var (
 	opener   = Thread{PID: 100, TID: 1, WaitTime: 5000, CtxSwitches: 10}
 	innocent = Thread{PID: 200, TID: 2, WaitTime: 4998, CtxSwitches: 40}
@@ -23,7 +23,7 @@ func key(t Thread) [2]uint32 { return [2]uint32{t.PID, t.TID} }
 // wait (it left it) is "moved", to be let go again and looked at anew.
 func TestHeldSplit(t *testing.T) {
 	cands := []Thread{opener, innocent, other, abaOwn}
-	held := map[[2]uint32]bool{key(opener): true, key(innocent): true, key(other): true} // never ABA's
+	held := map[[2]uint32]bool{key(opener): true, key(innocent): true, key(other): true} // never Decoyline's
 	innocentMoved := innocent
 	innocentMoved.CtxSwitches++ // the hold reached it in its pipe read
 	now := []Thread{opener, innocentMoved, other, abaOwn}
@@ -45,7 +45,7 @@ func TestHeldSplit(t *testing.T) {
 
 // Once who woke is known: the one program that woke stays held (until its
 // decision); every other is let go again. Nobody, or several, woke: all go.
-// ABA itself is never held.
+// Decoyline itself is never held.
 func TestKeepHeld(t *testing.T) {
 	held := []Thread{opener, innocent, other}
 	keep, resume := keepHeld(held, []uint32{100}, 7)

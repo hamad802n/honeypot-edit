@@ -15,12 +15,12 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/fanwatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/people"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/selinux"
+	"decoyline/internal/config"
+	"decoyline/internal/fanwatch"
+	"decoyline/internal/paths"
+	"decoyline/internal/people"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/selinux"
 )
 
 // CurrentUser is the person being protected: the person at this computer,
@@ -77,7 +77,7 @@ func theirs(home, p, uid string) bool {
 	return rest == "" && unix.Stat(real, &st) == nil && st.Mode&unix.S_IFMT == unix.S_IFDIR && strconv.FormatUint(uint64(st.Uid), 10) == uid
 }
 
-// removeOldVersions: no earlier generations of ABA on Linux to clear away.
+// removeOldVersions: no earlier generations of Decoyline on Linux to clear away.
 func removeOldVersions() []Step { return nil }
 
 // detectionSteps check what Linux needs to notice a bait being opened and to
@@ -88,12 +88,12 @@ func detectionSteps() []Step {
 	return []Step{{Name: "Checking that this kernel can watch files", Run: func() (string, error) {
 		w, err := fanwatch.New()
 		if err != nil {
-			return "", fmt.Errorf("ABA can't watch files here: %w", err)
+			return "", fmt.Errorf("Decoyline can't watch files here: %w", err)
 		}
 		held := w.Held()
 		w.Close()
 		go w.Run() // lets go of it
-		detail := "fanotify: the kernel stops whoever opens a bait until ABA has looked"
+		detail := "fanotify: the kernel stops whoever opens a bait until Decoyline has looked"
 		if !held {
 			detail = "fanotify without permission events: readers are frozen a moment after they open a bait, not before"
 		}
@@ -106,7 +106,7 @@ func detectionSteps() []Step {
 
 // restoreSteps undo what's left in the system on uninstall: the frozen
 // control group (whatever is still in it was released a step earlier) and
-// ABA's folder under /run.
+// Decoyline's folder under /run.
 func restoreSteps() []Step {
 	steps := []Step{{Name: "Removing the frozen group", Soft: true, Run: func() (string, error) {
 		err := procinfo.RemoveFreezer()
@@ -138,7 +138,7 @@ func labelSteps() []Step {
 
 // LabelProgramFiles runs after an update put new program files in place:
 // anything there without the program's SELinux label (an install from
-// before ABA labelled it, or a full relabel of the system) gets it, before
+// before Decoyline labelled it, or a full relabel of the system) gets it, before
 // the service is started from them.
 func LabelProgramFiles() (string, error) {
 	if len(selinux.Mislabelled(paths.InstallDir())) == 0 {
@@ -162,7 +162,7 @@ func AddToPath(dir string) error {
 		return nil
 	}
 	if _, err := os.Lstat(pathLink); err == nil {
-		return fmt.Errorf("%s already exists and isn't ABA's: run %s directly, or remove it", pathLink, filepath.Join(dir, paths.CLIExe))
+		return fmt.Errorf("%s already exists and isn't Decoyline's: run %s directly, or remove it", pathLink, filepath.Join(dir, paths.CLIExe))
 	}
 	if err := os.MkdirAll(filepath.Dir(pathLink), 0o755); err != nil {
 		return err
@@ -217,8 +217,8 @@ func stopProgramsIn(proc, dir string) int {
 // runsFrom reports whether process pid (its folder in proc) runs a program
 // from dir (exe: that very program, "" any), by the file the kernel runs,
 // even once deleted. The folder's disk too: a program in a container names
-// its file by the container's own path, which can read like ABA's folder;
-// it's only ABA's when the file is on the folder's disk as well.
+// its file by the container's own path, which can read like Decoyline's folder;
+// it's only Decoyline's when the file is on the folder's disk as well.
 func runsFrom(proc string, pid int, dir, exe string) bool {
 	link := filepath.Join(proc, strconv.Itoa(pid), "exe")
 	p, err := os.Readlink(link)
@@ -268,5 +268,5 @@ func permissionSteps() []Step {
 	}}}
 }
 
-// tidyAfterData: the data folder has nothing around it of ABA's to remove.
+// tidyAfterData: the data folder has nothing around it of Decoyline's to remove.
 func tidyAfterData() {}

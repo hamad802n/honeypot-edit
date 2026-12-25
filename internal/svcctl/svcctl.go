@@ -1,4 +1,4 @@
-// Package svcctl manages ABA's background service: registering it with the
+// Package svcctl manages Decoyline's background service: registering it with the
 // operating system so it starts at boot, starting and stopping it, and
 // telling the running one something.
 //
@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // State is a human-readable service state.
@@ -58,8 +58,8 @@ func firstArg(cmd string) string {
 	return cmd
 }
 
-// expectStop notes, before ABA stops its own service, who asked (package
-// offwatch says nothing about ABA's own stops: an update, Setup, a repair,
+// expectStop notes, before Decoyline stops its own service, who asked (package
+// offwatch says nothing about Decoyline's own stops: an update, Setup, a repair,
 // uninstalling). A variable: tests stand in for the state file.
 var expectStop = config.ExpectStop
 
@@ -67,14 +67,14 @@ var expectStop = config.ExpectStop
 // still getting ready at the end of the wait (a slow PC: an old disk, an
 // antivirus scanning the new files). It isn't a failure: the service is
 // installed, set to start with the system, and finishes starting by itself.
-var ErrStillStarting = errors.New("ABA is still starting; it finishes by itself in a moment")
+var ErrStillStarting = errors.New("Decoyline is still starting; it finishes by itself in a moment")
 
 // StartWait is how long Start waits for the service to be running. A fast PC
 // loses nothing (it polls); a slow one gets ErrStillStarting, not an error.
 const StartWait = 120 * time.Second
 
 // Stop stops the service and waits until it's gone (no service: nothing to
-// do): a stop ABA asks for itself.
+// do): a stop Decoyline asks for itself.
 func Stop() error { return StopFor(config.StopByABA) }
 
 // StopFor is Stop, noting who asked: config.StopByPerson for `aba stop`.
@@ -87,7 +87,7 @@ func StopFor(why string) error {
 
 // Startable says why the service couldn't be started again if it were
 // stopped now (nil: it could): set not to start at all, or its program
-// missing. `aba service restart` looks first, so it never stops ABA it
+// missing. `aba service restart` looks first, so it never stops Decoyline it
 // can't start again.
 func Startable() error {
 	if err := startBlocked(); err != nil {

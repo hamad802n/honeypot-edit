@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // remoteOps is strikeOps that freezes what it's asked to, sparing what
@@ -173,7 +173,7 @@ func TestRemoteCutFreezesTheTool(t *testing.T) {
 	if len(log.disconnected) != 0 {
 		t.Errorf("disconnected %v: a tool's session is frozen, not disconnected", log.disconnected)
 	}
-	if !a.Verdict.Remote.Cut || !strings.Contains(a.Summary, "Someone connected through AnyDesk opened Passwords. ABA cut the remote session.") {
+	if !a.Verdict.Remote.Cut || !strings.Contains(a.Summary, "Someone connected through AnyDesk opened Passwords. Decoyline cut the remote session.") {
 		t.Errorf("cut %v, summary %q", a.Verdict.Remote.Cut, a.Summary)
 	}
 	if !a.Did(config.ActionFreeze) || !strings.Contains(a.Actions[0].Detail, config.RemoteFrozen) {
@@ -339,7 +339,7 @@ func TestRemoteCutEndsEveryKeyboardSession(t *testing.T) {
 }
 
 // A session the watch can't be sure of (macOS Screen Sharing whose sign-ins
-// ABA couldn't read): a bait opened then is an alert that says so, not a
+// Decoyline couldn't read): a bait opened then is an alert that says so, not a
 // critical one, nothing is disconnected, and nothing says "cut" (test
 // 2026-12-14, Mac round: a failed sign-in left Screen Sharing's server
 // running, and a local open read "couldn't cut the remote session").
@@ -395,7 +395,7 @@ type wideCut struct{}
 
 func (wideCut) Error() string { return "wide" }
 func (wideCut) CutNote() string {
-	return "ABA couldn't tell which SSH connection it was and ended all of them for this account"
+	return "Decoyline couldn't tell which SSH connection it was and ended all of them for this account"
 }
 
 // Round 7: an SSH session cut by ending every connection of the caught
@@ -409,7 +409,7 @@ func TestRemoteCutSaysWhenItEndedEveryConnectionOfTheAccount(t *testing.T) {
 	}
 	a := &alerts.Alert{ID: "r11", Verdict: v}
 	e.cutRemote(a, plan)
-	if !a.Verdict.Remote.Cut || !strings.Contains(a.Summary, "ABA cut the remote session. ABA couldn't tell which SSH connection it was and ended all of them for this account.") {
+	if !a.Verdict.Remote.Cut || !strings.Contains(a.Summary, "Decoyline cut the remote session. Decoyline couldn't tell which SSH connection it was and ended all of them for this account.") {
 		t.Fatalf("mark %+v, summary %q", a.Verdict.Remote, a.Summary)
 	}
 	if len(log.disconnected) != 1 || log.disconnected[0].Reader == 0 {

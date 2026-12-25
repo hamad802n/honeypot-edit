@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 func TestCountRules(t *testing.T) {
@@ -14,7 +14,7 @@ func TestCountRules(t *testing.T) {
 		out  string
 		want int
 	}{
-		// What pfctl prints for ABA's anchor on a Mac it never isolated
+		// What pfctl prints for Decoyline's anchor on a Mac it never isolated
 		// (macOS 26): the anchor is empty, pfctl exits 0. Not isolated.
 		"empty anchor": {"No ALTQ support in kernel\nALTQ related functions disabled\npfctl: DIOCGETRULES: Invalid argument", 0},
 		"nothing":      {"", 0},

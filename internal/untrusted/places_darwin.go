@@ -4,11 +4,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // SystemPlaces are the folders that can't be marked on this Mac: the
-// system's own (nor anything in them) and ABA's; /Applications, /Library,
+// system's own (nor anything in them) and Decoyline's; /Applications, /Library,
 // /Users, each home folder and its Library, /usr/local and /opt
 // themselves. One app's own folder (/Applications/Some.app, a folder in
 // /opt) can be marked, and Downloads, Desktop or a games folder can.

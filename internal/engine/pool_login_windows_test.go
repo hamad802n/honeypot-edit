@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
 )
 
 const conhost = `C:\Windows\System32\conhost.exe`
@@ -40,7 +40,7 @@ func TestPoolClientInsideSignedSystemProgramIsCaught(t *testing.T) {
 		t.Errorf("bait hit: %+v", a.Baits)
 	}
 	why := strings.Join(a.Verdict.Reasons, " | ")
-	for _, want := range []string{"tried to mine cryptocurrency", "43iNancbmDEMOkv43M", "XMRig/6.24.0", "pool.hashvault.pro", "conhost.exe is part of Windows, and Windows' own programs never mine", "ABA sent nothing anywhere"} {
+	for _, want := range []string{"tried to mine cryptocurrency", "43iNancbmDEMOkv43M", "XMRig/6.24.0", "pool.hashvault.pro", "conhost.exe is part of Windows, and Windows' own programs never mine", "Decoyline sent nothing anywhere"} {
 		if !strings.Contains(why, want) {
 			t.Errorf("the alert should say %q: %v", want, a.Verdict.Reasons)
 		}

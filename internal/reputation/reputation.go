@@ -68,7 +68,7 @@ type Result struct {
 	SHA256  string   `json:"sha256"`
 	Verdict string   `json:"verdict"` // one of the State* values (Combine)
 	Answers []Answer `json:"answers"`
-	// Uploaded: when the person sent the file to VirusTotal (from ABA).
+	// Uploaded: when the person sent the file to VirusTotal (from Decoyline).
 	Uploaded time.Time `json:"uploaded,omitzero"`
 }
 

@@ -1,4 +1,4 @@
-// Package baits defines every bait ABA can plant (plain files and fake
+// Package baits defines every bait Decoyline can plant (plain files and fake
 // application data that stealers target), decides which ones fit this PC, and
 // creates, checks, retires and removes them.
 //
@@ -19,9 +19,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/provenance"
 )
 
 // Kind of bait.
@@ -101,7 +101,7 @@ type Spec struct {
 	// pointer to the bait's folder where the real app's installer leaves
 	// one, which is how most stealers find that app's data. Never set over
 	// a value that's there already, and taken away only while it's still
-	// ABA's.
+	// Decoyline's.
 	Registry func(u config.UserInfo) []RegSpec
 	// Hide is that choice (config.BaitConfig.Hidden), filled in by SpecFor
 	// for a Hideable bait: planting, repairs and put-backs keep its files
@@ -189,12 +189,12 @@ func passwordsName(u config.UserInfo, where string) (string, *Alt) {
 }
 
 // Settle keeps a catalog bait off files that are already there. A
-// Passwords.kdbx of your own is not a bait, and ABA must never take it for
+// Passwords.kdbx of your own is not a bait, and Decoyline must never take it for
 // one: it would watch your file, alert on your own programs opening it, and
 // put it back if you deleted it.
 //
 // Where this install's name for one of s's files is taken, the next free name
-// of its pool is used instead and kept in u.Names. ours are the files ABA
+// of its pool is used instead and kept in u.Names. ours are the files Decoyline
 // planted itself (paths.Key of each): those aren't in the way. Settle returns
 // the files that still are (no pool to pick from, or every name of it taken):
 // s can't be planted while they're there.
@@ -238,7 +238,7 @@ func Settle(s Spec, u *config.UserInfo, ours map[string]bool) (inTheWay []string
 	return inTheWay
 }
 
-// taken reports whether something that isn't ABA's is at path already.
+// taken reports whether something that isn't Decoyline's is at path already.
 //
 // It only looks at whether something is there, never inside: the file could
 // be a bait (one you added yourself, or one of another install's names), and
@@ -249,7 +249,7 @@ func taken(path string, ours map[string]bool) bool {
 	if ours[paths.Key(path)] {
 		return false
 	}
-	// Not there: free. Anything else (a folder ABA can't look into) counts as
+	// Not there: free. Anything else (a folder Decoyline can't look into) counts as
 	// taken: better one bait fewer than a bait on top of something. (Its
 	// folder's entry: on Windows os.Lstat opens the file, look.go.)
 	return !gone(path)
@@ -291,17 +291,17 @@ func BrowserUserData(u config.UserInfo, id string) string {
 
 // ---- baits inside real browsers ----
 //
-// A decoy is fake data for an app you don't have. A stealer that knows ABA
+// A decoy is fake data for an app you don't have. A stealer that knows Decoyline
 // can turn that around: check that the app is really installed before
 // touching its data, and no decoy is ever opened. So for the browsers you do
-// have, ABA plants a fake extra *profile* inside the real one's data: a
+// have, Decoyline plants a fake extra *profile* inside the real one's data: a
 // "Profile 23" folder next to "Default". Stealers take every profile folder
 // they find (that's how they get people's work and second accounts), and here
 // "is the browser installed?" says yes.
 //
 // The browser itself only opens the profiles listed in its "Local State"
 // file, so it never touches this one. If it ever does (you created profiles
-// until it reached that number, and it adopted the folder), ABA retires the
+// until it reached that number, and it adopted the folder), Decoyline retires the
 // bait like a decoy whose app got installed.
 
 type localState struct {
@@ -490,9 +490,9 @@ type SnapshotCopy struct {
 }
 
 // MaxSnapshotFolders is how many entries a browser's Snapshots folder may
-// hold before ABA stops looking in it: the browser keeps 3 snapshots (pref
+// hold before Decoyline stops looking in it: the browser keeps 3 snapshots (pref
 // UserDataSnapshotRetentionLimit) and a few being deleted. More is someone
-// filling it to slow ABA down.
+// filling it to slow Decoyline down.
 const MaxSnapshotFolders = 64
 
 // SnapshotCopies lists where a Chromium browser's update snapshot puts its
@@ -574,7 +574,7 @@ func versionName(name string) bool {
 
 // ProfilesIndex is the file in which the real browser lists its profiles,
 // the one Adopted and Crowded read for an embedded bait; "" for a bait that
-// isn't embedded. Where that browser isn't installed, ABA may have put a fake
+// isn't embedded. Where that browser isn't installed, Decoyline may have put a fake
 // one there (a decoy), and then this file is itself a bait.
 func ProfilesIndex(s Spec, u config.UserInfo) string {
 	if s.Inside == nil {
@@ -658,7 +658,7 @@ func BrowserHere(s Spec, u config.UserInfo) bool {
 }
 
 // Plan reports which catalog baits fit this user. alreadyOurs lists bait IDs
-// ABA already created (their Root existing is expected, not a real app).
+// Decoyline already created (their Root existing is expected, not a real app).
 func Plan(u config.UserInfo, alreadyOurs map[string]bool) []Availability {
 	var out []Availability
 	avail := map[string]bool{}
@@ -746,7 +746,7 @@ var Genuine = func(path, signer string) bool {
 // Most of these apps install into your own profile, where no admin rights are
 // needed, so anything running as you can create "Discord\Update.exe" too.
 // An empty or unsigned file there isn't the app: it's what a stealer would
-// plant to make ABA retire its Discord decoy by itself. Only a file signed by
+// plant to make Decoyline retire its Discord decoy by itself. Only a file signed by
 // the app's publisher counts, or one in Program Files (which takes admin
 // rights to write to: adminOnly, per operating system).
 func Installed(s Spec, u config.UserInfo) (marker string, genuine bool) {

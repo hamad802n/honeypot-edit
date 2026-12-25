@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // A toolbox container, as seen in the Fedora KDE VM: konsole (10) <- bash
@@ -158,7 +158,7 @@ func TestToolboxTrustedCommand(t *testing.T) {
 	check(60, false, "with LD_PRELOAD")
 }
 
-// A typed cat in the toolbox is gone before ABA fingerprints it: its file
+// A typed cat in the toolbox is gone before Decoyline fingerprints it: its file
 // is read through its shell's view instead, while that one still runs as
 // the same program.
 func TestToolboxLiveView(t *testing.T) {

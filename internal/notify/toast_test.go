@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/i18n"
 )
 
 // Every kind of alert gets a short headline, one plain sentence and a
@@ -35,11 +35,11 @@ func TestToastWording(t *testing.T) {
 		if w.Stay != (c.style == StyleStopped || c.style == StyleDanger) || w.Alarm == (c.style == StyleNote || c.style == StyleTest) {
 			t.Errorf("%s: stay %v alarm %v", c.name, w.Stay, w.Alarm)
 		}
-		// Never ABA's name first (Windows shows it), never a path, always a
+		// Never Decoyline's name first (Windows shows it), never a path, always a
 		// capital (a program's own name is said as it is).
 		a := c.a()
 		for _, s := range []string{w.Head, w.Body, w.Reason} {
-			if strings.HasPrefix(s, "ABA:") || strings.Contains(s, `:\`) || strings.Contains(s, "/Users/") || strings.Contains(s, "/tmp/") {
+			if strings.HasPrefix(s, "Decoyline:") || strings.Contains(s, `:\`) || strings.Contains(s, "/Users/") || strings.Contains(s, "/tmp/") {
 				t.Errorf("%s: %q", c.name, s)
 			}
 			if r := []rune(s); len(r) > 0 && strings.ToUpper(string(r[0])) != string(r[0]) && !(a.Process != nil && (strings.HasPrefix(s, progName(a)) || strings.HasPrefix(s, ShortName(procBase(a.ExeName()))))) {
@@ -375,7 +375,7 @@ func TestToastXML(t *testing.T) {
 		}
 		return x
 	}
-	look := toastLook{Badge: `C:\Program Files\A Better Antivirus\toast-badge-red.png`, Buttons: true}
+	look := toastLook{Badge: `C:\Program Files\Decoyline\toast-badge-red.png`, Buttons: true}
 
 	// A frozen stealer: three buttons, red "It's malware", stays on screen.
 	a := toastCases[1].a()
@@ -393,7 +393,7 @@ func TestToastXML(t *testing.T) {
 		t.Errorf("actions %+v", x.Actions)
 	}
 	// Only the small badge, left of the words: no banner picture.
-	if len(x.Images) != 1 || x.Images[0].Placement != "appLogoOverride" || x.Images[0].Src != "file:///C:/Program%20Files/A%20Better%20Antivirus/toast-badge-red.png" {
+	if len(x.Images) != 1 || x.Images[0].Placement != "appLogoOverride" || x.Images[0].Src != "file:///C:/Program%20Files/Decoyline/toast-badge-red.png" {
 		t.Errorf("images %+v", x.Images)
 	}
 	if len(x.Texts) != 3 || x.Texts[0].Text != "Stealer stopped" || !strings.HasPrefix(x.Texts[1].Text, `<b>"Free" & 'Robux'<b>.exe tried`) || x.Texts[2].Placement != "attribution" {
@@ -618,7 +618,7 @@ func TestNotBackupReason(t *testing.T) {
 		{&classify.BackupDiff{Kind: "place", Was: `D:\Backup`, Now: `\\nas\share`}, `This is not the backup you said was yours: it now copies to a different place (\\nas\share instead of D:\Backup).`},
 		{&classify.BackupDiff{Kind: "sourceAlso", Now: `C:\Users\you\.ssh`}, `This is not the backup you said was yours: it now also copies C:\Users\you\.ssh.`},
 		{&classify.BackupDiff{Kind: "started"}, "This is not the backup you said was yours: it is started a different way."},
-		{&classify.BackupDiff{Kind: "script", What: "backup.ps1"}, "backup.ps1 has changed since you said this backup was yours, so ABA treats it as a new script."},
+		{&classify.BackupDiff{Kind: "script", What: "backup.ps1"}, "backup.ps1 has changed since you said this backup was yours, so Decoyline treats it as a new script."},
 	} {
 		p := PlanFor(notBackupAlert(c.d))
 		if p.Reason == nil || p.Reason.Key != "why.notBackup."+c.d.Kind {

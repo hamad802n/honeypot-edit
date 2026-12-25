@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // detOps is a computer in a fake sequence: which processes run (PID ->
@@ -179,7 +179,7 @@ func TestDetachedPIDReuseNeverFreezesAStranger(t *testing.T) {
 	}
 }
 
-// What's protected is never frozen: ABA itself, PIDs 0 and 4 and ABA's
+// What's protected is never frozen: Decoyline itself, PIDs 0 and 4 and Decoyline's
 // own, another session's or an administrator's process, the terminal a
 // typed command came from, and one frozen for another catch.
 func TestDetachedNeverProtected(t *testing.T) {
@@ -190,7 +190,7 @@ func TestDetachedNeverProtected(t *testing.T) {
 	for pid, img := range map[uint32]string{1: "/x/aba", 4: "System", 10: "/opt/aba/aba", 11: "/usr/bin/sshd", 12: "/usr/bin/bash", 30: "/bin/zsh", 40: "/usr/bin/python3"} {
 		ops.run(pid, int64(pid)*100, img)
 	}
-	e.RegisterOwn(10, 1000) // (a program ABA's service started: own.go)
+	e.RegisterOwn(10, 1000) // (a program Decoyline's service started: own.go)
 	ops.otherSess[11] = true
 	ops.elevated[12] = true
 	ops.state.Frozen = []config.FrozenProcess{{PID: 40, CreateTime: 4000, AlertID: "other"}}

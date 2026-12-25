@@ -10,10 +10,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/trust"
 )
 
 var ErrIncomplete = errors.New("could not review all recent alerts and programs, retry the Strict review")

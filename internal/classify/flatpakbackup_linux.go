@@ -3,7 +3,7 @@ package classify
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // FlatpakBackupStarter binds a sandboxed backup to the app that launched

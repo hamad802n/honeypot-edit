@@ -1,10 +1,10 @@
 package safefile
 
-// Changes ABA makes as SYSTEM in a person's own folders (Startup's Delete
+// Changes Decoyline makes as SYSTEM in a person's own folders (Startup's Delete
 // and Put back: their Startup folder). Whoever owns a folder can swap it,
-// or one on the way, for a junction between ABA's look and its change: a
+// or one on the way, for a junction between Decoyline's look and its change: a
 // deletion by name would then delete, and a write would write, wherever
-// the junction leads (ABA's own files, all users' Startup folder). So the
+// the junction leads (Decoyline's own files, all users' Startup folder). So the
 // folder is reached from its drive's root one part at a time, relative to
 // the one before, following no link (see walkOpen); a link on the way
 // stops the change. The file itself is opened relative to that folder:
@@ -21,7 +21,7 @@ import (
 )
 
 // ErrLinked: a folder on the way to the file is a link (a junction).
-var ErrLinked = errors.New("a folder on the way is a link: ABA doesn't follow it")
+var ErrLinked = errors.New("a folder on the way is a link: Decoyline doesn't follow it")
 
 // openDirNoLinks opens folder dir for changes in it (make: missing
 // folders on the way are made).

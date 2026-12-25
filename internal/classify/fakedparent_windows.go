@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // A faked parent.
@@ -13,7 +13,7 @@ import (
 // it starts: Windows then lists that one as the parent everywhere (the
 // running processes, Task Manager). Malware does it to look started by
 // you: its bundled Python or Java "double-clicked from Explorer", a
-// command shell "opened in Windows Terminal". ABA's record of process
+// command shell "opened in Windows Terminal". Decoyline's record of process
 // starts keeps what really made each start (see netrec's origin.go), and
 // the engine's chain goes by it (procinfo.Ancestor.Claimed marks where a
 // parent was named instead). So every rule already judges by the real

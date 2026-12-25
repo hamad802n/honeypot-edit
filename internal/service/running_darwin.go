@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/provenance"
 )
 
 // RunningCode says who made the code pid runs, image being its name: the

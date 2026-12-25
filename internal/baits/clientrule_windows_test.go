@@ -3,7 +3,7 @@ package baits
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 func TestDirOwner(t *testing.T) {

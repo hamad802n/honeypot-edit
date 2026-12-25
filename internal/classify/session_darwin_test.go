@@ -15,7 +15,7 @@ func TestDarwinSession(t *testing.T) {
 		typed   bool
 	}{
 		{"cat typed into zsh", map[uint32]proc{30: {parent: 20, image: "/bin/cat", args: []string{"cat", "x"}, tty: ttyN}}, 30, 20, true},
-		{"the zsh itself (cat was done before ABA heard of it)", nil, 20, 20, true},
+		{"the zsh itself (cat was done before Decoyline heard of it)", nil, 20, 20, true},
 		{"grep run by Claude Code", map[uint32]proc{
 			30: {parent: 20, image: claudeBin, args: []string{"claude"}, tty: ttyN},
 			31: {parent: 30, image: "/bin/zsh", args: []string{"/bin/zsh", "-c", "grep -r key ~"}},

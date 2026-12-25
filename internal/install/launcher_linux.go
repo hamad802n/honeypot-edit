@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 //go:embed appicon.png
@@ -23,7 +23,7 @@ func appSources(self string) []string {
 	return []string{filepath.Join(filepath.Dir(self), paths.AppExe), paths.PackagedApp()}
 }
 
-func appWhere() string { return "in your applications as \"ABA\"" }
+func appWhere() string { return "in your applications as \"Decoyline\"" }
 
 // InstallApp puts the app program at src in place with its launcher entry.
 // Whoever calls it has checked src (a root-only place, or the release's
@@ -34,7 +34,7 @@ func InstallApp(src string) error {
 		return err
 	}
 	if fi.Size() > maxApp {
-		return errors.New(src + " is too big to be the ABA app")
+		return errors.New(src + " is too big to be the Decoyline app")
 	}
 	if err := os.MkdirAll(paths.InstallDir(), 0o755); err != nil {
 		return err
@@ -51,13 +51,13 @@ func InstallApp(src string) error {
 
 // desktopEntry is the app in the desktop's list of applications. It asks
 // for an administrator's password as it opens (--elevate), as the Start
-// menu's ABA asks Windows for administrator rights.
+// menu's Decoyline asks Windows for administrator rights.
 func desktopEntry() string {
 	return "[Desktop Entry]\n" +
 		"Type=Application\n" +
-		"Name=ABA\n" +
-		"GenericName=A Better Antivirus\n" +
-		"Comment=Whether you're protected, and anything ABA caught\n" +
+		"Name=Decoyline\n" +
+		"GenericName=Decoyline\n" +
+		"Comment=Whether you're protected, and anything Decoyline caught\n" +
 		"Exec=" + paths.InstalledApp() + " --elevate\n" +
 		"TryExec=" + paths.InstalledApp() + "\n" +
 		"Icon=aba\n" +
@@ -178,7 +178,7 @@ func isApp(pid uint32) bool {
 
 // The tray icon runs in a systemd-run unit per person, aba-tray-<uid>
 // (session.iconUnit). Uninstall stops it, and once the app is gone forgets
-// one that failed, so `systemctl --failed` never lists ABA after it's
+// one that failed, so `systemctl --failed` never lists Decoyline after it's
 // gone (desktop-round-8: aba-tray-1000.service "loaded failed" was left).
 const iconUnits = "aba-tray-*.service"
 
@@ -189,13 +189,13 @@ func forgetIconUnits() { systemctl("reset-failed", iconUnits) }
 
 // The folders the app's files go in (/usr/local/share/applications, the
 // icon's) are made when they aren't there, and taken away again with the
-// app, once nothing but what ABA's own refresh left is in them. A folder
-// that was there before is never touched; one made by an older ABA, which
+// app, once nothing but what Decoyline's own refresh left is in them. A folder
+// that was there before is never touched; one made by an older Decoyline, which
 // kept no note of it, is left. (Ubuntu, final Linux run line 1: removing
-// ABA left /usr/local/share/applications with an empty mimeinfo.cache and
+// Decoyline left /usr/local/share/applications with an empty mimeinfo.cache and
 // /usr/local/share/icons/hicolor/256x256/apps.)
 
-// madeFoldersFile is the note of the folders ABA made: in its program
+// madeFoldersFile is the note of the folders Decoyline made: in its program
 // folder (root's), which uninstall deletes after the app.
 func madeFoldersFile() string { return filepath.Join(paths.InstallDir(), "made-folders") }
 

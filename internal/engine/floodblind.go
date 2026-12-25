@@ -3,7 +3,7 @@ package engine
 // A flood that blinds the watch (security review 2026-12-14, U02, round
 // 2): on macOS, eslogger reports every file open on the Mac, and a program
 // opening ordinary files as fast as it can makes macOS drop events, a bait
-// read among them. That is going for ABA's eyes, like stopping Windows'
+// read among them. That is going for Decoyline's eyes, like stopping Windows'
 // Event Log, and it's dealt with the same way (handleBlind): the programs
 // behind the flood are named at once, together, grouped by what started
 // them (one program can start several to share the work); each group
@@ -18,11 +18,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 const (
@@ -80,7 +80,7 @@ func (e *Engine) FloodBlinders(prods []FloodProducer, why string, at time.Time) 
 		if !alive {
 			img = pr.Image
 		}
-		if img == "" || (alive && e.isOwn(pid, ct)) { // (ABA by its process: part E, note vi)
+		if img == "" || (alive && e.isOwn(pid, ct)) { // (Decoyline by its process: part E, note vi)
 			continue
 		}
 		self := procinfo.Ancestor{PID: pid, Image: img, CreateTime: ct, Exited: !alive}
@@ -137,7 +137,7 @@ func (e *Engine) FloodBlinders(prods []FloodProducer, why string, at time.Time) 
 			pid = g.PIDs[0]
 			img, _ = e.Ops.ImagePath(pid)
 		}
-		what := "made so many file events that macOS dropped some (" + why + "), which blinds ABA's watch of the baits"
+		what := "made so many file events that macOS dropped some (" + why + "), which blinds Decoyline's watch of the baits"
 		if len(out) > 1 {
 			what += "; together with " + strings.Join(otherNames(names, FloodNames([]FloodGroup{g})[0]), ", ")
 		}
@@ -148,7 +148,7 @@ func (e *Engine) FloodBlinders(prods []FloodProducer, why string, at time.Time) 
 			}
 		}
 		b := &detect.Blind{Kind: "flood", Key: fmt.Sprintf("flood-%s-%d-%d", strings.ToLower(g.Starter.Image), g.Starter.PID, g.Starter.CreateTime),
-			Target: "ABA's file watch", What: what, Setting: "ABA's file watch (eslogger)", Also: also,
+			Target: "Decoyline's file watch", What: what, Setting: "Decoyline's file watch (eslogger)", Also: also,
 			How: fmt.Sprintf("it made %d%% of the file events then", int(g.Share*100+0.5))}
 		created := int64(0)
 		if pid != 0 {
@@ -409,7 +409,7 @@ func (e *Engine) letOffFlood(oa *detect.Access) {
 // other processes): the read is the evidence the flood alone wasn't
 // (security review 2026-12-14, U02 round 4, N3). It's the flood's program
 // that is frozen: the program that read the bait wasn't seen. (The caller
-// leaves out a bait ABA itself wrote lately: an indexer's or a sync
+// leaves out a bait Decoyline itself wrote lately: an indexer's or a sync
 // tool's read of it is expected.)
 func (e *Engine) FloodReadFound(bait string, since time.Time) {
 	e.mu.Lock()
@@ -425,7 +425,7 @@ func (e *Engine) FloodReadFound(bait string, since time.Time) {
 		oa := l.oa
 		b := *oa.Blind
 		b.Key += "-read"
-		b.Proven = "a bait (" + filepath.Base(bait) + ") was read while this program flooded ABA's watch: the program that read it wasn't seen, so ABA froze the one that caused the flood, which hid that read"
+		b.Proven = "a bait (" + filepath.Base(bait) + ") was read while this program flooded Decoyline's watch: the program that read it wasn't seen, so Decoyline froze the one that caused the flood, which hid that read"
 		oa.Blind = &b
 		e.HandleAccess(&oa)
 	}

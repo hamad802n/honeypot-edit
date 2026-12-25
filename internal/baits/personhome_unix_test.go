@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
-// asPersonHome: run as root (a container's root user), ABA makes and
+// asPersonHome: run as root (a container's root user), Decoyline makes and
 // reads a person's files with their rights, never root's, and refuses a
 // folder that's root's. So the test's home (and what's in it so far) is
 // given to a person (nobody, 65534) and u says it's theirs. As anyone

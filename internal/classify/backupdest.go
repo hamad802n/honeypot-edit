@@ -3,7 +3,7 @@ package classify
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Where a remembered backup copies to, as the system says it is.
@@ -15,7 +15,7 @@ import (
 // names it (config.IgnoreRule.Dest): the volume's own identity, the share,
 // or the address and port its ssh connected to. A run whose place isn't
 // that one isn't covered by the rule: it's judged like any other reader of
-// baits, with a line saying what changed (BackupMiss). Where ABA can't
+// baits, with a line saying what changed (BackupMiss). Where Decoyline can't
 // tell (no connection seen for an ssh place), the rule doesn't cover it
 // either.
 //

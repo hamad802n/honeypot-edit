@@ -44,7 +44,7 @@ func (f *bfs) setHidden(p string, on bool) error {
 		return err
 	}
 	if !oneName(h) {
-		return fmt.Errorf("%s %w (it has another name: a hard link): ABA won't use it", p, ErrRedirect)
+		return fmt.Errorf("%s %w (it has another name: a hard link): Decoyline won't use it", p, ErrRedirect)
 	}
 	fa, err := attrs(h)
 	if err != nil {

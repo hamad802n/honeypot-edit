@@ -5,11 +5,11 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/classify"
+	"decoyline/internal/cmdline"
+	"decoyline/internal/config"
+	"decoyline/internal/hosted"
+	"decoyline/internal/procinfo"
 )
 
 // chainFrozen is one program the walk up a caught program's chain froze
@@ -88,7 +88,7 @@ func aboveCaught(chain []chainFrozen, caught []uint32) map[uint32]aboveMark {
 // Let go: one with nothing of its own to run (a shell or terminal you
 // type into, Explorer, an app that only opened it).
 //
-// What it runs is read from ABA's record of process starts, made when it
+// What it runs is read from Decoyline's record of process starts, made when it
 // started: never from its command line as it is now, which the program
 // can rewrite (a stealer's host could pass for your backup.ps1). Where
 // the two disagree, the record's is said and the difference logged.
@@ -167,8 +167,8 @@ var findHosted = func(image, line string) *hosted.Target {
 }
 
 // stranger reports whether img is a program nobody vouches for: unsigned,
-// in a folder you can write to, not the system's, and not ABA's own
-// process (by its number and start time, never by a file like ABA's).
+// in a folder you can write to, not the system's, and not Decoyline's own
+// process (by its number and start time, never by a file like Decoyline's).
 func (e *Engine) stranger(cls *classify.Classifier, a procinfo.Ancestor) bool {
 	img := a.Image
 	return img != "" && strings.ContainsAny(img, `/\`) && cls.UserWritable(img) && !cls.SystemBinary(img) &&

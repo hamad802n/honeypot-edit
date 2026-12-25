@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/trust"
 )
 
 func TestTimedTrustRetryChecksCatch(t *testing.T) {

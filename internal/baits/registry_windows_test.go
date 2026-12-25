@@ -8,13 +8,13 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Sets and takes away a registry pointer in the current user's registry
 // (a person with no SID), under a key of the test's own.
 func TestRegistryPointerSetAndCleared(t *testing.T) {
-	top := fmt.Sprintf(`Software\ABA-test-%d-%d`, os.Getpid(), time.Now().UnixNano())
+	top := fmt.Sprintf(`Software\Decoyline-test-%d-%d`, os.Getpid(), time.Now().UnixNano())
 	key := top + `\Valve\Steam`
 	u := config.UserInfo{}
 	r := RegSpec{Key: key, Value: "SteamPath", Data: "c:/users/test/appdata/local/programs/steam"}
@@ -38,7 +38,7 @@ func TestRegistryPointerSetAndCleared(t *testing.T) {
 	}
 	clearRegistry(u, set)
 	if _, err := registry.OpenKey(registry.CURRENT_USER, top, registry.QUERY_VALUE); err == nil {
-		t.Error("the keys ABA made are still there")
+		t.Error("the keys Decoyline made are still there")
 	}
 
 	// Changed since (the real app wrote its own): left alone.

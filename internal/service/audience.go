@@ -3,10 +3,10 @@ package service
 import (
 	"encoding/json"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/notify"
+	"decoyline/internal/session"
 )
 
 // An alert can cover more than one profile. IDs come from the recorded

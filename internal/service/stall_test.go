@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // The three kinds of stall read differently: a machine that stopped, a
@@ -39,7 +39,7 @@ func TestStallReport(t *testing.T) {
 
 	quiet := cpuReading{at: at, switches: 1_000_000 + 994*5_000, cpu: map[uint32]time.Duration{4: time.Minute + time.Second, 100: time.Second, 200: 0, 300: 2 * time.Second}}
 	q := stallReport(t0, before, quiet, names, 300, "")
-	if !strings.Contains(q, "the service was blocked") || !strings.Contains(q, "famsvc.exe, ABA's service") {
+	if !strings.Contains(q, "the service was blocked") || !strings.Contains(q, "famsvc.exe, Decoyline's service") {
 		t.Fatalf("blocked service: %s", q)
 	}
 

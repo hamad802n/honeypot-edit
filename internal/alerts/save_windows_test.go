@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // What happened in the VM: an instant freeze, `aba resume` 1.5 s later,

@@ -4,12 +4,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // A coding agent's own broad search (round 3, an owner decision): an agent
 // started in the home folder searches it (rg password ~, its own Grep
-// tool) and reaches one of ABA's trap documents. Freezing the agent for
+// tool) and reaches one of Decoyline's trap documents. Freezing the agent for
 // that costs the person their session for the commonest false alarm a
 // developer meets. So, and only for this:
 //
@@ -24,12 +24,12 @@ import (
 //   - what it reached is a trap document (a password list, a recovery
 //     phrase, backup codes in the person's folders) or one of their own
 //     custom baits, outside the agent's workspace: never a secrets store,
-//     real or ABA's decoy of one (browsers', wallets', chat apps', keys and
+//     real or Decoyline's decoy of one (browsers', wallets', chat apps', keys and
 //     logins, a password manager's file), which stay critical;
 //
-// ABA ends that one search command, never the agent, and warns: "Claude
-// Code's search with rg reached one of ABA's trap files outside a project
-// (path); ABA stopped that search. Quit the agent and start it again
+// Decoyline ends that one search command, never the agent, and warns: "Claude
+// Code's search with rg reached one of Decoyline's trap files outside a project
+// (path); Decoyline stopped that search. Quit the agent and start it again
 // inside a project folder." (Other words when it didn't stop it: AgentSearchWords.) It is
 // counted: another search by the same agent session that reaches a bait
 // soon after is critical and frozen like any reader (engine's
@@ -38,7 +38,7 @@ import (
 //
 // The cost, said plainly: a search program under an agent session has its
 // first trap document read ended with a warning instead of a freeze (where
-// the system lets ABA refuse the open, before it reads anything). What it read before is the same either way
+// the system lets Decoyline refuse the open, before it reads anything). What it read before is the same either way
 // (a freeze doesn't undo reads); it learns that file is a trap and gets no
 // second try.
 
@@ -208,23 +208,23 @@ func agentSearch(v Verdict, image, name string, itself bool, bait Bait) *Verdict
 	return &out
 }
 
-// AgentSearchWords is what the warning says about m, by what ABA did:
-// "ABA stopped that search" only when it did (round 4).
+// AgentSearchWords is what the warning says about m, by what Decoyline did:
+// "Decoyline stopped that search" only when it did (round 4).
 func AgentSearchWords(m AgentSearchMark) string {
-	what := "one of ABA's trap files outside a project (" + m.Path + ")"
+	what := "one of Decoyline's trap files outside a project (" + m.Path + ")"
 	hint := " Quit the agent and start it again inside a project folder."
 	if m.InProject {
 		what, hint = "one of your baits ("+m.Path+")", ""
 	}
 	switch {
 	case m.Ended:
-		return m.Agent + "'s search with " + m.Tool + " reached " + what + "; ABA stopped that search." + hint
+		return m.Agent + "'s search with " + m.Tool + " reached " + what + "; Decoyline stopped that search." + hint
 	case m.Self && m.Refused:
-		return m.Agent + " tried to open " + what + "; ABA refused it, and the agent keeps running." + hint
+		return m.Agent + " tried to open " + what + "; Decoyline refused it, and the agent keeps running." + hint
 	case m.Self:
-		return m.Agent + " itself read " + what + ". ABA doesn't stop the agent for that, only warns; another search like it will be frozen." + hint
+		return m.Agent + " itself read " + what + ". Decoyline doesn't stop the agent for that, only warns; another search like it will be frozen." + hint
 	case m.Refused:
-		return m.Agent + "'s search with " + m.Tool + " tried to open " + what + "; ABA refused it, but couldn't stop the search." + hint
+		return m.Agent + "'s search with " + m.Tool + " tried to open " + what + "; Decoyline refused it, but couldn't stop the search." + hint
 	}
-	return m.Agent + "'s search with " + m.Tool + " reached " + what + "; ABA couldn't stop that search (it had already finished)." + hint
+	return m.Agent + "'s search with " + m.Tool + " reached " + what + "; Decoyline couldn't stop that search (it had already finished)." + hint
 }

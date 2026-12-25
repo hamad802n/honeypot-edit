@@ -4,10 +4,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/svcctl"
 )
 
-// StopForSetup stops ABA's running service before setup looks at anything
+// StopForSetup stops Decoyline's running service before setup looks at anything
 // of the person's (whom it protects, which browsers and apps they have:
 // baits.Plan lists their profile folders), so that a setup of a newer
 // version run over an older one is never judged by the older service: an
@@ -24,7 +24,7 @@ func StopForSetup() (stopped bool, err error) {
 		return false, nil
 	}
 	if err := setupStopService(); err != nil {
-		return false, fmt.Errorf("ABA's running service couldn't be stopped for setup (%w); nothing was changed. Stop it with `aba stop` and run setup again", err)
+		return false, fmt.Errorf("Decoyline's running service couldn't be stopped for setup (%w); nothing was changed. Stop it with `aba stop` and run setup again", err)
 	}
 	return true, nil
 }

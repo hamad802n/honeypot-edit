@@ -4,12 +4,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
 )
 
-// A browser installed after ABA. Setup plants a fake profile inside each
+// A browser installed after Decoyline. Setup plants a fake profile inside each
 // browser you use (the default ones); a browser that wasn't there got none,
 // and nothing planted one later. Now every health check (every 5 minutes)
 // keeps a list of the default fake profiles whose browser isn't here

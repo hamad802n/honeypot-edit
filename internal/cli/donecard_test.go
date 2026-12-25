@@ -7,7 +7,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/ui"
 )
 
 // The "you're protected" card in a narrow terminal (80 columns on KDE's
@@ -16,7 +16,7 @@ import (
 func TestDoneCardRowsFit(t *testing.T) {
 	rows := [][2]string{
 		{"Response", "Balanced (recommended)" + rowDetail + "critical: frozen and cut off the internet"},
-		{"Bait monitoring", "on" + rowDetail + "ABA watches your decoy files and warns you if anything reads them."},
+		{"Bait monitoring", "on" + rowDetail + "Decoyline watches your decoy files and warns you if anything reads them."},
 		{"Updates", "automatic" + rowDetail + "signed releases only"},
 		{"Baits", "17 planted, watched through Apple's Endpoint Security (eslogger)"},
 	}

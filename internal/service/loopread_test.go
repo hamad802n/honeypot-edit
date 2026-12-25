@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/loopback"
+	"decoyline/internal/loopback"
 )
 
 func loopFast(t *testing.T) (*fakeFast, *fastWatch, func() []fastOpen) {
@@ -32,7 +32,7 @@ func loopFast(t *testing.T) (*fakeFast, *fastWatch, func() []fastOpen) {
 // (\\localhost\C$\…, its own name or address, any share covering it) is
 // handed to the guard as that program reading the file itself, with the
 // share it went through; a network path to another computer isn't, nor the
-// file server's own open (System) or ABA's.
+// file server's own open (System) or Decoyline's.
 func TestFastWatchHearsReadsThroughThePCsOwnShare(t *testing.T) {
 	k, f, got := loopFast(t)
 	const rest = `\Users\bob\AppData\Local\Google\Chrome\User Data\Default\Login Data`
@@ -42,7 +42,7 @@ func TestFastWatchHearsReadsThroughThePCsOwnShare(t *testing.T) {
 	k.send(fastCreate(2004, 1, `\Device\Mup\fileserver\C$`+rest))       // another computer
 	k.send(fastCreate(2005, 2, `\Device\Mup\localhost\C$`+rest+`-new`)) // made new: not a read
 	k.send(fastCreate(4, 1, `\Device\Mup\localhost\C$`+rest))           // (never the kernel's)
-	k.send(fastCreate(777, 1, `\Device\Mup\localhost\C$`+rest))         // (nor ABA's)
+	k.send(fastCreate(777, 1, `\Device\Mup\localhost\C$`+rest))         // (nor Decoyline's)
 	waitFor(t, "three reads", func() bool { return len(got()) == 3 })
 	time.Sleep(20 * time.Millisecond)
 	g := got()

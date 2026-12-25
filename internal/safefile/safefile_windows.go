@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // split takes p apart into its drive's root ("C:\") and the rest
@@ -53,7 +53,7 @@ func rootOf(root string) (windows.Handle, error) {
 		windows.FILE_FLAG_BACKUP_SEMANTICS, 0)
 }
 
-// sqos: a pipe that got past everything else could only identify ABA, never
+// sqos: a pipe that got past everything else could only identify Decoyline, never
 // act as it.
 var sqos = windows.SECURITY_QUALITY_OF_SERVICE{
 	Length:             uint32(unsafe.Sizeof(windows.SECURITY_QUALITY_OF_SERVICE{})),
@@ -308,7 +308,7 @@ func idWithHigh(id string, high []byte) string {
 }
 
 // Probe reports whether path is a plain file on a local drive (asking for
-// its attributes only). skip says why ABA couldn't tell (a link in the
+// its attributes only). skip says why Decoyline couldn't tell (a link in the
 // way, a cloud file, another program holding it): a search for a file
 // should stop there rather than try the next folder.
 func Probe(path string) (found bool, skip string) {
@@ -334,7 +334,7 @@ func ID(path string) (string, bool) {
 	return idOfHandle(h, fi), true
 }
 
-// BaitID is the identity of one of ABA's baits at path (attributes only).
+// BaitID is the identity of one of Decoyline's baits at path (attributes only).
 // Unlike ID it goes through links in the folders on the way, as long as
 // they lead to another folder on a local drive (a profile or a Chrome
 // "User Data" folder moved by a junction), checking each such link's
@@ -394,7 +394,7 @@ func DirID(path string) (string, bool) {
 }
 
 // HandleID is the identity of the file open as h (BaitID's, for a handle
-// ABA already has: a copy of another program's).
+// Decoyline already has: a copy of another program's).
 func HandleID(h windows.Handle) (string, bool) {
 	id, _ := HandleIDHow(h)
 	return id, id != ""
@@ -856,9 +856,9 @@ func FinalPath(path string) (string, error) {
 	}
 }
 
-// Own is Look for one of ABA's own installed programs, by the plain route
+// Own is Look for one of Decoyline's own installed programs, by the plain route
 // (links followed: Program Files moved to another drive by a junction is
-// still where an administrator put ABA): its identity, size and
+// still where an administrator put Decoyline): its identity, size and
 // fingerprint. Never for a file a caught program could have chosen.
 func Own(path string) Facts {
 	f, err := os.Open(path)

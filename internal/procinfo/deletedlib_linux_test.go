@@ -10,11 +10,11 @@ import (
 	"time"
 )
 
-// A deleted library is judged by the folder it was in only in ABA's own view
+// A deleted library is judged by the folder it was in only in Decoyline's own view
 // of the files; in a view of its own it counts as foreign code.
 func TestDeletedLibraryOnlyInABAsOwnView(t *testing.T) {
 	if got := deletedLib(42, "/usr/lib/libz.so.1.3", true); got != "/usr/lib/libz.so.1.3" {
-		t.Errorf("ABA's own view: %q", got)
+		t.Errorf("Decoyline's own view: %q", got)
 	}
 	got := deletedLib(42, "/usr/lib/libz.so.1.3", false)
 	if got != "/proc/42/root/usr/lib/libz.so.1.3" || !foreignLib(got, true) {
@@ -66,7 +66,7 @@ func startMapperShowing(t *testing.T, file, show string, wrap []string) *exec.Cm
 }
 
 // Live (root, as in the container): a library an update deleted from a
-// root-only folder while a program in ABA's own view still runs it is not
+// root-only folder while a program in Decoyline's own view still runs it is not
 // injected code: the commonest case after every apt or dnf upgrade.
 func TestUpgradedLibraryIsNotForeignLive(t *testing.T) {
 	if os.Getuid() != 0 {

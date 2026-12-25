@@ -6,7 +6,7 @@ package classify
 // or, for code written into the command itself (bash -c, python -c,
 // osascript -e, powershell -Command, cmd /c), that exact command's
 // fingerprint. A script edited since is a new script: the read isn't
-// covered, and the alert says why (ScriptMiss). A script ABA can't read
+// covered, and the alert says why (ScriptMiss). A script Decoyline can't read
 // this time never counts as unchanged.
 
 import (
@@ -15,8 +15,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // MaxPinnedCommand is the longest command "It's mine" remembers by its own
@@ -111,7 +111,7 @@ func (c *Classifier) scriptNow(r config.IgnoreRule, pid uint32, image string) (n
 
 // ScriptMiss is why a script host's read that a rule you made would cover
 // isn't covered: the script it runs has changed since you said it was
-// yours, or ABA couldn't read it to tell (nil: no such rule). The alert
+// yours, or Decoyline couldn't read it to tell (nil: no such rule). The alert
 // says it (Verdict.NotBackup; Words in English), and "It's mine" there pins
 // the script as it is now.
 func (c *Classifier) ScriptMiss(image string, pid uint32, bait Bait, signer string, sigKnown bool) *BackupDiff {
@@ -140,7 +140,7 @@ func (c *Classifier) ScriptMiss(image string, pid uint32, bait Bait, signer stri
 	return nil
 }
 
-// Unpinned are the rules made before scripts were pinned (by an older ABA:
+// Unpinned are the rules made before scripts were pinned (by an older Decoyline:
 // a script host's exact command, no script fingerprint) that cover the
 // host pid's read now: the service pins each to its script as it is at
 // this first run (engine.pinOld), so an edit from then on is a new alert.

@@ -5,16 +5,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // The night's one real miss, one step on: the stealer given administrator
 // rights copies itself into Program Files under a name of its own (not
 // posing as explorer.exe) and sets its file's times three years back.
 // Its times are its own to set: the age that keeps a program gentle is no
-// older than ABA first saw it run (floor.go). Without the record, as
+// older than Decoyline first saw it run (floor.go). Without the record, as
 // before: only a warning.
 func TestInstalledFloorWindows(t *testing.T) {
 	const (
@@ -53,7 +53,7 @@ func TestInstalledFloorWindows(t *testing.T) {
 		{"back-dated, started by the Downloads program", []step{{drop, false}, {dropper, true}, {explorer, false}}, map[string]time.Duration{}, config.TierCritical, "started", "Discord_file.exe"},
 		// The honest side.
 		{"an unsigned portable tool used for 8 days", []step{{portable, false}, {explorer, false}}, map[string]time.Duration{portable: 8 * day}, config.TierWarn, "", ""},
-		{"the same, first seen run 2 days ago (ABA's first week)", []step{{portable, false}, {explorer, false}}, map[string]time.Duration{portable: 2 * day}, config.TierCritical, "new", "2 days ago"},
+		{"the same, first seen run 2 days ago (Decoyline's first week)", []step{{portable, false}, {explorer, false}}, map[string]time.Duration{portable: 2 * day}, config.TierCritical, "new", "2 days ago"},
 	}
 	for _, tc := range cases {
 		var all []procinfo.Ancestor
@@ -89,7 +89,7 @@ func TestInstalledFloorWindows(t *testing.T) {
 }
 
 // A signed runtime carried into ProgramData with its own script, its
-// times set back months: judged as carried in unless ABA has seen a
+// times set back months: judged as carried in unless Decoyline has seen a
 // program its signer signs run there for a month.
 func TestCarriedFloorWindows(t *testing.T) {
 	const (

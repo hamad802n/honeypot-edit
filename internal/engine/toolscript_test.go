@@ -3,8 +3,8 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/hosted"
+	"decoyline/internal/procinfo"
 )
 
 // A Windows tool (xcopy, certutil, curl.exe…) is named by the script that
@@ -39,7 +39,7 @@ func TestScriptUpChain(t *testing.T) {
 		{"started by Explorer", []anc{{exp, exp, false}}, "", 0},
 		{"its launcher has exited", []anc{{cmd, ``, true}, {exp, exp, false}}, "", 0},
 		// R5 on Windows, run 1 the slow way: a scheduled task's PowerShell ran the backup script, which ran
-		// robocopy; both had finished before ABA looked. ABA's record kept the task's command line.
+		// robocopy; both had finished before Decoyline looked. Decoyline's record kept the task's command line.
 		{"robocopy from a task's .ps1, PowerShell finished too", []anc{{ps, `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ` + dl + `\t-DocsBackup.ps1`, true}}, dl + `\t-DocsBackup.ps1`, 0},
 		// Unquoted program paths with blanks (CreateProcess starts them), a script path with blanks in quotes.
 		{"robocopy from a task's pwsh 7, its path unquoted, the script's quoted", []anc{{`C:\Program Files\PowerShell\7\pwsh.exe`,

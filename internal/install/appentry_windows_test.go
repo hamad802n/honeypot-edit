@@ -13,8 +13,8 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/notify"
+	"decoyline/internal/paths"
 )
 
 // testEntry is an app entry under the current user's registry and in a temp
@@ -27,7 +27,7 @@ func testEntry(t *testing.T) appEntry {
 	if err := os.MkdirAll(filepath.Join(prog, "updates"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// Two "copies of ABA" of 3 KB and 2 KB, and a download that mustn't be counted.
+	// Two "copies of Decoyline" of 3 KB and 2 KB, and a download that mustn't be counted.
 	for name, size := range map[string]int{"aba.exe": 3 << 10, "famsvc.exe": 2 << 10, `updates\aba-v9.exe`: 64 << 10} {
 		if err := os.WriteFile(filepath.Join(prog, name), make([]byte, size), 0o644); err != nil {
 			t.Fatal(err)
@@ -35,7 +35,7 @@ func testEntry(t *testing.T) appEntry {
 	}
 	e := appEntry{
 		root:    registry.CURRENT_USER,
-		keyPath: fmt.Sprintf(`Software\ABA-test-%d-%s`, os.Getpid(), t.Name()),
+		keyPath: fmt.Sprintf(`Software\Decoyline-test-%d-%s`, os.Getpid(), t.Name()),
 		menuDir: filepath.Join(dir, "Start Menu", "Programs"),
 		exe:     filepath.Join(prog, "aba.exe"),
 		dir:     prog,
@@ -75,7 +75,7 @@ func TestRegisterAppWritesTheEntryAndTheShortcut(t *testing.T) {
 	}
 	strs, nums := readKey(t, e)
 	for name, want := range map[string]string{
-		"DisplayName":          "A Better Antivirus",
+		"DisplayName":          "Decoyline",
 		"DisplayVersion":       "1.2.3",
 		"InstallLocation":      e.dir,
 		"DisplayIcon":          e.exe,
@@ -86,8 +86,8 @@ func TestRegisterAppWritesTheEntryAndTheShortcut(t *testing.T) {
 			t.Errorf("%s = %q, want %q", name, strs[name], want)
 		}
 	}
-	if strs["Publisher"] == "" || strs["URLInfoAbout"] == "" {
-		t.Errorf("Publisher and URLInfoAbout should be filled in: %v", strs)
+	if strs["Publisher"] == "" || strs["URLInfoAbout"] != appURL {
+		t.Errorf("Publisher should be filled in and URLInfoAbout be appURL: %v", strs)
 	}
 	if len(strs["InstallDate"]) != 8 {
 		t.Errorf("InstallDate = %q, want YYYYMMDD", strs["InstallDate"])
@@ -101,22 +101,22 @@ func TestRegisterAppWritesTheEntryAndTheShortcut(t *testing.T) {
 
 	// The shortcut is named after the app, sits in the Start menu folder and
 	// opens the installed aba.exe (asked of Windows, the way the Start menu does).
-	target, err := shortcutTarget(filepath.Join(e.menuDir, "A Better Antivirus.lnk"))
+	target, err := shortcutTarget(filepath.Join(e.menuDir, "Decoyline.lnk"))
 	if err != nil {
 		t.Fatalf("the Start menu shortcut can't be read: %v", err)
 	}
 	if !paths.Same(paths.Long(target), paths.Long(e.exe)) {
 		t.Errorf("the shortcut opens %s, want %s", target, e.exe)
 	}
-	// And "ABA alerts" next to it, which runs `aba alerts`.
-	target, err = shortcutTarget(filepath.Join(e.menuDir, "ABA alerts.lnk"))
+	// And "Decoyline alerts" next to it, which runs `aba alerts`.
+	target, err = shortcutTarget(filepath.Join(e.menuDir, "Decoyline alerts.lnk"))
 	if err != nil {
 		t.Fatalf("the alerts shortcut can't be read: %v", err)
 	}
 	if !paths.Same(paths.Long(target), paths.Long(e.exe)) {
 		t.Errorf("the alerts shortcut opens %s, want %s", target, e.exe)
 	}
-	if args, err := shortcutArgs(filepath.Join(e.menuDir, "ABA alerts.lnk")); err != nil || args != "alerts" {
+	if args, err := shortcutArgs(filepath.Join(e.menuDir, "Decoyline alerts.lnk")); err != nil || args != "alerts" {
 		t.Errorf("the alerts shortcut runs aba with %q (%v), want \"alerts\"", args, err)
 	}
 	if args, _ := shortcutArgs(e.shortcut()); args != "" {
@@ -225,7 +225,7 @@ func TestRefreshAppAddsTheAlertsShortcutOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !exists(e.alertsShortcut()) {
-		t.Fatal("the update didn't add the ABA alerts shortcut")
+		t.Fatal("the update didn't add the Decoyline alerts shortcut")
 	}
 	if exists(e.shortcut()) {
 		t.Error("the update put back the main shortcut, which this install didn't have")
@@ -243,7 +243,7 @@ func TestRefreshAppAddsTheAlertsShortcutOnce(t *testing.T) {
 }
 
 func TestRefreshAppGivesAnOlderInstallItsEntry(t *testing.T) {
-	// An install from before ABA listed itself: the first update adds both.
+	// An install from before Decoyline listed itself: the first update adds both.
 	e := testEntry(t)
 	if err := e.refresh("v2.0.0"); err != nil {
 		t.Fatal(err)
@@ -277,13 +277,13 @@ func TestUnregisterAppRemovesBoth(t *testing.T) {
 	}
 }
 
-// ABA's notifications are named "ABA" with its gem: the key and the icon
+// Decoyline's notifications are named "Decoyline" with its gem: the key and the icon
 // next to aba.exe; unregister takes the key away. A failure is said, and
 // doesn't undo the rest.
 func TestRegisterToast(t *testing.T) {
 	e := testEntry(t)
-	e.toastKey = fmt.Sprintf(`Software\ABA-test-toast-%d`, os.Getpid())
-	e.linkKey = fmt.Sprintf(`Software\ABA-test-link-%d`, os.Getpid())
+	e.toastKey = fmt.Sprintf(`Software\Decoyline-test-toast-%d`, os.Getpid())
+	e.linkKey = fmt.Sprintf(`Software\Decoyline-test-link-%d`, os.Getpid())
 	e.app = filepath.Join(e.dir, "aba-app.exe")
 	t.Cleanup(func() {
 		registry.DeleteKey(e.root, e.toastKey)
@@ -320,7 +320,7 @@ func TestRegisterToast(t *testing.T) {
 	name, _, _ := k.GetStringValue("DisplayName")
 	icon, _, _ := k.GetStringValue("IconUri")
 	k.Close()
-	if name != "ABA" || icon != filepath.Join(e.dir, ToastIconName) {
+	if name != "Decoyline" || icon != filepath.Join(e.dir, ToastIconName) {
 		t.Errorf("DisplayName %q IconUri %q", name, icon)
 	}
 	if b, err := os.ReadFile(icon); err != nil || !bytes.Equal(b, toastIcon) {
@@ -339,7 +339,7 @@ func TestRegisterToast(t *testing.T) {
 	os.Remove(icon)
 	os.Mkdir(icon, 0o755)
 	err = e.register("v1.2.3")
-	if err == nil || !strings.Contains(err.Error(), "naming ABA's notifications") {
+	if err == nil || !strings.Contains(err.Error(), "naming Decoyline's notifications") {
 		t.Errorf("err = %v", err)
 	}
 	if !e.registered() {

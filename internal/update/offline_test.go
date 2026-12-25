@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/plainerr"
+	"decoyline/internal/plainerr"
 )
 
 // A signed release with no sockets, servers or actual programs.

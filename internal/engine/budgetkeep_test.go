@@ -8,16 +8,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // Re-check 2: a restart of the service gave every lineage a new look. The
-// counts and the allowances are kept on disk (ABA's data folder).
+// counts and the allowances are kept on disk (Decoyline's data folder).
 func TestBudgetSurvivesARestart(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "budget.json")
 	now := time.Now()
@@ -243,7 +243,7 @@ func TestSignedProgramUnderATerminalByAncestryIsHeld(t *testing.T) {
 	}
 }
 
-// Re-check 3: "a program ABA knows by name counts your bait files as one
+// Re-check 3: "a program Decoyline knows by name counts your bait files as one
 // unit" spared every known app (an editor, a chat app with a stealer
 // inside). Only a backup or a cloud drive keeping your folders.
 func TestOnlyBackupsAndDrivesCountYourFilesAsOne(t *testing.T) {

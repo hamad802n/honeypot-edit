@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
+	"decoyline/internal/netrec"
 )
 
 // startRecord is the record of which process started which: on Windows the

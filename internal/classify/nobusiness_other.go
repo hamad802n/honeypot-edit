@@ -2,7 +2,7 @@
 
 package classify
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+import "decoyline/internal/provenance"
 
 // byNoBusiness: on macOS and Linux a system program is judged by the whole
 // chain of programs behind its read (rules_<os>.go): one that a program

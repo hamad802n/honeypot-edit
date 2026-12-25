@@ -3,8 +3,8 @@ package service
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
 )
 
 // keepHidden makes the files of each bait hidden or shown, as you chose
@@ -13,7 +13,7 @@ import (
 // for the flag) and every health check (a put-back, a copy restored, a file
 // manager that cleared it). Only the service changes the flag on a planted
 // bait: the CLI never opens one. A bait that's no longer on your list, but
-// still planted, is shown again if ABA hid it. It reports whether it saved
+// still planted, is shown again if Decoyline hid it. It reports whether it saved
 // a change to the state.
 func (s *server) keepHidden(cfg *config.Config) (changed bool) {
 	if cfg == nil {

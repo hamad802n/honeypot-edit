@@ -8,7 +8,7 @@ import (
 
 // A read whose word comes after its reader has ended (macOS: eslogger's
 // events can trail the process by seconds) is the reader's, judged for the
-// program that made it by what ABA saw of it while it ran (exitedView), not
+// program that made it by what Decoyline saw of it while it ran (exitedView), not
 // put down to whatever started it. Before, the Mac's watcher handed such a
 // read to the nearest live ancestor (the shell that ran clamscan), and a
 // known scanner's last read became "Possible stealer" in the user's shell
@@ -17,7 +17,7 @@ import (
 // KnownReader reports whether the reader pid (started at ct, running
 // image), ended by the time its read of path is judged, is known for what
 // it is: a run of your scanner whose pass was on, or a program your rules
-// or ABA's own cover for that bait (a listed scanner, an answer you gave).
+// or Decoyline's own cover for that bait (a listed scanner, an answer you gave).
 // Then its late read is judged as its own and is quiet like its others.
 // why says which. Unknown (false): the watcher may fall back as before.
 func (e *Engine) KnownReader(pid uint32, ct int64, image, path string) (known bool, why string) {

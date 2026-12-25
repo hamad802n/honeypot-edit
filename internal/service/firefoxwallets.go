@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // ffWalletEvery: how often the prefs.js of the Firefox-family profiles are
@@ -58,14 +58,14 @@ func (s *server) firefoxPrefsStamp() string {
 
 // ffFoundFile keeps what the Firefox wallet guard found (wallet folders in
 // profiles, profiles kept outside their browser's folder) across a restart
-// of ABA, so that a line taken out of a profile's prefs.js while ABA was
+// of Decoyline, so that a line taken out of a profile's prefs.js while Decoyline was
 // off doesn't take its wallet's guard away either (baits: ffFound). In
-// ABA's own data folder, which only administrators can change; written
+// Decoyline's own data folder, which only administrators can change; written
 // 0600. Missing or damaged: nothing is taken back, and what's found from
 // then on is kept again.
 func ffFoundFile() string { return filepath.Join(paths.DataDir(), "firefox-found.json") }
 
-// ffFoundMax: a bigger file than this isn't ABA's.
+// ffFoundMax: a bigger file than this isn't Decoyline's.
 const ffFoundMax = 1 << 20
 
 func ffFoundLoad() { ffFoundLoadFrom(ffFoundFile()) }

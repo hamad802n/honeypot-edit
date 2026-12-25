@@ -13,18 +13,18 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/wintest"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/wintest"
 )
 
 // Issue #81: on a work or school PC, Chrome's first start after a version
 // update backs up every "Profile N" folder into User Data\Snapshots\<old
 // version>, the fake profile too (chrome/browser/downgrade/snapshot_manager.cc).
 
-var baitWritten = time.Date(2026, 6, 30, 16, 19, 34, 0, time.UTC) // ABA backdates its baits
+var baitWritten = time.Date(2026, 6, 30, 16, 19, 34, 0, time.UTC) // Decoyline backdates its baits
 
-// plantBait writes the fake profile's file at path as ABA left it.
+// plantBait writes the fake profile's file at path as Decoyline left it.
 func plantBait(t *testing.T, path string) {
 	t.Helper()
 	os.MkdirAll(filepath.Dir(path), 0o755)
@@ -119,7 +119,7 @@ func TestChromesUpdateSnapshotIsNoAlert(t *testing.T) {
 		t.Fatalf("Chrome's own update snapshot: alerts %v blocked %v suspended %v popups %v", f.saved, f.blocked, f.suspended, f.desktop)
 	}
 	if l := log(); !strings.Contains(l, `Snapshots\158.0.8127.89\Profile 23\Login Data`) || !strings.Contains(l, "first start after a version update") {
-		t.Fatalf("ABA's log should say why it let that read go:\n%s", l)
+		t.Fatalf("Decoyline's log should say why it let that read go:\n%s", l)
 	}
 }
 
@@ -266,8 +266,8 @@ func TestNotASnapshotStillAlerts(t *testing.T) {
 }
 
 // The copy may only be made a moment after word of the read comes (macOS
-// tells ABA of the open itself): while a snapshot is being taken (its folder
-// is there, new), ABA waits for it a little.
+// tells Decoyline of the open itself): while a snapshot is being taken (its folder
+// is there, new), Decoyline waits for it a little.
 func TestSnapshotCopyMadeJustAfter(t *testing.T) {
 	wintest.NeedsWindows(t, "file creation times (Wine keeps none of its own: it shows the time of last write)")
 	e, f, bait := updatedChrome(t)
@@ -284,7 +284,7 @@ func TestSnapshotCopyMadeJustAfter(t *testing.T) {
 }
 
 // A fresh snapshot folder whose copy never comes (made by whoever, to slow
-// ABA down): ABA waits snapshotWait at most, then alerts.
+// Decoyline down): Decoyline waits snapshotWait at most, then alerts.
 func TestSnapshotThatNeverComes(t *testing.T) {
 	e, f, bait := updatedChrome(t)
 	e.snapWait = snapshotWait
@@ -347,7 +347,7 @@ func TestNoSnapshotNoWait(t *testing.T) {
 }
 
 // M3: a Snapshots folder filled with fresh "version" folders (a few thousand
-// here; past baits.MaxSnapshotFolders ABA doesn't look at all) costs no time,
+// here; past baits.MaxSnapshotFolders Decoyline doesn't look at all) costs no time,
 // and the read is an alert.
 func TestSnapshotsFolderFilledUp(t *testing.T) {
 	e, f, bait := updatedChrome(t)

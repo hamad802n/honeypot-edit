@@ -15,8 +15,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // ratBaits are the stores remote-access trojans' password modules and
@@ -27,7 +27,7 @@ var ratBaits = map[string][]string{
 	"linux":   {"thunderbird", "remmina", "bitwarden"},
 }
 
-// ratLeftOut: an app that has no such store on that system, or none ABA can
+// ratLeftOut: an app that has no such store on that system, or none Decoyline can
 // fake safely (AnyDesk anywhere: it's run without installing, from
 // Downloads, and would read a decoy of its own).
 var ratLeftOut = map[string][]string{
@@ -268,7 +268,7 @@ func mremotengOpen(t *testing.T, v string) string {
 
 // The genuine Cyberduck retires its decoy on a Mac: Cyberduck 9.6 (2026-12)
 // is signed "Developer ID Application: David Kocher (G69SCX94XU)", not by
-// iterate's name, and ABA took it for a planted fake (test 2026-12-14: a
+// iterate's name, and Decoyline took it for a planted fake (test 2026-12-14: a
 // critical "Something tried to get a decoy retired"). Its team ID is the
 // one in the decoy's own Group Containers folder.
 func TestCyberduckSignerOnMac(t *testing.T) {

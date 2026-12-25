@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // scannerWorld: answeredWorld with "This is my scanner" said about a
@@ -58,7 +58,7 @@ func scannerWorldWith(t *testing.T, rule bool) (e *Engine, o *quitOps, scanner s
 	o.sigs[scanner] = sig
 	if runtime.GOOS == "windows" {
 		// (Started by Windows' service manager, as a scheduled scan is: a
-		// starter ABA can see and vouches for.)
+		// starter Decoyline can see and vouches for.)
 		o.anyParent = []procinfo.Ancestor{{PID: 600, CreateTime: 6000, Image: `C:\Windows\System32\services.exe`}}
 	}
 	env, code, maps := procEnviron, procCodeFiles, procCodeMaps
@@ -464,7 +464,7 @@ func TestScannerPassEndsWhenOtherCodeIsLoaded(t *testing.T) {
 
 // The classifier the engine builds is given what your scanner's check
 // needs: its environment, the code files (Windows) and what it has mapped
-// as code (macOS). Without them every scanner run is refused, quietly ("ABA
+// as code (macOS). Without them every scanner run is refused, quietly ("Decoyline
 // can't see the code it runs"), and the button stops working: a merge that
 // drops one of these from the classifier's setup in engine.go fails here,
 // by name.

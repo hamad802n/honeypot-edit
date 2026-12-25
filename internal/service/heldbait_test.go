@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/loopback"
+	"decoyline/internal/config"
+	"decoyline/internal/loopback"
 )
 
-// A bait kept open after a catch: ABA takes it back only from a program it
+// A bait kept open after a catch: Decoyline takes it back only from a program it
 // froze for that very bait; never from another program, nor one frozen for
 // something else, nor the system.
 func TestTakeBackOnlyFromWhatABAFrozeForThatBait(t *testing.T) {
@@ -43,7 +43,7 @@ func TestTakeBackOnlyFromWhatABAFrozeForThatBait(t *testing.T) {
 // The file server's opens of a bait: every one is closed; all from this PC
 // with a catch of that bait folds into the catch (no second alert);
 // anything else is an alert that names the account and the computer, never
-// "pid 4" or "ABA".
+// "pid 4" or "Decoyline".
 func TestServerOpensOfABait(t *testing.T) {
 	here := loopback.Holder{ID: 7, User: "bob", Here: true}
 	away := loopback.Holder{ID: 8, User: `WORKGROUP\eve`, From: []string{"192.168.1.77"}}
@@ -133,7 +133,7 @@ func TestWhichHandleIsTheBait(t *testing.T) {
 
 // The search indexer holding a bait a moment after a catch (test beta.22:
 // SearchProtocolHost read it in the same second as the caught certutil):
-// nothing of it is closed (it isn't what ABA froze for that bait), and it
+// nothing of it is closed (it isn't what Decoyline froze for that bait), and it
 // isn't named in a "held open" alert (a false alarm ordinary people would
 // see): a log line, and the guard comes back when it lets go. An unsigned
 // program holding a bait still is; the frozen reader still is its own.

@@ -22,23 +22,23 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/evtlog"
-	"github.com/vulnix0x4/a-better-antivirus/internal/instant"
-	"github.com/vulnix0x4/a-better-antivirus/internal/loopback"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/evtlog"
+	"decoyline/internal/instant"
+	"decoyline/internal/loopback"
+	"decoyline/internal/netguard"
+	"decoyline/internal/netrec"
+	"decoyline/internal/notify"
+	"decoyline/internal/paths"
+	"decoyline/internal/platform"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/recorder"
+	"decoyline/internal/safefile"
+	"decoyline/internal/svcctl"
+	"decoyline/internal/winsec"
 )
 
 // ResumeProvisional pins the verified reader's process object until its
@@ -97,7 +97,7 @@ func (h *handler) Execute(args []string, req <-chan svc.ChangeRequest, status ch
 	// (While it gets ready, Windows is told every few seconds that it is
 	// still starting and roughly how much longer, so a slow PC (an old disk,
 	// an antivirus scanning the files, a busy boot) is never taken for a
-	// hung one. Setup waits up to svcctl.StartWait, then says ABA is still
+	// hung one. Setup waits up to svcctl.StartWait, then says Decoyline is still
 	// starting; the limit here is well past that.)
 	beat := time.NewTicker(startBeat)
 	defer beat.Stop()
@@ -210,7 +210,7 @@ func (s *server) initWatchers() {
 	s.recDirs, s.recBusy, s.recCount = map[string]string{}, map[string]time.Time{}, recCounts{}
 	s.wave.Logf = s.log.Printf
 	s.initShedWatch()
-	// A bait's opener is held (its paused thread suspended) while ABA decides
+	// A bait's opener is held (its paused thread suspended) while Decoyline decides
 	// about it; a service that died meanwhile left it held: let go of it now.
 	instant.HeldRecord = filepath.Join(paths.DataDir(), "held-readers.txt")
 	if n, err := instant.ResumeLeftHeld(instant.HeldRecord); err != nil {
@@ -225,9 +225,9 @@ func (s *server) initWatchers() {
 		},
 		OnLook: s.onLook, Suspect: s.suspect, Logf: s.log.Printf, Wave: &s.wave, OnDone: s.openDone, OnLateWake: s.onLateWake, OnGone: s.onGone, OnCapped: s.onCapped,
 		OnStorm: func(pid uint32, n int) {
-			s.eng.NoteEvasion(pid, fmt.Sprintf("it runs %d threads, which slows down how fast ABA can tell who opened a bait: no program needs that many", n))
+			s.eng.NoteEvasion(pid, fmt.Sprintf("it runs %d threads, which slows down how fast Decoyline can tell who opened a bait: no program needs that many", n))
 		}}
-	// ABA's own look at a bait (the health check's tripwire check) lets
+	// Decoyline's own look at a bait (the health check's tripwire check) lets
 	// its guard go at once: see instant.Watcher.Own.
 	baits.OwnOpen = s.watch.Own
 	s.watch.InspectAudit = winsec.EnablePrivilege(winsec.SeSecurityPrivilege) == nil
@@ -309,7 +309,7 @@ func (s *server) openDone(d instant.Done) {
 	for _, pid := range d.PIDs {
 		img := ""
 		if pid == uint32(os.Getpid()) {
-			img = "ABA's service"
+			img = "Decoyline's service"
 		} else if p, err := procinfo.ImagePath(pid); err == nil {
 			img = p
 		} else if _, p := s.StartOf(pid, time.Now()); p != "" {
@@ -389,10 +389,10 @@ func (s *server) resolve(oa *detect.Access) bool { return s.lateAlias(oa) }
 // startWatching starts listening to the Security log for bait accesses and
 // hands them to the service's workers. (The oplock guards are armed by guard.)
 func (s *server) startWatching(ctx context.Context) {
-	// ABA's own name for the firewall, learnt now, not when cutting the
+	// Decoyline's own name for the firewall, learnt now, not when cutting the
 	// network (see netguard.PrepareSelf).
 	if err := netguard.PrepareSelf(s.selfExe); err != nil {
-		s.log.Printf("ABA's own firewall name (for its alerts to get out of an isolated PC): %v (asked again when isolating)", err)
+		s.log.Printf("Decoyline's own firewall name (for its alerts to get out of an isolated PC): %v (asked again when isolating)", err)
 	}
 	events := make(chan string, 1024)
 	go s.subscribeLoop(ctx, events)
@@ -415,7 +415,7 @@ func (s *server) heard(ctx context.Context, x string) {
 	if err != nil {
 		return
 	}
-	// The file as ABA keeps it: Windows logs the name it was opened by, and
+	// The file as Decoyline keeps it: Windows logs the name it was opened by, and
 	// LOGIND~1 is "Login Data" (an 8.3 short name, any part of the path).
 	// Every watch below compares long forms (baits, real stores, the
 	// recorder's folders).
@@ -507,7 +507,7 @@ func (s *server) recordAudit(oa *evtlog.ObjectAccess) bool {
 		dir = strings.ToLower(filepath.Dir(p))
 	}
 	if oa.ProcessID == uint32(os.Getpid()) {
-		return true // ABA's own background check comparing a copy with the real file
+		return true // Decoyline's own background check comparing a copy with the real file
 	}
 	s.mu.Lock()
 	busy := s.recCount.note(dir, oa.ProcessName, time.Now())
@@ -576,7 +576,7 @@ func (s *server) indexStores(stores []baits.Store, now time.Time) {
 // renamed first (Windows' audit rule moves with the file, so the read is
 // logged by the new name). Its identity says (storeids.go); the event is
 // then about the real file, and the name used is kept as the alias. Only
-// audited files get here (hardly any on a PC have ABA's rule but baits and
+// audited files get here (hardly any on a PC have Decoyline's rule but baits and
 // the stores), and a name found to be none of them isn't asked about again
 // for a moment, so this costs nothing on the usual open. Asked the safe way
 // (attributes only, through no link to anywhere but a local folder) and
@@ -644,14 +644,14 @@ func (s *server) tooBusy(dir, who string) {
 	s.log.Printf("flight recorder: %s logged %d opens within an hour (by %s, among others); not watched for a day", path, recBudget, who)
 	for _, st := range s.rec.Stores() {
 		if paths.Under(path, st.Root) || paths.Same(path, st.Root) {
-			s.rec.NotWatching(st.ID, time.Now(), "Windows was logging too many opens of it ("+filepath.Base(who)+" opens it all the time), so ABA stopped watching "+path+" for a day, to keep the Security log for the baits")
+			s.rec.NotWatching(st.ID, time.Now(), "Windows was logging too many opens of it ("+filepath.Base(who)+" opens it all the time), so Decoyline stopped watching "+path+" for a day, to keep the Security log for the baits")
 		}
 	}
 }
 
 // recFlooded: a program nothing vouches for opened a real store's folder
 // recBudget times within an hour. The folder stays watched (a program like
-// that switching the watch off would blind ABA exactly where it matters);
+// that switching the watch off would blind Decoyline exactly where it matters);
 // the program is marked, so a bait it touches is a catch whatever it is
 // otherwise, and the person is told, once a day per program.
 func (s *server) recFlooded(dir string, pid uint32, who string) {
@@ -676,7 +676,7 @@ func (s *server) recFlooded(dir string, pid uint32, who string) {
 		return
 	}
 	s.eng.SystemAlert(alerts.KindTamper, config.TierWarn, "A program keeps opening where an app keeps your passwords",
-		fmt.Sprintf("%s (pid %d) opened files in %s %d times within an hour. Nothing vouches for it (it isn't signed). ABA keeps watching the folder, and if this program touches a bait it's stopped at once. If you don't know it, look at it.", who, pid, path, recBudget), nil)
+		fmt.Sprintf("%s (pid %d) opened files in %s %d times within an hour. Nothing vouches for it (it isn't signed). Decoyline keeps watching the folder, and if this program touches a bait it's stopped at once. If you don't know it, look at it.", who, pid, path, recBudget), nil)
 }
 
 // watchStores puts the flight recorder's audit rule on every folder the real
@@ -693,7 +693,7 @@ func (s *server) watchStores(stores []baits.Store) (why, gap map[string]string) 
 	if err != nil || state == nil || cfg == nil {
 		why = map[string]string{}
 		for _, store := range stores {
-			why[store.ID] = "ABA couldn't check the protected accounts for this folder"
+			why[store.ID] = "Decoyline couldn't check the protected accounts for this folder"
 		}
 		s.log.Printf("flight recorder: couldn't load audit rule ownership: %v", err)
 		s.mu.Lock()
@@ -759,7 +759,7 @@ func (s *server) indexBaitFiles(st *config.State) {
 			live[strings.ToLower(f.Path)] = true
 			// (Its identity through no link; else through links to other
 			// local folders on the way (a profile moved by a junction), and
-			// then only if the file there is the one ABA wrote, as far as its
+			// then only if the file there is the one Decoyline wrote, as far as its
 			// size and backdated time say: a folder linked to one holding a
 			// hard link to something else mustn't make that a bait. Never
 			// through a link in the bait's own place.)
@@ -823,7 +823,7 @@ func (s *server) formerCopies(path string) []formerCopy {
 		where, exists, err := paths.WhereIs(id, path)
 		if err != nil {
 			s.log.Printf("bait %s: where its former file went: %v", path, err)
-			exists, where = true, "(somewhere ABA couldn't look)"
+			exists, where = true, "(somewhere Decoyline couldn't look)"
 		}
 		out = append(out, formerCopy{id: id, where: where, exists: exists})
 	}
@@ -834,7 +834,7 @@ func (s *server) formerCopies(path string) []formerCopy {
 //
 // Windows logs the name a file was opened by. A hard link is a second name
 // for the same file: anything running as you can make one to a bait, read the
-// bait through it, and the event shows a path ABA has never heard of. The
+// bait through it, and the event shows a path Decoyline has never heard of. The
 // audit rule and the file are the same though, so the file's identity gives
 // it away. (Hardly anything else on a PC has audit rules, so this runs rarely.)
 //
@@ -994,7 +994,7 @@ func (s *server) auditOn(startup bool) error {
 	if changed && !startup {
 		s.log.Printf("file auditing was switched off: turned back on")
 		s.eng.SystemAlert(alerts.KindAuditDisabled, config.TierWarn, "File auditing was switched off",
-			"Something turned off Windows file auditing, which blinds ABA. It has been turned back on. Malware with admin rights does this; so do some 'optimizer' tools.", nil)
+			"Something turned off Windows file auditing, which blinds Decoyline. It has been turned back on. Malware with admin rights does this; so do some 'optimizer' tools.", nil)
 	}
 	return nil
 }
@@ -1010,7 +1010,7 @@ func (s *server) watchAudit(done <-chan struct{}) {
 }
 
 // linkCheck: in the health check, whether another program registered its own
-// handler for the link ABA's notification buttons open. Shown notifications
+// handler for the link Decoyline's notification buttons open. Shown notifications
 // already leave their buttons out while it's there (notify.lookHere); this
 // tells the person, once a change, since only a program running as them puts
 // one there. Nothing is deleted (see notify.LinkTakenOver).
@@ -1021,14 +1021,14 @@ func (s *server) linkCheck() {
 	}
 	s.linkSaid = who
 	if who == "" {
-		s.log.Printf("ABA's notification buttons are ABA's again")
+		s.log.Printf("Decoyline's notification buttons are Decoyline's again")
 		return
 	}
-	s.log.Printf("another program registered its own handler for ABA's notification buttons (%s): buttons left out", who)
-	s.eng.SystemAlert(alerts.KindTamper, config.TierWarn, "Another program tried to take over ABA's notification buttons",
-		"A program running as you registered itself to receive the clicks on ABA's notification buttons. ABA's notifications "+
-			"now come without buttons; open ABA's app to answer an alert. If an admin prompt appears that you didn't start "+
-			"in ABA's app, say No.", nil)
+	s.log.Printf("another program registered its own handler for Decoyline's notification buttons (%s): buttons left out", who)
+	s.eng.SystemAlert(alerts.KindTamper, config.TierWarn, "Another program tried to take over Decoyline's notification buttons",
+		"A program running as you registered itself to receive the clicks on Decoyline's notification buttons. Decoyline's notifications "+
+			"now come without buttons; open Decoyline's app to answer an alert. If an admin prompt appears that you didn't start "+
+			"in Decoyline's app, say No.", nil)
 }
 
 // onOpen gets the program(s) that just opened a bait, identified precisely by
@@ -1124,7 +1124,7 @@ func (s *server) onGhost(path string, at time.Time, intent instant.Intent, pids 
 }
 
 // onHeld: programs keep a bait open a moment after it was read (pids;
-// 4: the file server). ABA takes the bait back from a program it froze
+// 4: the file server). Decoyline takes the bait back from a program it froze
 // for that bait, and from the file server (heldbait.go). Only for a bait.
 func (s *server) onHeld(path string, pids []uint32, shareSeen bool) bool {
 	if _, ok := s.isBait(path); !ok {
@@ -1157,7 +1157,7 @@ func (s *server) onHeld(path string, pids []uint32, shareSeen bool) bool {
 	if server && st != nil {
 		// A program reading it through this PC's own share holds it by
 		// the share's name (\\localhost\C$\…), and the file server holds
-		// the file for it: the programs ABA froze for this bait are asked
+		// the file for it: the programs Decoyline froze for this bait are asked
 		// too, and their handle closed first (closing only the server's
 		// open, the test saw the reader's handle go on reading).
 		for _, f := range st.Frozen {
@@ -1178,7 +1178,7 @@ func (s *server) onHeld(path string, pids []uint32, shareSeen bool) bool {
 		tk, err := procinfo.CloseFiles(pid, func(f procinfo.FileHandle) bool {
 			return isBaitHandle(f.Name, f.ID, path, id, idOK, local, paths.Same)
 		})
-		s.log.Printf("instant: %s: closed %d open handle(s) of it in pid %d, which ABA froze for it (%d with a stand-in to NUL in its place; err %v)", path, tk.Closed, pid, tk.StandIns, err)
+		s.log.Printf("instant: %s: closed %d open handle(s) of it in pid %d, which Decoyline froze for it (%d with a stand-in to NUL in its place; err %v)", path, tk.Closed, pid, tk.StandIns, err)
 		if tk.Closed == 0 {
 			for i, f := range tk.Files {
 				if i == 8 {
@@ -1197,7 +1197,7 @@ func (s *server) onHeld(path string, pids []uint32, shareSeen bool) bool {
 }
 
 // takeFromServer closes the file server's opens of the bait at path, and
-// says whose they were: in the catch's log line when ABA caught a read of
+// says whose they were: in the catch's log line when Decoyline caught a read of
 // that bait from this PC, otherwise in an alert of its own.
 func (s *server) takeFromServer(path string, st *config.State, alertBaits func(string) []string) bool {
 	opens, err := loopback.ServerOpens(path)
@@ -1231,7 +1231,7 @@ func (s *server) takeFromServer(path string, st *config.State, alertBaits func(s
 	s.log.Printf("instant: %s: shared file check after close: verified=%t original=%d new=%d err=%v", path, check.verified, check.stillOpen, check.newOpen, check.err)
 	switch {
 	case c.fold != "":
-		s.log.Printf("instant: %s: the file server kept it open for the reader ABA caught through this %s's own share (alert %s, %s): closed %d server open(s); checking the guard", path, platform.PC, alerts.ShortID(c.fold), shareWho(hs), closed)
+		s.log.Printf("instant: %s: the file server kept it open for the reader Decoyline caught through this %s's own share (alert %s, %s): closed %d server open(s); checking the guard", path, platform.PC, alerts.ShortID(c.fold), shareWho(hs), closed)
 	case c.alert && s.once("share|"+strings.ToLower(path)+"|"+c.who, time.Minute):
 		name := filepath.Base(path)
 		if bid, ok := s.eng.IsBait(path); ok && st != nil && st.Baits[bid] != nil {
@@ -1283,9 +1283,9 @@ func (s *server) onBlocked(path string, pids []uint32) {
 			if id, ok := s.eng.IsBait(path); ok && st != nil && st.Baits[id] != nil {
 				name = st.Baits[id].Name
 			}
-			s.log.Printf("instant: %s can't be guarded again: %v, frozen by ABA, still has it open and it couldn't be taken back; until that ends, another read of it is heard only through the event log", path, stuck)
+			s.log.Printf("instant: %s can't be guarded again: %v, frozen by Decoyline, still has it open and it couldn't be taken back; until that ends, another read of it is heard only through the event log", path, stuck)
 			s.eng.SystemAlert(alerts.KindTamper, config.TierWarn, "A bait can't be guarded again: "+name,
-				strings.Join(stuck, ", ")+", probably what ABA froze when it read this bait, still has it open, and ABA couldn't take it back (Windows refused to close it). Until it's ended, another program reading this bait is caught through Windows' event log a second or two later, not at once, and a read through a network share isn't caught at all. Ending it (Kill on its alert) puts the guard back.",
+				strings.Join(stuck, ", ")+", probably what Decoyline froze when it read this bait, still has it open, and Decoyline couldn't take it back (Windows refused to close it). Until it's ended, another program reading this bait is caught through Windows' event log a second or two later, not at once, and a read through a network share isn't caught at all. Ending it (Kill on its alert) puts the guard back.",
 				[]alerts.BaitHit{{Name: name, Path: path, Access: "held open", Time: time.Now()}})
 		}
 		return
@@ -1325,7 +1325,7 @@ func (s *server) onBlocked(path string, pids []uint32) {
 		later = " A read through a network share isn't in Windows' event log either, so while it's held, reading it that way isn't caught."
 	}
 	s.eng.SystemAlert(alerts.KindTamper, config.TierWarn, "A bait is being held open: "+name,
-		strings.Join(who, ", ")+" keeps this bait open, so ABA can't guard it for instant freeze."+later+" Holding a bait open like this is one way to weaken ABA.",
+		strings.Join(who, ", ")+" keeps this bait open, so Decoyline can't guard it for instant freeze."+later+" Holding a bait open like this is one way to weaken Decoyline.",
 		[]alerts.BaitHit{{Name: name, Path: path, Access: "held open", Time: time.Now()}})
 }
 
@@ -1345,11 +1345,11 @@ func (s *server) watchHealth(add func(name string, ok bool, detail string, lasti
 	if since, _ := s.logDown.get(); !since.IsZero() {
 		// (One fixed sentence: the app says it in your language. When is in
 		// the service log and the alert.)
-		add("Watching baits", false, "the bait watch is down: something stopped Windows' Event Log, and ABA is starting it again. Until it's back, only ABA's instant guard and fast watch see a program open a bait")
+		add("Watching baits", false, "the bait watch is down: something stopped Windows' Event Log, and Decoyline is starting it again. Until it's back, only Decoyline's instant guard and fast watch see a program open a bait")
 		return
 	}
 	if !listening {
-		add("Watching baits", false, "ABA isn't receiving Security log events. It will retry automatically.")
+		add("Watching baits", false, "Decoyline isn't receiving Security log events. It will retry automatically.")
 	}
 	// The system's own process events (what a caught program started is
 	// checked against them): said when they aren't read, and why.
@@ -1362,18 +1362,18 @@ func (s *server) watchHealth(add func(name string, ok bool, detail string, lasti
 	}
 }
 
-// isolate cuts the PC off (netguard.Isolate), saying so when ABA's own
+// isolate cuts the PC off (netguard.Isolate), saying so when Decoyline's own
 // alerts couldn't be let out.
 func (s *server) isolate() error {
 	err := netguard.Isolate(s.selfExe)
 	if e := netguard.SelfPermitted(); err == nil && e != nil {
-		s.log.Printf("isolated, but without ABA's own exception (%v): notifications cannot be sent until the network is back", e)
+		s.log.Printf("isolated, but without Decoyline's own exception (%v): notifications cannot be sent until the network is back", e)
 	}
 	return err
 }
 
 // baitPathID is the identity of the bait at path: through no link, else
-// the one indexBaitFiles recorded for it (checked against what ABA wrote).
+// the one indexBaitFiles recorded for it (checked against what Decoyline wrote).
 func (s *server) baitPathID(path string) (string, bool) {
 	if id, ok := safefile.ID(path); ok {
 		return id, true
@@ -1419,7 +1419,7 @@ func (s *server) waitingHealth(cfg *config.Config, st *config.State) (bool, stri
 // securityQuery is what the service reads from the Security log: bait
 // reads (4663), and the admin prompt traps' events. Refused handle
 // requests (4656 with the "Audit Failure" keyword) are only those the
-// look-alike folder logs: nothing else ABA makes logs failures.
+// look-alike folder logs: nothing else Decoyline makes logs failures.
 const securityQuery = "*[System[EventID=1102 or EventID=4663 or EventID=4657 or EventID=4698 or EventID=4699 or (EventID=4656 and band(Keywords,4503599627370496))]]"
 
 // processUnchecked is the Home line for a record of program starts that
@@ -1432,15 +1432,15 @@ const processUnchecked = "running; whether it still gets program starts cannot b
 func processCheckWords(why string) string {
 	switch why {
 	case "Windows' limit of such recordings is reached (other tools, such as performance or security tools, use them all)":
-		return "not running: Windows' limit of such recordings is reached (other tools, such as performance or security tools, use them all). After a catch, programs it started earlier are named, not frozen. ABA keeps trying"
+		return "not running: Windows' limit of such recordings is reached (other tools, such as performance or security tools, use them all). After a catch, programs it started earlier are named, not frozen. Decoyline keeps trying"
 	case "Windows refused it":
-		return "not running: Windows refused it. After a catch, programs it started earlier are named, not frozen. ABA keeps trying"
+		return "not running: Windows refused it. After a catch, programs it started earlier are named, not frozen. Decoyline keeps trying"
 	case "another recording has its name":
-		return "not running: another recording has its name. After a catch, programs it started earlier are named, not frozen. ABA keeps trying"
+		return "not running: another recording has its name. After a catch, programs it started earlier are named, not frozen. Decoyline keeps trying"
 	case "something stopped it":
-		return "not running: something stopped it. After a catch, programs it started earlier are named, not frozen. ABA keeps trying"
+		return "not running: something stopped it. After a catch, programs it started earlier are named, not frozen. Decoyline keeps trying"
 	case "it stopped":
-		return "not running: it stopped. After a catch, programs it started earlier are named, not frozen. ABA keeps trying"
+		return "not running: it stopped. After a catch, programs it started earlier are named, not frozen. Decoyline keeps trying"
 	}
-	return "not running: it couldn't start. After a catch, programs it started earlier are named, not frozen. ABA keeps trying"
+	return "not running: it couldn't start. After a catch, programs it started earlier are named, not frozen. Decoyline keeps trying"
 }

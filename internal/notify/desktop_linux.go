@@ -14,7 +14,7 @@ package notify
 //
 // D-Bus is spoken with github.com/godbus/dbus, the pure-Go implementation the
 // Go container and systemd tooling uses: the wire protocol and its
-// authentication are easy to get subtly wrong by hand, and ABA builds
+// authentication are easy to get subtly wrong by hand, and Decoyline builds
 // without cgo.
 
 import (
@@ -31,17 +31,17 @@ import (
 
 	"github.com/godbus/dbus/v5"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/adminprompt"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/adminprompt"
+	"decoyline/internal/paths"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"decoyline/internal/alerts"
 )
 
 const (
 	notifyName  = "org.freedesktop.Notifications"
 	notifyPath  = "/org/freedesktop/Notifications"
 	notifyIface = "org.freedesktop.Notifications"
-	appName     = "A Better Antivirus"
+	appName     = "Decoyline"
 )
 
 var (
@@ -114,10 +114,10 @@ func (d *desktop) notify(replaces uint32, icon, title, body string, actions []st
 	if len(actions) > 0 {
 		hints["resident"] = dbus.MakeVariant(true)
 	}
-	// ABA's own icon where the app is installed, so the desktop shows it as
-	// ABA's: GNOME puts it beside "A Better Antivirus" at the top. Never the
+	// Decoyline's own icon where the app is installed, so the desktop shows it as
+	// Decoyline's: GNOME puts it beside "Decoyline" at the top. Never the
 	// desktop-entry hint: GNOME 46 (Ubuntu 24.04) silently drops every
-	// notification that names an installed app's entry, not only ABA's
+	// notification that names an installed app's entry, not only Decoyline's
 	// (checked with notify-send and Nautilus's, the Terminal's), while the
 	// same notification with an icon file shows.
 	if _, err := os.Stat(paths.AppIcon()); err == nil {
@@ -366,8 +366,8 @@ func RunElevated(exe string, args ...string) error {
 		}
 	}
 	if d, derr := openDesktop(); derr == nil {
-		d.show(0, "dialog-warning", "ABA: that needs administrator rights",
-			"ABA couldn't ask for them here ("+err.Error()+"). In a terminal, run:\n"+typed, nil, 1, 0)
+		d.show(0, "dialog-warning", "Decoyline: that needs administrator rights",
+			"Decoyline couldn't ask for them here ("+err.Error()+"). In a terminal, run:\n"+typed, nil, 1, 0)
 		d.conn.Close()
 	}
 	return err

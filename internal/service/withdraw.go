@@ -12,15 +12,15 @@ package service
 // rather than at the popups' own next look.
 //
 // A newer alert still waiting keeps its notification; one that only told
-// (no tag) is never taken down; nor is anything about ABA itself.
+// (no tag) is never taken down; nor is anything about Decoyline itself.
 
 import (
 	"encoding/json"
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"decoyline/internal/notify"
+	"decoyline/internal/session"
 )
 
 // noteCheckEvery is how often the alerts with a notification up are

@@ -23,7 +23,7 @@ func file() string {
 	if runtime.GOOS == "darwin" {
 		dir = "Library/Application Support"
 	}
-	return filepath.Join(u.HomeDir, dir, "ABA", "streamer.json")
+	return filepath.Join(u.HomeDir, dir, "Decoyline", "streamer.json")
 }
 
 // Load is the person's setting (off when there's none, or it isn't a small

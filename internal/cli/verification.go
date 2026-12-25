@@ -9,11 +9,11 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/engine"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
 // All three tests share pending-test.json. Reserve the slot under the

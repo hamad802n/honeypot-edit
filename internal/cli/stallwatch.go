@@ -6,7 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/stallwatch"
+	"decoyline/internal/stallwatch"
 )
 
 // stallWatchCmd is the service's outside stall watch (package stallwatch):

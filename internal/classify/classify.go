@@ -19,13 +19,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/untrusted"
+	"decoyline/internal/config"
+	"decoyline/internal/hosted"
+	"decoyline/internal/paths"
+	"decoyline/internal/platform"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/untrusted"
 )
 
 // Bait is what the classifier needs to know about the touched bait.
@@ -50,8 +50,8 @@ type Bait struct {
 	Unadopted bool
 	SharedSDK bool // read by a vendor SDK's default credential lookup (see baits.Spec)
 	// Secret is what kind of secret the bait stands for (SecretOf; "" for
-	// one of no kind ABA knows), Path the file of it that was opened: what
-	// a program of a kind ABA knows is weighed against (see readers.go).
+	// one of no kind Decoyline knows), Path the file of it that was opened: what
+	// a program of a kind Decoyline knows is weighed against (see readers.go).
 	Secret string
 	Path   string
 }
@@ -87,21 +87,21 @@ type Verdict struct {
 	StartedBy    string `json:"startedBy,omitempty"`
 	StartedWhere string `json:"startedWhere,omitempty"`
 	// Agent names the coding agent behind the read (Claude Code, Cursor…),
-	// when it's one ABA trusts (see agents.go).
+	// when it's one Decoyline trusts (see agents.go).
 	Agent string `json:"agent,omitempty"`
 	// AgentScoped names the coding agent whose trust didn't cover this read
 	// (agentScope: judged like any program's): still that agent's read, so
 	// counted under the agent's own lineage, never the terminals'.
 	AgentScoped string `json:"-"`
 	// NoStop: never freeze, kill or cut off the program, at any protection
-	// level, whatever the response for its tier says. ABA only notes the
+	// level, whatever the response for its tier says. Decoyline only notes the
 	// read (or, for a warning, tells you). Set for a coding agent at work;
 	// a verdict that something else turns critical (a sweep the agent isn't
 	// exempt from, a trick) is a new verdict without it.
 	NoStop bool `json:"noStop,omitempty"`
 	// Privilege names the way around the administrator prompt the reader
 	// got its rights by ("fodhelper.exe", "CMSTPLUA"…; see
-	// Classifier.ElevatedByTrick): it gets none of the passes ABA gives an
+	// Classifier.ElevatedByTrick): it gets none of the passes Decoyline gives an
 	// administrator's own programs. Set with Evasion.
 	Privilege string `json:"elevation,omitempty"`
 	// FakedParent is the program a program nobody vouches for made the
@@ -111,7 +111,7 @@ type Verdict struct {
 	FakedBy     string `json:"fakedBy,omitempty"` // the program that really started it, by file name
 	// Typed: run from a terminal someone types into (a command you may
 	// have typed yourself). On a Mac the tool typed (cat) is often done
-	// before ABA hears of it, and the read is put down to the shell it
+	// before Decoyline hears of it, and the read is put down to the shell it
 	// ran in (Process.Opener names the tool): the alert's words name the
 	// tool then, not the shell (alerts.ShownName).
 	Typed bool `json:"typed,omitempty"`
@@ -131,14 +131,14 @@ type Verdict struct {
 	// ExitedStarter: critical because of the program that started the
 	// reader (an unsigned program in your folders that had a system tool,
 	// a runtime or Git's cat read the bait for it), which had exited: found
-	// in ABA's record of process starts, not among the running programs.
+	// in Decoyline's record of process starts, not among the running programs.
 	// Its PID then (perhaps someone else's by now), its file, and when it
 	// started where the record knows. When the reader is gone too, the
 	// engine makes this the caught program and the reader what it opened
 	// the bait with (alerts.Process.Opener). Not saved.
 	ExitedStarter *procinfo.Ancestor `json:"-"`
 	// UnseenStarter: critical because the program that started the reader
-	// quit before ABA could see which it was (Linux: see takenOver).
+	// quit before Decoyline could see which it was (Linux: see takenOver).
 	UnseenStarter *UnseenStarter `json:"unseenStarter,omitempty"`
 	// Starter: the same, for a starter still running (its PID and when it
 	// started): critical because of the program that had the reader (a
@@ -158,7 +158,7 @@ type Verdict struct {
 	// language.
 	Copied *CopyMark `json:"copied,omitempty"`
 	// AgentSearch: a warning, not a freeze, about a coding agent's own broad
-	// search that reached one of ABA's trap documents outside a project:
+	// search that reached one of Decoyline's trap documents outside a project:
 	// the engine ends that one search command (never the agent) and counts
 	// it; another such search by the same agent session soon after is
 	// critical (classify's agentsearch.go, engine's agentsearch.go).
@@ -169,7 +169,7 @@ type Verdict struct {
 	// Lineage is what the engine's budget counted the read under (in
 	// memory only; BudgetMark has it for a held read).
 	Lineage string `json:"-"`
-	// Reader is what people call the program ("Notepad"), when ABA knows
+	// Reader is what people call the program ("Notepad"), when Decoyline knows
 	// what kind of program it is (see readers.go).
 	Reader string `json:"reader,omitempty"`
 	// ReaderKeeps: that known program is a backup or a cloud drive keeping
@@ -193,10 +193,10 @@ type Verdict struct {
 	// Yours: you opened the bait yourself (from the desktop's file
 	// manager, in the program it opens such files in): only noted.
 	Yours bool `json:"yours,omitempty"`
-	// Unusual: a program ABA knows the kind of opened a kind of secret it
+	// Unusual: a program Decoyline knows the kind of opened a kind of secret it
 	// never has a reason to (Notepad and Chrome's saved passwords).
 	Unusual bool `json:"unusual,omitempty"`
-	// Blocked: the program is on ABA's blocklist (the person said "Not
+	// Blocked: the program is on Decoyline's blocklist (the person said "Not
 	// mine" to it, see the alert): critical whatever it is, frozen
 	// at once. HighAlert: only for a while (a normal program something
 	// ran inside of).
@@ -215,7 +215,7 @@ type Verdict struct {
 	// (Kind "direct": still a warning, told about again). See the
 	// engine's strike.go.
 	Strike *StrikeMark `json:"strike,omitempty"`
-	// Honey: it looked up one of the made-up servers only ABA's decoys
+	// Honey: it looked up one of the made-up servers only Decoyline's decoys
 	// name (see the engine's honey.go).
 	Honey *HoneyMark `json:"honey,omitempty"`
 	// Remote: critical because it was opened while someone was connected
@@ -241,7 +241,7 @@ type Verdict struct {
 	// LetRun: a run you let go on that has now done something of another
 	// kind (see LetRunMark). nil: none.
 	LetRun *LetRunMark `json:"letRun,omitempty"`
-	// Known: critical because the fingerprint lookup ABA made after an
+	// Known: critical because the fingerprint lookup Decoyline made after an
 	// earlier catch of the same file says it's known malware (see
 	// Classifier.Known): the source's words.
 	Known string `json:"known,omitempty"`
@@ -412,7 +412,7 @@ type Starter struct {
 	// Typed: run from a terminal someone types into.
 	Typed bool
 	// Trusted says why nothing is to be done about it, when that's for
-	// reasons other than its tier: your rule, a coding agent ABA trusts.
+	// reasons other than its tier: your rule, a coding agent Decoyline trusts.
 	Trusted string
 	// Culprit is the process in the chain nobody vouches for (critical).
 	Culprit procinfo.Ancestor
@@ -447,8 +447,8 @@ type RealMark struct {
 	Dev    string        `json:"dev,omitempty"`
 	Within time.Duration `json:"within,omitempty"`
 	From   string        `json:"from,omitempty"`
-	// Gone: it had already finished when ABA saw the reads (named from
-	// ABA's record of program starts): what's frozen is what started it.
+	// Gone: it had already finished when Decoyline saw the reads (named from
+	// Decoyline's record of program starts): what's frozen is what started it.
 	Gone bool `json:"gone,omitempty"`
 }
 
@@ -553,7 +553,7 @@ type Classifier struct {
 	StarterOf func(pid uint32, image string) string
 	// StarterCmdOf is that starter's own command line, as it was started
 	// ("" not known); SentHosts where pid (and what it started) connected
-	// since it started, as ABA's network record saw it (known false: the
+	// since it started, as Decoyline's network record saw it (known false: the
 	// record can't say). For the same rules; nil: not known.
 	StarterCmdOf func(pid uint32, image string) string
 	SentHosts    func(pid uint32) (hosts []string, known bool)
@@ -570,7 +570,7 @@ type Classifier struct {
 	// known): for a rule kept for the rest of one run (IgnoreRule.Run).
 	StartOf func(pid uint32) int64
 	// Ancestors lists the processes that started pid, parent first: those
-	// still running, and those that have exited (Exited set) where ABA's
+	// still running, and those that have exited (Exited set) where Decoyline's
 	// record of what started what is sure of them; the list ends where
 	// it isn't (never a process whose PID was someone else's). Verify checks a file's
 	// signature (bounded and cached by the caller). Together they say who
@@ -578,7 +578,7 @@ type Classifier struct {
 	// looked at.
 	Ancestors func(pid uint32) []procinfo.Ancestor
 	// StartsUnchecked says the kernel's own record of process starts
-	// isn't running (Windows), so a starter only ABA's record's start
+	// isn't running (Windows), so a starter only Decoyline's record's start
 	// reports name couldn't be checked (procinfo.ReportOnly). nil: not
 	// known.
 	StartsUnchecked func() bool
@@ -613,7 +613,7 @@ type Classifier struct {
 	// elevation_windows.go). Nil: not looked at.
 	Elevated func(pid uint32) bool
 	// Armed names who wrote to one of the registry's hijack points (by
-	// HijackPoint ID) lately ("" if no one ABA saw), for the alert about
+	// HijackPoint ID) lately ("" if no one Decoyline saw), for the alert about
 	// what got its rights through it. TaskBorn reports whether the
 	// scheduled task that starts image with cmdline was made by a stealer
 	// at work, and says by whom (see TaskCreator). Either nil: not known.
@@ -628,8 +628,8 @@ type Classifier struct {
 	// a signed runtime is where it sits (see carried_windows.go). Nil: not
 	// looked at.
 	Born func(path string) time.Time
-	// Exited is the reader being judged, when it had exited before ABA
-	// looked and ABA's record of process starts knows which process it
+	// Exited is the reader being judged, when it had exited before Decoyline
+	// looked and Decoyline's record of process starts knows which process it
 	// was (0: none). The engine sets it on a copy made for that one
 	// decision, whose Ancestors come from that record: nothing is read off
 	// its PID, perhaps someone else's by now (its command line), and the
@@ -691,7 +691,7 @@ func (c *Classifier) SweepExempt(image string, pid uint32, sig *provenance.Resul
 			return true // (a scan, while it is one: scanner.go)
 		}
 	}
-	// A backup, sync or antivirus tool ABA knows, checked to be the genuine
+	// A backup, sync or antivirus tool Decoyline knows, checked to be the genuine
 	// one (by its signature and where it's installed: see readers.go).
 	return sig != nil && c.readerOf(image, pid, sig).kind == readerBackup
 }
@@ -734,7 +734,7 @@ func (c *Classifier) SweepVouched(image string, pid uint32, sig *provenance.Resu
 // started it: a command typed at a terminal and a coding agent's reads
 // aren't exempt here (the engine's budget gives them one look, as anyone).
 // What reads everything as its job stays exempt: the system's own
-// services, a security scanner, a backup, sync or file manager ABA knows
+// services, a security scanner, a backup, sync or file manager Decoyline knows
 // (checked to be the genuine one), and your rules.
 func (c *Classifier) BudgetExempt(image string, pid uint32, sig *provenance.Result) bool {
 	signer := ""
@@ -853,7 +853,7 @@ var securityVendors = map[string]string{
 // SecurityVendor is the security company (antivirus maker) that sig is a
 // valid signature of, by name ("" if none), going by the signer's exact
 // name (case and spacing aside). It's for telling people, so they can
-// judge a catch: ABA never trusts anything for it. (A certificate's name
+// judge a catch: Decoyline never trusts anything for it. (A certificate's name
 // is checked by whoever issued it, so an exact name is hard to get for
 // anyone but its company; a name that merely contains one isn't.)
 func SecurityVendor(sig provenance.Result) string {
@@ -936,7 +936,7 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 	for _, p := range builtinIgnore {
 		// (Matched by its admin-only path; then by Microsoft's signature,
 		// unless that couldn't be checked for reasons that say nothing about
-		// the file: a slow disk after an update, ABA too busy.)
+		// the file: a slow disk after an update, Decoyline too busy.)
 		if Glob(c.Env.expand(p), image) && (sig == nil || sig.NotItsDoing() || (valid && osVendor(signer))) {
 			return Verdict{Tier: config.TierInfo, Ignored: true, Builtin: true, Reasons: []string{"built-in: antivirus / search indexer"}}
 		}
@@ -946,7 +946,7 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 	if c.Known != nil && image != "" {
 		if src, ok := c.Known(image); ok {
 			return Verdict{Tier: config.TierCritical, Known: src, Reasons: []string{
-				"the fingerprint lookup ABA made after it opened a bait says this file is known malware (" + src + ")", sigNoteOf(sig)}}
+				"the fingerprint lookup Decoyline made after it opened a bait says this file is known malware (" + src + ")", sigNoteOf(sig)}}
 		}
 	}
 	if tricked {
@@ -963,10 +963,10 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 	loc := c.Env.locate(image, pid)
 	if loc == locKernel {
 		if image == "" && pid != 0 && pid != 4 {
-			// A program of someone's whose file ABA couldn't name (it was
+			// A program of someone's whose file Decoyline couldn't name (it was
 			// exiting): never the kernel's read, which is only the System
 			// process's (test beta.19: certutil.exe got the network card).
-			return Verdict{Tier: config.TierWarn, Reasons: []string{"read by a program that had already exited when ABA looked, so ABA couldn't see which one it was"}}
+			return Verdict{Tier: config.TierWarn, Reasons: []string{"read by a program that had already exited when Decoyline looked, so Decoyline couldn't see which one it was"}}
 		}
 		return Verdict{Tier: config.TierWarn, Reasons: []string{"read by the kernel: usually a remote read over a network share (SMB)"}}
 	}
@@ -975,10 +975,10 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 		// It may well be the genuine app reading its own decoy (right after
 		// you sign in, on a slow disk), but its signature couldn't be
 		// checked just then: not frozen for that, and the decoy is kept
-		// (it's retired only for an app ABA has checked). A padded fake is
+		// (it's retired only for an app Decoyline has checked). A padded fake is
 		// "too big", not slow: that isn't excused.
 		return Verdict{Tier: config.TierWarn, Reasons: []string{
-			name + " is where the genuine app installs and read that app's (decoy) data, but ABA couldn't check its signature just then: not frozen for that, and the decoy stays", sig.String()}}
+			name + " is where the genuine app installs and read that app's (decoy) data, but Decoyline couldn't check its signature just then: not frozen for that, and the decoy stays", sig.String()}}
 	}
 	if sig != nil && valid && bait.OwnerSigner != "" && contains(bait.OwnerExes, name) &&
 		provenance.SignedBy(signer, bait.OwnerSigner) && c.installedAt(image, bait.OwnerDirs) {
@@ -987,7 +987,7 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 				name + " opened a fake profile that isn't one of its own: the browser only opens the profiles it knows, so this is something else going through its data (an add-on tool, or code running inside it)", sig.String()}}
 		}
 		// A warning, not a note: you should hear about a bait going away. Running
-		// the genuine app is also the one way left to make ABA remove a decoy.
+		// the genuine app is also the one way left to make Decoyline remove a decoy.
 		return Verdict{Tier: config.TierWarn, DecoyOwner: true,
 			Reasons: []string{"the genuine " + signer + " app read its own (decoy) data: it looks like you installed it, so this decoy is being retired. If you didn't install it, something is trying to switch that bait off"}}
 	}
@@ -1140,7 +1140,7 @@ func (c *Classifier) Blocked(image string, pid uint32, sig *provenance.Result) (
 			Dispute: &DisputeMark{On: b.DisputeOn(), At: b.Since, Until: b.Until}}
 		v.Reasons = []string{b.Reason()}
 		if b.Watch {
-			v.Reasons = append(v.Reasons, "it's part of "+platform.OSName()+" and is never frozen: ABA only tells you")
+			v.Reasons = append(v.Reasons, "it's part of "+platform.OSName()+" and is never frozen: Decoyline only tells you")
 		}
 		return v, true
 	}
@@ -1269,7 +1269,7 @@ func (c *Classifier) ruleCovers(r config.IgnoreRule, image string, pid uint32, s
 		if c.CommandLine != nil {
 			cl = c.CommandLine(pid)
 		}
-		// A backup's tool that had finished before ABA could see its
+		// A backup's tool that had finished before Decoyline could see its
 		// command (Windows keeps none once it has ended): the same tool,
 		// started by the very script you said was yours (that exact file,
 		// checked below), over the same folders. The script's commands are
@@ -1323,7 +1323,7 @@ func (c *Classifier) ruleCovers(r config.IgnoreRule, image string, pid uint32, s
 	return c.skipDestination || c.destMiss(r, pid) == nil
 }
 
-// unseenCovered: a backup's tool that had finished before ABA could see
+// unseenCovered: a backup's tool that had finished before Decoyline could see
 // its command (Windows keeps none once it has ended) is the backup you said
 // was yours when it's the same tool, started by the very script you said
 // was yours (that exact file, StarterSHA256, checked in ruleCovers), started
@@ -1373,7 +1373,7 @@ var settingsTools = set("rclone", "restic", "borg", "duplicity", "rclone.exe", "
 // BackupMiss is how a copy tool's run differs from a backup you said was
 // yours that it would otherwise be (nil when there's none): its script
 // has changed since, its command differs (a new option, another place,
-// another folder: CommandDiff), it was started another way or ABA
+// another folder: CommandDiff), it was started another way or Decoyline
 // couldn't see how, or it connected somewhere new. The alert says it
 // (Verdict.NotBackup; Words in English).
 func (c *Classifier) BackupMiss(image string, pid uint32, bait Bait, signer string, sigKnown bool) *BackupDiff {
@@ -1446,7 +1446,7 @@ func (c *Classifier) BackupMiss(image string, pid uint32, bait Bait, signer stri
 	return nil
 }
 
-// startedOtherWay: ABA saw how the starter of the tool pid was started,
+// startedOtherWay: Decoyline saw how the starter of the tool pid was started,
 // and it isn't how the rule remembers (never when either isn't known).
 func (c *Classifier) startedOtherWay(r config.IgnoreRule, pid uint32, image string) bool {
 	if r.StarterCommand == "" || c.StarterCmdOf == nil {
@@ -1558,7 +1558,7 @@ func (c *Classifier) TrapRule(baitID, image string, pid uint32, sig provenance.R
 	return c.timedMatch(image, pid, baitID, &sig)
 }
 
-// UnseenStarter is a reader's starter that quit before ABA could see which
+// UnseenStarter is a reader's starter that quit before Decoyline could see which
 // program it was: the reader's name, and the short name the starter gave
 // itself ("" if none), a hint only.
 type UnseenStarter struct {

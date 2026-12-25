@@ -1,12 +1,12 @@
 package procinfo
 
-// What a process was when it started running its program, from ABA's own
+// What a process was when it started running its program, from Decoyline's own
 // record of process starts, against what it shows now.
 //
 // A process can change some of what /proc shows of it after it starts: the
 // words of its command line (they are its own memory), its working folder,
 // and, where it may use a user namespace of its own, which file /proc names
-// as its program. So for whatever makes ABA lenient, ABA goes by what its
+// as its program. So for whatever makes Decoyline lenient, Decoyline goes by what its
 // record saw when the program started; what a process shows later is only
 // evidence.
 
@@ -48,7 +48,7 @@ func LookExec(pid uint32, withArgs bool) Exec {
 
 var execRecord atomic.Pointer[func(pid uint32, createTime int64) (Exec, bool)]
 
-// SetExecRecord hands procinfo what ABA's record of process starts saw of
+// SetExecRecord hands procinfo what Decoyline's record of process starts saw of
 // the process pid that started at createTime (see Exec): ok false where it
 // saw nothing (started before the record began, a report the kernel
 // dropped, a system without the reports). The service calls it once its
@@ -57,7 +57,7 @@ func SetExecRecord(f func(pid uint32, createTime int64) (Exec, bool)) {
 	execRecord.Store(&f)
 }
 
-// RecordedExec is what ABA's record saw of the running process pid as it
+// RecordedExec is what Decoyline's record saw of the running process pid as it
 // started (see SetExecRecord).
 func RecordedExec(pid uint32) (Exec, bool) {
 	f := execRecord.Load()
@@ -71,7 +71,7 @@ func RecordedExec(pid uint32) (Exec, bool) {
 	return (*f)(pid, ct)
 }
 
-// RecordedExecAt is what ABA's record saw of process pid, the one that
+// RecordedExecAt is what Decoyline's record saw of process pid, the one that
 // started at createTime, as it started: for one that has ended too.
 func RecordedExecAt(pid uint32, createTime int64) (Exec, bool) {
 	f := execRecord.Load()
@@ -123,7 +123,7 @@ func argsFill(raw []byte, size uint64) bool {
 
 // ExeChanged says why the file /proc names as process pid's program is not
 // the one it started running ("" when nothing says so): it differs from the
-// one ABA's record saw at its start, or the process runs none of that file's
+// one Decoyline's record saw at its start, or the process runs none of that file's
 // code (its own code then came from elsewhere). Either way the name is no
 // longer the program's, and nothing vouches for it.
 func ExeChanged(pid uint32) string {
@@ -155,7 +155,7 @@ func readlink(p string) string {
 // text prints: those name the file system's own device, which on btrfs is
 // never the device stat reports for a file (each subvolume has its own),
 // and on overlay file systems of older kernels they name the layer below.
-// Where the handles can't be read (ABA without the rights for them) this
+// Where the handles can't be read (Decoyline without the rights for them) this
 // check says nothing: true, never "changed".
 func mapsFile(pid uint32, dev, ino uint64) bool {
 	return mapsFileIn(fmt.Sprintf("/proc/%d", pid), dev, ino)
@@ -211,10 +211,10 @@ func mapsFileIn(proc string, dev, ino uint64) bool {
 	return false
 }
 
-// startedAtName: ABA saw the running file at name, in ABA's own view of the
+// startedAtName: Decoyline saw the running file at name, in Decoyline's own view of the
 // disk, when the process started (its record, Exec.AtName) or, for a
 // process it had no on-time look at, when it first could look (NoteAtName:
-// running before ABA's service started, or read late). Otherwise nothing
+// running before Decoyline's service started, or read late). Otherwise nothing
 // says so.
 func startedAtName(pid uint32, name string, running *unix.Stat_t) bool {
 	if e, ok := RecordedExec(pid); ok && e.AtName && e.Image == name && e.Dev == running.Dev && e.Ino == running.Ino {

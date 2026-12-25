@@ -11,9 +11,9 @@ import (
 	"golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/mgr"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/winsec"
 )
 
 // Status works without admin rights.
@@ -92,12 +92,12 @@ func InstallOrUpdate(exe string) error {
 }
 
 // Who may do what with the service. Windows' default lets every signed-in
-// user send a service custom commands ("user-defined control"), and ABA has
+// user send a service custom commands ("user-defined control"), and Decoyline has
 // two: "check yourself now" and "a hold was released". So any program running
 // as you could keep the service busy checking itself, which delays what it's
 // there for. Now only SYSTEM and administrators may; everyone else can still
 // see that the service exists and whether it's running (the dashboard needs
-// that). Every ABA command that sends one already runs as administrator.
+// that). Every Decoyline command that sends one already runs as administrator.
 const lockedSDDL = "D:(A;;CCDCLCSWRPWPDTLOCRRCWD;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWLORC;;;IU)(A;;CCLCSWLORC;;;SU)"
 
 // Harden restricts who may send the service commands (see lockedSDDL) and
@@ -348,7 +348,7 @@ const (
 
 func RequestWebView2Repair() error {
 	if st, _ := Status(); st != Running {
-		return fmt.Errorf("ABA's service isn't running (%s)", st)
+		return fmt.Errorf("Decoyline's service isn't running (%s)", st)
 	}
 	return Control(ControlRepairWebView2)
 }

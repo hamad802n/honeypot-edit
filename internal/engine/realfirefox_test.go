@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/provenance"
 )
 
 const testMMUUID = "5a9e1f2c-3b4d-4e5f-8a9b-0c1d2e3f4a5b"
@@ -167,7 +167,7 @@ func TestFirefoxWalletReadByFlatpakFirefoxIsLeftAlone(t *testing.T) {
 		if dirs := baits.OwnerDirs(spec, cfg.User); len(dirs) == 0 || len(spec.OwnerExes) == 0 {
 			t.Fatalf("%s: no install folder known", id)
 		}
-		// (ABA names the running file by the per-version folder the
+		// (Decoyline names the running file by the per-version folder the
 		// flatpak mounts: /var/lib/flatpak/app/<id>/x86_64/stable/<commit>/…,
 		// never the current/active links.)
 		img := filepath.Join("/var/lib/flatpak/app/org.mozilla.firefox/x86_64/stable/5f0c3e9a2b7d/files/lib/firefox", spec.OwnerExes[0])

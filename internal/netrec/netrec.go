@@ -1,8 +1,8 @@
-// Package netrec is ABA's network record: a small note, kept in memory, of
+// Package netrec is Decoyline's network record: a small note, kept in memory, of
 // which programs sent something over the network, where to, when and roughly
 // how much.
 //
-// The network record can answer "did anything leave this PC before ABA
+// The network record can answer "did anything leave this PC before Decoyline
 // froze it?". That answer is only worth something if the record was running
 // the whole time that matters and lost nothing, so it keeps track of that
 // too: when it began, and every moment it may have missed something.
@@ -24,7 +24,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // Limits on what's kept.
@@ -105,7 +105,7 @@ type proc struct {
 	reportAt  time.Time
 	contested bool
 	// unseen: it ran a program the record couldn't see (it had ended
-	// before ABA looked: ExecUnseen), and no file it ran has named it
+	// before Decoyline looked: ExecUnseen), and no file it ran has named it
 	// since (ExecFile). image and path are then "", never what it ran
 	// before; comm is the short name it gave itself, a hint only.
 	unseen bool

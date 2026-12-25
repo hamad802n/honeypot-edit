@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/pasted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/pasted"
+	"decoyline/internal/procinfo"
 )
 
 // A stealer a command entered in the Run box started (the paste scam): the

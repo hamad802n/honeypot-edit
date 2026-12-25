@@ -1,14 +1,14 @@
 package service
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/detect"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/logx"
-	"github.com/vulnix0x4/a-better-antivirus/internal/offwatch"
+	"decoyline/internal/logx"
+	"decoyline/internal/offwatch"
 )
 
 // Round 6 (the fifth re-check's Q1): a stuck main loop is a hang: the
@@ -57,9 +57,9 @@ func TestHangWatchEndsAStuckServiceThreeTimesAnHour(t *testing.T) {
 }
 
 // Round 7 (the sixth re-check, item 4a): one program whose check hangs
-// (its file on a share that stopped answering) doesn't restart ABA, nor
+// (its file on a share that stopped answering) doesn't restart Decoyline, nor
 // keep it from catching the next program; and the check that had no time
-// limit (is it ABA itself, on macOS and Linux) gives up as a failed one.
+// limit (is it Decoyline itself, on macOS and Linux) gives up as a failed one.
 func TestAHungCheckDoesntRestartABAOrStopOtherCatches(t *testing.T) {
 	defer func(f func() string, x func()) { hangFile, hangExit = f, x }(hangFile, hangExit)
 	file := filepath.Join(t.TempDir(), "hangs.json")
@@ -97,7 +97,7 @@ func TestAHungCheckDoesntRestartABAOrStopOtherCatches(t *testing.T) {
 	s.live.tickMain(later)
 	said := false
 	if s.hangCheck(later, &said) || exits.Load() != 0 || !s.live.alive(later, offwatch.HangLimit) {
-		t.Fatalf("a hung check restarted ABA (exits %d)", exits.Load())
+		t.Fatalf("a hung check restarted Decoyline (exits %d)", exits.Load())
 	}
 	if fresh, n := s.live.slow(later, offwatch.HangLimit, map[int]bool{}); fresh != 1 || n != 1 {
 		t.Fatalf("slow: %d %d", fresh, n)

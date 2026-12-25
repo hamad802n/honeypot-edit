@@ -3,8 +3,8 @@ package engine
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/baits"
+	"decoyline/internal/detect"
 )
 
 // Inner baits (an experiment: see baits/inner.go) sit inside a real app's

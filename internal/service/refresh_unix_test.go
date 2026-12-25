@@ -7,15 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // The final Linux smoke on 4k: an install from before the content
 // revisions (Dec 10; v0.12.3 the same) updated to this version. The new
 // service's decoys refresh took the old decoys away and planted them again
 // with new times, and the read-time cross-check told each one as "a bait
-// was read without ABA's watch seeing who read it": about 30 at once. The
-// refresh is ABA's own work on the baits: no alert. A read of a bait the
+// was read without Decoyline's watch seeing who read it": about 30 at once. The
+// refresh is Decoyline's own work on the baits: no alert. A read of a bait the
 // refresh didn't touch, meanwhile, still is.
 func TestDecoysRefreshIsABAsOwnWork(t *testing.T) {
 	_, files, _ := newTripFiles(t, "Login Data", "pass.txt", "untouched.txt")
@@ -30,7 +30,7 @@ func TestDecoysRefreshIsABAsOwnWork(t *testing.T) {
 	defer func(f func(*server, *config.Config) ([]string, []string, error)) { decoysRefresh = f }(decoysRefresh)
 	decoysRefresh = func(*server, *config.Config) ([]string, []string, error) {
 		// As install.RefreshDecoys: each decoy taken away and planted
-		// again, aged as ABA's own change (baits.ageFile's setTimes:
+		// again, aged as Decoyline's own change (baits.ageFile's setTimes:
 		// OwnChange), and the guards armed again on the new files (reload).
 		for i, f := range files[:2] {
 			os.Remove(f)

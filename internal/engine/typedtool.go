@@ -4,11 +4,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
+	"decoyline/internal/classify"
 )
 
 // typedToolReasons names the tool, not the shell, in the reason of a
-// command typed at a terminal that was done before ABA heard of it. On a Mac
+// command typed at a terminal that was done before Decoyline heard of it. On a Mac
 // cat has exited by the time the open is seen, so the read is put down to
 // the zsh it ran in (detect.Access.Opener names cat) and the reason reads
 // "zsh was run from a terminal (zsh on /dev/ttys001)". The alert's name

@@ -5,10 +5,10 @@
 // eslogger can't be told which files to watch: it reports every open on the
 // Mac (on a busy one, thousands a second) as a line of JSON. So each line is
 // first searched for the bait paths as plain bytes, and only the few that
-// mention one are read as JSON. It reports after the fact: by the time ABA
+// mention one are read as JSON. It reports after the fact: by the time Decoyline
 // hears of an open, the program may have read the file (a few milliseconds
 // earlier, typically). A native Endpoint Security client, once Apple grants
-// ABA the entitlement, would be told only about the baits and could hold the
+// Decoyline the entitlement, would be told only about the baits and could hold the
 // opener inside its open, the way Linux and Windows do; it would replace
 // eslogger behind the same Watcher.
 //
@@ -95,7 +95,7 @@ type Watcher struct {
 	OnExec  func(Exec)
 	// OnFork gets every process started (the new one), OnExit every
 	// process that ended, with when; OnUp is told when eslogger starts
-	// (true) and stops (false). They keep ABA's record of which process
+	// (true) and stops (false). They keep Decoyline's record of which process
 	// started which (see netrec.Record.Offspring).
 	OnFork func(Process)
 	OnExit func(p Process, at time.Time)
@@ -185,7 +185,7 @@ var events = []string{"open", "clone", "copyfile", "rename", "link", "unlink", "
 
 // ErrNoAccess is returned (by Status) while macOS won't let eslogger run:
 // the service lacks Full Disk Access.
-var ErrNoAccess = errors.New("macOS won't let ABA watch files until File Access Monitor has Full Disk Access")
+var ErrNoAccess = errors.New("macOS won't let Decoyline watch files until File Access Monitor has Full Disk Access")
 
 // Sync sets which files are baits.
 func (w *Watcher) Sync(files []string) {
@@ -387,7 +387,7 @@ func (w *Watcher) Status() (running bool, since time.Time, err error) {
 var StuckAfter = 30 * time.Second
 
 // StuckSince is when the handling of the line being handled now began, if
-// it has gone on for StuckAfter (zero otherwise): a fact ABA measures, not
+// it has gone on for StuckAfter (zero otherwise): a fact Decoyline measures, not
 // a guess from how long nothing came.
 func (w *Watcher) StuckSince() time.Time {
 	h := w.handling.Load()
@@ -405,7 +405,7 @@ func (w *Watcher) StuckSince() time.Time {
 type StuckError struct{ Since time.Time }
 
 func (e *StuckError) Error() string {
-	return "ABA's handling of one of eslogger's reports hasn't finished since " + e.Since.Format("15:04:05")
+	return "Decoyline's handling of one of eslogger's reports hasn't finished since " + e.Since.Format("15:04:05")
 }
 
 // readerState says, for the log, whether the reading of eslogger's output
@@ -479,7 +479,7 @@ func (w *Watcher) logf(f string, a ...any) {
 // One that was watching and stopped (macOS ended it, or something killed
 // it) is started again at once: every moment it's down is a moment no bait
 // open is seen. Test 2026-12-14: with the doubling wait below, a program
-// that killed eslogger a few times in a row left ABA blind for 32 s. Only
+// that killed eslogger a few times in a row left Decoyline blind for 32 s. Only
 // when it keeps stopping as soon as it's up (restartQuick times within a
 // minute) does the wait grow, and then to restartMax at most. A start
 // that fails (eslogger can't be run at all) keeps the doubling wait.
@@ -703,7 +703,7 @@ func (w *Watcher) line(line []byte) {
 	var e rawEvent
 	if err := json.Unmarshal(line, &e); err != nil {
 		// Never silently: an event about a bait that can't be read is a
-		// bait open ABA didn't judge.
+		// bait open Decoyline didn't judge.
 		w.unreadable(err, isExec)
 		return
 	}
@@ -714,7 +714,7 @@ func (w *Watcher) line(line []byte) {
 		return
 	}
 	if e.Process.AuditToken.Pid == self {
-		return // ABA's own service planting and checking baits
+		return // Decoyline's own service planting and checking baits
 	}
 	if isChange {
 		for _, ev := range e.changes(got, cs) {
@@ -764,7 +764,7 @@ func (w *Watcher) unreadable(err error, exec bool) {
 	}
 	w.mu.Unlock()
 	if tell {
-		w.logf("an eslogger event about %s couldn't be read (%v); %d such event(s) since ABA started", what, err, n)
+		w.logf("an eslogger event about %s couldn't be read (%v); %d such event(s) since Decoyline started", what, err, n)
 	}
 }
 
@@ -780,7 +780,7 @@ type file struct {
 	Stat *fileStat `json:"stat"`
 }
 
-// fileStat is what of a file's stat ABA uses: which file it is.
+// fileStat is what of a file's stat Decoyline uses: which file it is.
 type fileStat struct {
 	Dev devNum `json:"st_dev"`
 	Ino uint64 `json:"st_ino"`
@@ -791,7 +791,7 @@ type fileStat struct {
 // terminal of everything started in Terminal, /dev/ttys001, had st_dev
 // -283971860). Read as a plain unsigned number, that one failed the whole
 // event, so whatever ran in Terminal (AMOS's script copying 78 baits) was
-// never seen. Kept as its 32 bits, the way the rest of ABA keeps a
+// never seen. Kept as its 32 bits, the way the rest of Decoyline keeps a
 // syscall.Stat_t's Dev (uint64(uint32(…))).
 type devNum uint64
 

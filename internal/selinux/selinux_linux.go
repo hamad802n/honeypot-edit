@@ -1,10 +1,10 @@
-// Package selinux gets ABA's program files the label SELinux needs for the
+// Package selinux gets Decoyline's program files the label SELinux needs for the
 // service to run as an ordinary system service.
 //
 // On Fedora, RHEL, CentOS Stream and the like, SELinux decides what a program
 // may do by the label on the file it was started from. systemd moves a
 // service it starts from a program labelled bin_t into unconfined_service_t;
-// one started from anything else stays in systemd's own domain, init_t. ABA's
+// one started from anything else stays in systemd's own domain, init_t. Decoyline's
 // program files live in /usr/local/lib/file-access-monitor, which the policy
 // labels lib_t (a library folder), so the service ran as init_t, and init_t
 // may not put fanotify marks on the files in a home folder: every bait failed
@@ -172,7 +172,7 @@ func run(name string, args ...string) (string, error) {
 	return s, nil
 }
 
-// hasRule reports whether the system's local list of labels has ABA's rule
+// hasRule reports whether the system's local list of labels has Decoyline's rule
 // for dir.
 func hasRule(semanage, dir string) bool {
 	out, err := run(semanage, "fcontext", "-l", "-C")
@@ -265,7 +265,7 @@ func Label(p string) error {
 	return setType(p, ProgramType)
 }
 
-// UnlabelProgramDir takes ABA's rule for dir out of the system's list again
+// UnlabelProgramDir takes Decoyline's rule for dir out of the system's list again
 // (the files go with the folder).
 func UnlabelProgramDir(dir string) error {
 	semanage := tool("semanage")

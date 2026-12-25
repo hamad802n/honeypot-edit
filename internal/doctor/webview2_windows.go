@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/appsec"
+	"decoyline/internal/paths"
+	"decoyline/internal/svcctl"
 )
 
 const webView2Check = "App window (WebView2)"
@@ -18,7 +18,7 @@ const webView2Check = "App window (WebView2)"
 // webView2Limited: the service repaired WebView2's folder moments ago and
 // waits before doing it again. Said as that, not as "couldn't check
 // WebView2 ... the details say why" (the round-4 PC night).
-const webView2Limited = "did not repair WebView2's folder again yet: ABA did it moments ago and waits a minute between repairs. Run `aba doctor --fix` again in a minute."
+const webView2Limited = "did not repair WebView2's folder again yet: Decoyline did it moments ago and waits a minute between repairs. Run `aba doctor --fix` again in a minute."
 
 func appInstalled() bool {
 	fi, err := os.Stat(paths.InstalledApp())
@@ -52,7 +52,7 @@ func checkWebView2(admin bool, add func(l Level, name, detail, fix string)) {
 }
 
 // fixWebView2 puts the normal Windows permissions back on WebView2's
-// folder when they were opened up: ABA's service does it; when it isn't
+// folder when they were opened up: Decoyline's service does it; when it isn't
 // running, this (an administrator) does.
 func fixWebView2() []string {
 	if !appInstalled() {

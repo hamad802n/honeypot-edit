@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/i18n"
 )
 
 func TestRealDataIsNeverCalledABait(t *testing.T) {
@@ -59,7 +59,7 @@ func TestRealDataPhantomInChromeWords(t *testing.T) {
 	if !a.Did(config.ActionFreeze) {
 		t.Fatal("not frozen")
 	}
-	want := "viewer.exe read your real Phantom wallet (in Chrome) and Firefox passwords and cookies. ABA froze it and cut its internet."
+	want := "viewer.exe read your real Phantom wallet (in Chrome) and Firefox passwords and cookies. Decoyline froze it and cut its internet."
 	if got := PlanFor(a).In("en").Body; got != want {
 		t.Errorf("toast = %q", got)
 	}

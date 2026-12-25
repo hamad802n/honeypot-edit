@@ -12,7 +12,7 @@ import (
 // exited: a hidden cmd.exe (see finishAfterExit in install_windows.go). The
 // command lines are made here, where tests on any system can check them.
 //
-// Test run 3 (B16): the helper of ABA 0.12 and earlier runs
+// Test run 3 (B16): the helper of Decoyline 0.12 and earlier runs
 // `rmdir /s /q <install folder>` about once a second for 15 minutes, until
 // the folder is gone. A file it can't delete (an old aba.exe an update
 // renamed, still running) keeps it going, and every pass deletes whatever

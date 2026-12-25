@@ -34,7 +34,7 @@ func TestJudgeInstall(t *testing.T) {
 
 		// When it arrived can't be read (unreadable, gone): just now, never
 		// "installed long ago" for that.
-		{"arrival not known", installFacts{Folder: `C:\Program Files\Old`}, "new", "ABA can't tell"},
+		{"arrival not known", installFacts{Folder: `C:\Program Files\Old`}, "new", "Decoyline can't tell"},
 
 		// The honest side.
 		{"open-source tool installed last year", installFacts{Folder: `C:\Program Files\Tool`, Born: days(300)}, "", ""},

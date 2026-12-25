@@ -10,7 +10,7 @@
 //     command line: trusting one script must not trust every script.
 //
 // Some alerts can't be trusted permanently at all; "it's mine" then only
-// undoes what ABA did, this once.
+// undoes what Decoyline did, this once.
 package trust
 
 import (
@@ -19,12 +19,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/platform"
+	"decoyline/internal/provenance"
 )
 
 // Rule returns the ignore rule for trusting the program in alert a. When the
@@ -75,7 +75,7 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 	}
 	p := a.Process
 	if p == nil || p.Image == "" {
-		return rule, "ABA doesn't know which program it was", false
+		return rule, "Decoyline doesn't know which program it was", false
 	}
 	exe := filepath.Base(p.Image)
 	swept := len(a.Verdict.Swept) > 0
@@ -110,13 +110,13 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 		// too, with the script pinned as it is now: an edited borg is a
 		// new alert (scriptpin.go).
 		if p.TooBig || p.Signature.Unchecked == provenance.UncheckedBig {
-			return config.IgnoreRule{}, exe + " is too big for ABA to check before it runs (over 512 MB), so it can only be let go once", false
+			return config.IgnoreRule{}, exe + " is too big for Decoyline to check before it runs (over 512 MB), so it can only be let go once", false
 		}
 		// A container tool or a program installed per user is replaceable.
 		// The command alone cannot attest to the binary behind that path.
 		if needHash {
 			if p.SHA256 == "" {
-				return config.IgnoreRule{}, "ABA couldn't fingerprint " + exe + " (" + fingerprintWhy + ")", true
+				return config.IgnoreRule{}, "Decoyline couldn't fingerprint " + exe + " (" + fingerprintWhy + ")", true
 			}
 			rule.SHA256 = strings.ToLower(p.SHA256)
 		}
@@ -132,7 +132,7 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 		// not identify the script or its starter.
 		sandbox := f != nil && f.By == "" && strings.HasPrefix(copyScript, "/app/")
 		if r.Script == "" || sandbox && (r.StarterSHA256 == "" || !classify.UserFlatpakBackupFiles(f.ID, copyScript, r.Script, r.Starter)) {
-			return config.IgnoreRule{}, "ABA couldn't look at " + filepath.Base(copyScript) + ", the script " + exe + " ran, to remember which script it is: it can only be let go this once", false
+			return config.IgnoreRule{}, "Decoyline couldn't look at " + filepath.Base(copyScript) + ", the script " + exe + " ran, to remember which script it is: it can only be let go this once", false
 		}
 		return r, "", false
 	}
@@ -147,7 +147,7 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 		}
 		if classify.SweepTrustable(p.Image) {
 			if strings.TrimSpace(p.CommandLine) == "" || p.Dir == "" {
-				return config.IgnoreRule{}, exe + " went through several apps' data, and ABA couldn't see the exact command and the folder it ran in, so trusting it would trust it with anything", false
+				return config.IgnoreRule{}, exe + " went through several apps' data, and Decoyline couldn't see the exact command and the folder it ran in, so trusting it would trust it with anything", false
 			}
 			rule.Dir = p.Dir
 		}
@@ -164,12 +164,12 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 	if p.TooBig || p.Signature.Unchecked == provenance.UncheckedBig {
 		// (Every run of it is judged without its signature: a rule by its
 		// publisher or its fingerprint would never be checked against it.)
-		return config.IgnoreRule{}, exe + " is too big for ABA to check before it runs (over 512 MB), so it can only be let go once", false
+		return config.IgnoreRule{}, exe + " is too big for Decoyline to check before it runs (over 512 MB), so it can only be let go once", false
 	}
 	switch {
 	case classify.ScriptHost(exe) && !classify.CopyTool(exe):
 		if strings.TrimSpace(p.CommandLine) == "" {
-			return config.IgnoreRule{}, exe + " runs scripts and ABA couldn't see which one, so trusting it would trust every script", false
+			return config.IgnoreRule{}, exe + " runs scripts and Decoyline couldn't see which one, so trusting it would trust every script", false
 		}
 		rule.Path, rule.CommandLine = classify.PinPath(p.Image), p.CommandLine
 		if p.Signature.Valid {
@@ -178,7 +178,7 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 		if needHash {
 			// A toolbox container or user deployment: that file only.
 			if p.SHA256 == "" {
-				return config.IgnoreRule{}, "ABA couldn't fingerprint " + exe + " (" + fingerprintWhy + ")", true
+				return config.IgnoreRule{}, "Decoyline couldn't fingerprint " + exe + " (" + fingerprintWhy + ")", true
 			}
 			rule.SHA256 = strings.ToLower(p.SHA256)
 		}
@@ -204,9 +204,9 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 		switch {
 		case hash == "" && p.Signature.Unknown:
 			// (Too slow to check before the alert.)
-			return config.IgnoreRule{}, "ABA couldn't check " + exe + "'s signature or fingerprint it (" + strings.TrimPrefix(p.Signature.Error, "not checked: ") + ")", true
+			return config.IgnoreRule{}, "Decoyline couldn't check " + exe + "'s signature or fingerprint it (" + strings.TrimPrefix(p.Signature.Error, "not checked: ") + ")", true
 		case hash == "":
-			return config.IgnoreRule{}, "ABA couldn't fingerprint " + exe + " (" + fingerprintWhy + ")", true
+			return config.IgnoreRule{}, "Decoyline couldn't fingerprint " + exe + " (" + fingerprintWhy + ")", true
 		}
 		// (A toolbox container's program: on any process's view of it.)
 		rule.Path, rule.SHA256 = classify.PinPath(p.Image), strings.ToLower(hash)
@@ -228,20 +228,20 @@ func backupRule(a *alerts.Alert, rule config.IgnoreRule) (config.IgnoreRule, str
 	exe := filepath.Base(p.Image)
 	cmd := strings.TrimSpace(p.CommandLine)
 	if cmd == "" {
-		// It had finished before ABA could see its command (Windows keeps
+		// It had finished before Decoyline could see its command (Windows keeps
 		// none). Still remembered when what started it is your script, as
-		// that exact file, started an exact way that ABA saw (a scheduled
-		// task's command line, kept by ABA's record): that script's copies,
+		// that exact file, started an exact way that Decoyline saw (a scheduled
+		// task's command line, kept by Decoyline's record): that script's copies,
 		// for the baits this run read. The script's commands are the ones
 		// you trust. Otherwise refused.
 		if p.Starter == "" || p.StarterSHA256 == "" || strings.TrimSpace(p.StarterCommandLine) == "" {
-			return config.IgnoreRule{}, exe + " copies whatever its command tells it to, and ABA couldn't see the exact command it ran, so trusting it would trust any copy it makes"
+			return config.IgnoreRule{}, exe + " copies whatever its command tells it to, and Decoyline couldn't see the exact command it ran, so trusting it would trust any copy it makes"
 		}
 	}
 	if p.Dest != nil {
 		kind, _ := classify.BackupDestination(cmd)
 		if !p.Dest.Valid() || len(p.Dest.Addrs) != 0 || kind == "" || (kind != p.Dest.Kind && !(kind == config.DestVolume && p.Dest.Kind == config.DestShare)) {
-			return config.IgnoreRule{}, "ABA couldn't verify where this backup was sending your files. It can only be let go this once."
+			return config.IgnoreRule{}, "Decoyline couldn't verify where this backup was sending your files. It can only be let go this once."
 		}
 		d := *p.Dest
 		rule.Dest = &d
@@ -268,11 +268,11 @@ func backupRule(a *alerts.Alert, rule config.IgnoreRule) (config.IgnoreRule, str
 		switch {
 		case classify.SweepTrustable(p.Image):
 			if p.Dir == "" {
-				return config.IgnoreRule{}, exe + " went through several apps' data, and ABA couldn't see the exact command and the folder it ran in, so trusting it would trust it with anything"
+				return config.IgnoreRule{}, exe + " went through several apps' data, and Decoyline couldn't see the exact command and the folder it ran in, so trusting it would trust it with anything"
 			}
 			rule.Dir, rule.Baits = p.Dir, nil
 		case !pinned:
-			return config.IgnoreRule{}, exe + " went through several apps' data, and ABA couldn't see what started it, so trusting it would trust that copy from anything"
+			return config.IgnoreRule{}, exe + " went through several apps' data, and Decoyline couldn't see what started it, so trusting it would trust that copy from anything"
 		}
 	}
 	// (The rest of this same run is the engine's to keep quiet: the runs
@@ -422,7 +422,7 @@ func Describe(r config.IgnoreRule, names map[string]string) string {
 	case r.CommandLine != "":
 		parts = append(parts, "only this exact command: "+r.CommandLine)
 	case r.Starter != "" && r.StarterSHA256 != "":
-		parts = append(parts, "any copy its script makes (ABA didn't see its own command)")
+		parts = append(parts, "any copy its script makes (Decoyline didn't see its own command)")
 	case r.SHA256 != "":
 		parts = append(parts, "only this exact file (fingerprint "+short(r.SHA256)+"…)")
 	case r.Signer != "":
@@ -484,7 +484,7 @@ const shortCommand = 100
 func StartedWay(r config.IgnoreRule) string {
 	switch c := r.StarterCommand; {
 	case c == "":
-		return "ABA couldn't see how " + filepath.Base(r.Starter) + " was started: a run whose tool finishes before ABA sees its command is a new alert"
+		return "Decoyline couldn't see how " + filepath.Base(r.Starter) + " was started: a run whose tool finishes before Decoyline sees its command is a new alert"
 	case len(c) <= shortCommand:
 		return "started with " + c
 	default:

@@ -3,11 +3,11 @@ package classify
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // A password window whose starters have exited and are known only from
-// ABA's record (recorded_unix.go) has no live process behind it, so it is
+// Decoyline's record (recorded_unix.go) has no live process behind it, so it is
 // never "started by the system for an administrator": a record link has no
 // PID of its own (0), and the kernel's PID 0 runs as root. Mac test
 // 2026-12-14: Poseidon's dialog and its dscl -authonly were left alone that

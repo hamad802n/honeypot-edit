@@ -14,7 +14,7 @@ import (
 func TestScanTakesOutLinksOnly(t *testing.T) {
 	dir, outside := t.TempDir(), t.TempDir()
 	target := filepath.Join(outside, "keep.txt")
-	if err := os.WriteFile(target, []byte("not ABA's"), 0o600); err != nil {
+	if err := os.WriteFile(target, []byte("not Decoyline's"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "config.json"), []byte("{}"), 0o600); err != nil {
@@ -45,7 +45,7 @@ func TestScanTakesOutLinksOnly(t *testing.T) {
 	if _, err := os.Lstat(link); !os.IsNotExist(err) {
 		t.Fatal("the link is still there")
 	}
-	if b, err := os.ReadFile(target); err != nil || string(b) != "not ABA's" {
+	if b, err := os.ReadFile(target); err != nil || string(b) != "not Decoyline's" {
 		t.Fatal("what the link pointed to was touched")
 	}
 

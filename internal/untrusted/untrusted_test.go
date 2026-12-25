@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // The refuse list, by its rules (the real places are per system:
@@ -15,7 +15,7 @@ import (
 func TestPlacesCheck(t *testing.T) {
 	root := t.TempDir()
 	sys, apps := filepath.Join(root, "System"), filepath.Join(root, "Applications")
-	aba := filepath.Join(apps, "ABA")
+	aba := filepath.Join(apps, "Decoyline")
 	p := Places{Inside: []Place{{sys, WhySystem}, {aba, WhyABA}}, Whole: []Place{{apps, WhyPrograms}}}
 	for _, tc := range []struct {
 		dir, why string
@@ -26,7 +26,7 @@ func TestPlacesCheck(t *testing.T) {
 		{sys, WhySystem},
 		{filepath.Join(sys, "Library", "x"), WhySystem}, // nothing inside it
 		{root, WhySystem},   // nor what holds it
-		{apps, WhyPrograms}, // the whole one (not "ABA's own", though ABA's is in it)
+		{apps, WhyPrograms}, // the whole one (not "Decoyline's own", though Decoyline's is in it)
 		{aba, WhyABA},
 		{filepath.Join(apps, "Cracked.app"), ""}, // one program's own folder is fine
 		{filepath.Join(root, "Downloads", "games"), ""},

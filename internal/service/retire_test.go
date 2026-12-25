@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // A decoy waits for its real app to close before it's retired: found by the

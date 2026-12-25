@@ -8,9 +8,9 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/origin"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/origin"
+	"decoyline/internal/paths"
+	"decoyline/internal/safefile"
 )
 
 // looker reads by name (there's no safefile here yet): never through a

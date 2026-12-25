@@ -10,7 +10,7 @@ import (
 )
 
 // Finder's "Date Added" (ATTR_CMN_ADDEDTIME): when the file came into its
-// folder. A planted bait's would be the moment ABA planted it, whatever its
+// folder. A planted bait's would be the moment Decoyline planted it, whatever its
 // other times say (security review 2026-12-14, round 4): it's set with
 // them (setTimes).
 

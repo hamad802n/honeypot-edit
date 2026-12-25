@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/sysenv"
 )
 
 // Many goroutines (which Go moves between OS threads) taking the state lock at
@@ -54,7 +54,7 @@ func TestStateLockIsExclusiveAcrossGoroutines(t *testing.T) {
 }
 
 // A test pointed at a data folder of its own never takes the installed
-// service's lock; one pointed at the installed ABA's folder (a test test, on
+// service's lock; one pointed at the installed Decoyline's folder (a test test, on
 // purpose) shares it, as the CLI does.
 func TestTestLocksAreTheirFolders(t *testing.T) {
 	t.Setenv("ProgramData", t.TempDir())

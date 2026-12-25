@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // HostedScript is the script file behind process pid, which runs image:
@@ -23,7 +23,7 @@ import (
 //     loop, xclip, xsel, wl-copy, wl-paste, pbcopy, pbpaste): the script of
 //     the shell or interpreter that started it.
 func HostedScript(pid uint32, image string) string {
-	// (By the command line and folder it was started with, where ABA's
+	// (By the command line and folder it was started with, where Decoyline's
 	// record has them: a process can rewrite its own. Without them, a
 	// script only root can have written isn't named: that would vouch for
 	// it on the process's own word.)
@@ -232,7 +232,7 @@ func toolScript(links []link) *link {
 }
 
 // RunsOf is what a shell or an interpreter (image, process pid) runs,
-// worked out from args, the command it was started with as ABA's record
+// worked out from args, the command it was started with as Decoyline's record
 // of process starts has it (never re-read here: a program can rewrite its
 // own): kind "script" and the file (relative to cwd when it's written so),
 // "command" for code written into args (sh -c, osascript -e, python -m)

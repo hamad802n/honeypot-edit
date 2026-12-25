@@ -24,7 +24,7 @@ func (e *Engine) unmarkEventFrozen(pid uint32, ct int64) {
 	}
 }
 
-// heldNowLocked reports whether pid (started at ct) is held frozen by ABA as
+// heldNowLocked reports whether pid (started at ct) is held frozen by Decoyline as
 // far as its marks say: the event path's freeze, or the instant path's
 // claim while it hasn't been let go.
 func (e *Engine) heldNowLocked(pid uint32, ct int64) bool {

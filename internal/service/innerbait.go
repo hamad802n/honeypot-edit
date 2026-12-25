@@ -8,15 +8,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
 )
 
 // Inner baits (an experiment: see baits/inner.go), the service's part:
 // planted while the switch is on, for every protected person, wherever
 // Discord is installed and has made its login folder; removed (exactly the
-// files ABA planted, as its state records them) when it's switched off.
+// files Decoyline planted, as its state records them) when it's switched off.
 // Discord deleting one is housekeeping: it's planted again quietly, each
 // time a little later than the last (baits.InnerWait), and each re-plant is
 // in the log for the test to count.
@@ -119,7 +119,7 @@ func firstWords(bs *config.BaitState) string {
 }
 
 // removeInner takes every inner bait away (the switch is off): exactly the
-// files its state records, each only if it's still as ABA left it.
+// files its state records, each only if it's still as Decoyline left it.
 func (s *server) removeInner(st *config.State) bool {
 	var ids []string
 	for id := range st.Baits {
@@ -231,7 +231,7 @@ func (s *server) innerHealth(cfg *config.Config, id string, bs *config.BaitState
 	name, path := bs.Name, bs.Files[0].Path
 	return true, func() {
 		s.eng.SystemAlert(alerts.KindBaitMissing, config.TierWarn, "A bait disappeared: "+name,
-			"ABA put it back. Discord didn't delete it: if you didn't, something else did.",
+			"Decoyline put it back. Discord didn't delete it: if you didn't, something else did.",
 			[]alerts.BaitHit{{ID: id, Name: name, Path: path, Access: "missing", Time: now}})
 	}
 }

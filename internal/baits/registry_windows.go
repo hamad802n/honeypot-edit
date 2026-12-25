@@ -6,13 +6,13 @@ package baits
 // installer says where it is), so a fake folder nothing points to is one
 // they never open.
 //
-// The values are the person's, in their own part of the registry, and ABA
+// The values are the person's, in their own part of the registry, and Decoyline
 // works on them as administrator (the service). So each key on the way is
 // opened as itself, never through a registry link a program running as the
-// person could have put there to have ABA write somewhere else; a value
+// person could have put there to have Decoyline write somewhere else; a value
 // that's there already is never changed (it's the real app's: the bait
 // isn't planted, see Plan); and a value is only taken away while it still
-// says what ABA wrote.
+// says what Decoyline wrote.
 
 import (
 	"errors"
@@ -22,7 +22,7 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 const (
@@ -30,7 +30,7 @@ const (
 	regLinkType       = 6   // REG_LINK
 )
 
-var errRegLink = errors.New("a registry link is on the way: ABA doesn't follow it")
+var errRegLink = errors.New("a registry link is on the way: Decoyline doesn't follow it")
 
 // regHive opens the person's own part of the registry (HKEY_USERS\<their
 // SID>; the current user's, for a person with no SID: tests).
@@ -108,7 +108,7 @@ func regWalk(u config.UserInfo, key string, access uint32, create bool) (k regis
 }
 
 // regPresent reports whether the person's registry has value r already
-// (the real app was set up for them). A part of the registry ABA can't read
+// (the real app was set up for them). A part of the registry Decoyline can't read
 // (the person isn't signed in) counts as not there: nothing's planted in it.
 func regPresent(u config.UserInfo, r RegSpec) bool {
 	k, _, err := regWalk(u, r.Key, registry.QUERY_VALUE, false)
@@ -132,7 +132,7 @@ func setRegistry(u config.UserInfo, regs []RegSpec) []config.BaitReg {
 			continue
 		}
 		if _, _, err := k.GetValue(r.Value, nil); err == nil || !errors.Is(err, registry.ErrNotExist) {
-			k.Close() // there already: the real app's, not ABA's to change
+			k.Close() // there already: the real app's, not Decoyline's to change
 			regRemoveMade(u, made)
 			continue
 		}
@@ -148,8 +148,8 @@ func setRegistry(u config.UserInfo, regs []RegSpec) []config.BaitReg {
 }
 
 // clearRegistry takes a bait's registry values away, each only while it
-// still says what ABA wrote (the real app, installed since, may have
-// written its own there), then the keys ABA made for them that are empty.
+// still says what Decoyline wrote (the real app, installed since, may have
+// written its own there), then the keys Decoyline made for them that are empty.
 func clearRegistry(u config.UserInfo, regs []config.BaitReg) {
 	for _, r := range regs {
 		if k, _, err := regWalk(u, r.Key, registry.QUERY_VALUE|registry.SET_VALUE, false); err == nil {
@@ -162,7 +162,7 @@ func clearRegistry(u config.UserInfo, regs []config.BaitReg) {
 	}
 }
 
-// regRemoveMade deletes the keys ABA made (from the highest down) that are
+// regRemoveMade deletes the keys Decoyline made (from the highest down) that are
 // empty, the deepest first.
 func regRemoveMade(u config.UserInfo, made []string) {
 	for i := len(made) - 1; i >= 0; i-- {

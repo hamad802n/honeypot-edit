@@ -23,7 +23,7 @@ func TestProtected(t *testing.T) {
 	}
 }
 
-// Suspend refuses ABA's own processes on every system (a pid that doesn't
+// Suspend refuses Decoyline's own processes on every system (a pid that doesn't
 // exist would fail anyway, so a marked one is checked by its error).
 func TestSuspendRefusesProtected(t *testing.T) {
 	const helper = 0x7ffffff1

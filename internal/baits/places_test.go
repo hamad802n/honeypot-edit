@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // inUseFile is bait-places.txt, as every test of this package uses it.
@@ -72,7 +72,7 @@ func TestPlacesRefusedKeepTheListInUse(t *testing.T) {
 		return p
 	}
 	// One store moved somewhere else: a list someone else made could move
-	// the baits, or blind ABA to a real store.
+	// the baits, or blind Decoyline to a real store.
 	i := bytes.Index(good, []byte("\nstore "))
 	if i < 0 {
 		t.Fatal("no store in bait-places.txt")
@@ -102,7 +102,7 @@ func TestPlacesRefusedKeepTheListInUse(t *testing.T) {
 	}
 }
 
-// Without bait places, ABA runs: it knows no bait and no real store, says
+// Without bait places, Decoyline runs: it knows no bait and no real store, says
 // why, and nothing that asks about them breaks.
 func TestNoPlaces(t *testing.T) {
 	u := config.UserInfo{SID: "S-1", Name: "tester", Profile: t.TempDir()}

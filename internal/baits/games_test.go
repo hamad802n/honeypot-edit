@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // gameBaits are the game and streaming baits, by system: every one there,
@@ -234,7 +234,7 @@ func TestSignedByAnyName(t *testing.T) {
 }
 
 // The registry line: only in Windows' part, only below HKCU/Software, with
-// a style ABA knows; and the value it makes is the bait's folder.
+// a style Decoyline knows; and the value it makes is the bait's folder.
 func TestRegistryLines(t *testing.T) {
 	good, err := os.ReadFile(PlacesFileName)
 	if err != nil {

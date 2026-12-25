@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// `aba doctor` shows the program the daemon runs: the one ABA wrote there.
+// `aba doctor` shows the program the daemon runs: the one Decoyline wrote there.
 func TestProgramOfTheDaemon(t *testing.T) {
 	exe := "/Library/Application Support/File Access Monitor/File Access Monitor.app/Contents/MacOS/famsvc"
 	if got, err := programArg(plistText(exe)); err != nil || got != exe {

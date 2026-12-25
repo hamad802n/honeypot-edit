@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // pinHost is a script host, its script and the command it ran it with, on
@@ -78,7 +78,7 @@ func TestScriptPinCoversOnlyTheScriptAsItWas(t *testing.T) {
 			t.Fatalf("names the script: %+v", d)
 		}
 	}
-	if w := (&BackupDiff{Kind: "scriptEdited", What: "backup.sh"}).Words(); w != "backup.sh has changed since you said it was yours, so ABA treats it as a new script" {
+	if w := (&BackupDiff{Kind: "scriptEdited", What: "backup.sh"}).Words(); w != "backup.sh has changed since you said it was yours, so Decoyline treats it as a new script" {
 		t.Fatalf("words: %q", w)
 	}
 
@@ -86,7 +86,7 @@ func TestScriptPinCoversOnlyTheScriptAsItWas(t *testing.T) {
 	// never counted as unchanged.
 	c, r = pinFixture(map[string]string{s: ""}, s)
 	if covers(c, r, host, 7) {
-		t.Fatal("a script ABA can't read must not count as unchanged")
+		t.Fatal("a script Decoyline can't read must not count as unchanged")
 	}
 	miss(t, c, host, "scriptUnread")
 
@@ -139,7 +139,7 @@ func TestScriptPinOfACommandsOwnCode(t *testing.T) {
 	}
 	now = ""
 	if covers(c, r, host, 7) {
-		t.Fatal("a command ABA can't see isn't the same code")
+		t.Fatal("a command Decoyline can't see isn't the same code")
 	}
 }
 

@@ -4,9 +4,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/cmdline"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // DriveSwitch is the switch on command line cmd that opens the program to

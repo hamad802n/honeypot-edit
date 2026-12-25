@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // The task is well-formed XML that runs the script with Windows' script
-// host, for Users, and the script names ABA's own service and program.
+// host, for Users, and the script names Decoyline's own service and program.
 func TestTaskAndScript(t *testing.T) {
 	x := strings.Replace(taskXML(), `encoding="UTF-16"`, `encoding="UTF-8"`, 1)
 	var task struct {
@@ -26,7 +26,7 @@ func TestTaskAndScript(t *testing.T) {
 		t.Fatalf("task: %+v", task)
 	}
 	// A clean stop and a start-type change are said too (not only a
-	// crash), and ABA's own Setup or update is waited out first.
+	// crash), and Decoyline's own Setup or update is waited out first.
 	for _, id := range []string{"7031", "7034", "7036", "7040"} {
 		if !strings.Contains(task.Event, "EventID="+id) {
 			t.Fatalf("task doesn't run on event %s: %s", id, task.Event)
@@ -42,7 +42,7 @@ func TestTaskAndScript(t *testing.T) {
 	if n := strings.Count(s, `!\\\\.\\root\\cimv2`); n != 2 || strings.Contains(s, `!\\.\root`) {
 		t.Fatalf("WMI monikers (want 2 escaped right, got %d):\n%s", n, s)
 	}
-	for _, want := range []string{jsString(paths.ServiceName), jsString(paths.InstalledService()), "Win32_Service", "Popup", "busy()", "Name LIKE 'ABA-Setup%'", "aba-check-said", "3600000"} {
+	for _, want := range []string{jsString(paths.ServiceName), jsString(paths.InstalledService()), "Win32_Service", "Popup", "busy()", "Name LIKE 'Decoyline-Setup%'", "aba-check-said", "3600000"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("script lacks %s:\n%s", want, s)
 		}

@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"decoyline/internal/install"
 )
 
-// Windows' "Installed apps" list runs a command line that ABA wrote into the
+// Windows' "Installed apps" list runs a command line that Decoyline wrote into the
 // registry at install time. It has to stay a real aba command: if `uninstall`
 // or one of its flags is renamed, the Uninstall button stops working on every
 // PC that installed earlier.

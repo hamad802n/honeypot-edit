@@ -4,8 +4,8 @@ package baits
 // baits go is in the bait places file (bait-places.txt).
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/paths"
+	"decoyline/internal/sysenv"
 )
 
 // Program Files, from the machine's settings (not the environment: see

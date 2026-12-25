@@ -10,7 +10,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// swapDirs exchanges two folders in one step (what a program racing ABA's
+// swapDirs exchanges two folders in one step (what a program racing Decoyline's
 // looks does: the file itself is never touched).
 func swapDirs(t *testing.T, a, b string) {
 	t.Helper()
@@ -45,13 +45,13 @@ func twoFolders(t *testing.T, what, other string, adhoc bool) (prog, app, alt st
 	return filepath.Join(app, "prog"), app, alt
 }
 
-// A folder on the way swapped for another one while ABA looks, and back:
+// A folder on the way swapped for another one while Decoyline looks, and back:
 // whatever codesign saw, the answer is never kept for the file at the name
 // (or given to it) unless it is that file.
 func TestFolderSwappedDuringTheLooksLendsNothing(t *testing.T) {
 	t.Cleanup(func() { afterOpen, betweenLooks = nil, nil })
 
-	// The file ABA opened is an ad-hoc program; codesign is shown Apple's
+	// The file Decoyline opened is an ad-hoc program; codesign is shown Apple's
 	// own tool in its place for both looks.
 	prog, app, alt := twoFolders(t, "/usr/bin/true", "/usr/bin/true", true)
 	swapDirs(t, app, alt) // (prog: the ad-hoc one)

@@ -8,20 +8,20 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
-// Baits Windows doesn't let ABA plant yet (issue #116).
+// Baits Windows doesn't let Decoyline plant yet (issue #116).
 //
 // Setup stopped on a PC where Windows answered "The system cannot find the
 // file specified" to the four baits that go in Documents. Making a file there
 // is refused by:
 //
 //   - Controlled folder access (Windows Security > Ransomware protection):
-//     a program it doesn't know (ABA's aren't signed) may not make files in
+//     a program it doesn't know (Decoyline's aren't signed) may not make files in
 //     Documents, Pictures, Desktop and the like, and is told the file isn't
-//     found. ABA plants them once the person allows its service.
+//     found. Decoyline plants them once the person allows its service.
 //   - a Documents that isn't there: moved to OneDrive that isn't set up on
 //     this PC, or to a drive that's gone (ErrNoUserFolder). It's never made
 //     in its place; the baits wait until it's back.
@@ -31,9 +31,9 @@ import (
 // None of that is the install failing: the bait waits (Wait), everything
 // else is set up, and the service tries again (PlantWaiting).
 
-// Refused reports whether err is Windows not letting ABA make a bait's file
+// Refused reports whether err is Windows not letting Decoyline make a bait's file
 // or folder in a folder of the person's (see above), as opposed to an error
-// of ABA's own or the disk's (full, a junction in the way, a file of the
+// of Decoyline's own or the disk's (full, a junction in the way, a file of the
 // person's already there), which still stops setup.
 func Refused(err error) bool {
 	var r refusal
@@ -83,11 +83,11 @@ func FolderAccessBlocks(exe string) bool {
 	return true
 }
 
-// ServiceExe is ABA's service program: the one that plants the waiting
+// ServiceExe is Decoyline's service program: the one that plants the waiting
 // baits, so the one to allow through Controlled folder access.
 func ServiceExe() string { return filepath.Join(paths.InstallDir(), paths.ServiceExe) }
 
-// allowCFA is how to let ABA's service through Controlled folder access.
+// allowCFA is how to let Decoyline's service through Controlled folder access.
 func allowCFA() string {
 	return "Windows Security > Virus & threat protection > Manage ransomware protection > Allow an app through Controlled folder access: add " + ServiceExe()
 }
@@ -100,22 +100,22 @@ func WaitingWhy(st *config.State, u config.UserInfo) (why, fix string) {
 			continue
 		}
 		if _, err := os.Stat(d.path); errors.Is(err, os.ErrNotExist) {
-			return fmt.Sprintf("your %s folder (%s) isn't there, and ABA doesn't make it. ABA plants them once it's back", d.name, d.path),
+			return fmt.Sprintf("your %s folder (%s) isn't there, and Decoyline doesn't make it. Decoyline plants them once it's back", d.name, d.path),
 				"if it's in OneDrive, sign in to OneDrive on this PC; if it was moved to another drive, plug that drive in"
 		}
 	}
 	if FolderAccessBlocks(ServiceExe()) {
-		return "Controlled folder access (Windows Security's ransomware protection) doesn't let ABA make files in your protected folders. ABA plants them within 5 minutes of being allowed", allowCFA()
+		return "Controlled folder access (Windows Security's ransomware protection) doesn't let Decoyline make files in your protected folders. Decoyline plants them within 5 minutes of being allowed", allowCFA()
 	}
-	return "Windows didn't let ABA make them (" + lastWhy(st) + "). ABA tries again every 5 minutes", ""
+	return "Windows didn't let Decoyline make them (" + lastWhy(st) + "). Decoyline tries again every 5 minutes", ""
 }
 
 // LeftBehindHint is said after the baits uninstalling couldn't delete
-// ("Access is denied"): Controlled folder access doesn't let ABA delete
+// ("Access is denied"): Controlled folder access doesn't let Decoyline delete
 // files in Documents either. File Explorer is one it trusts.
 func LeftBehindHint() string {
 	if exe, err := os.Executable(); err == nil && FolderAccessBlocks(exe) {
-		return ". Controlled folder access (Windows Security's ransomware protection) didn't let ABA delete the ones in your protected folders: delete them in File Explorer"
+		return ". Controlled folder access (Windows Security's ransomware protection) didn't let Decoyline delete the ones in your protected folders: delete them in File Explorer"
 	}
 	return ""
 }

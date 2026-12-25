@@ -37,7 +37,7 @@ func TestLayouts(t *testing.T) {
 // A test's sessions are its own: starting one never stops the installed
 // service's session of the same name.
 func TestTestSessionsHaveTheirOwnNames(t *testing.T) {
-	if n := ownName("ABA Real Data Watch"); n == "ABA Real Data Watch" || !strings.Contains(n, strconv.Itoa(os.Getpid())) {
+	if n := ownName("Decoyline Real Data Watch"); n == "Decoyline Real Data Watch" || !strings.Contains(n, strconv.Itoa(os.Getpid())) {
 		t.Fatalf("ownName = %q", n)
 	}
 }

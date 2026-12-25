@@ -11,7 +11,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 var (
@@ -33,7 +33,7 @@ func threadStart(h windows.Handle) int64 {
 
 // ---- the record of held threads ----
 //
-// A thread ABA suspends stays suspended if ABA's service dies before it
+// A thread Decoyline suspends stays suspended if Decoyline's service dies before it
 // lets it go (an oplock it held is let go by Windows then; a suspension
 // isn't). So every held thread is on record, in HeldRecord, while it's
 // held, and a service that starts lets go of what is still on it
@@ -136,9 +136,9 @@ func openThread(k [2]uint32) (windows.Handle, bool) {
 	return h, true
 }
 
-// holdable: a process whose paused thread may be held: never ABA itself,
-// the system, Windows' core, or what procinfo keeps off (a helper of ABA's;
-// in tests the installed ABA).
+// holdable: a process whose paused thread may be held: never Decoyline itself,
+// the system, Windows' core, or what procinfo keeps off (a helper of Decoyline's;
+// in tests the installed Decoyline).
 func holdable(pid, self uint32) bool {
 	return pid > 4 && pid != self && !procinfo.WindowsCore(pid) && !procinfo.Protected(pid)
 }

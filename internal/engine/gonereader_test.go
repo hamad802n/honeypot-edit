@@ -9,13 +9,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/trust"
 )
 
 // quitOps is realOps where some processes have exited (no start time, no
@@ -135,7 +135,7 @@ func quitEngine(t *testing.T) (*Engine, *quitOps, string, string) {
 }
 
 // 32c2d866 crashed on Linux: a program of the person's own that read a bait
-// and quit before ABA judged it, with no starter (the catch is about it, not
+// and quit before Decoyline judged it, with no starter (the catch is about it, not
 // about what started it). The catch was lost. Every combination of a quit
 // reader the swap code can meet: no starter, no start time, no file, a
 // system tool; none may crash, and the person's own program is caught.
@@ -411,10 +411,10 @@ func TestQuitBackupOneAlertThenQuiet(t *testing.T) {
 }
 
 // R5 step 4 (beta.19): the script was edited, then robocopy and the
-// script's PowerShell had both finished before ABA judged the reads. The
-// reason named the script (from what ABA saw while the copy ran), but the
+// script's PowerShell had both finished before Decoyline judged the reads. The
+// reason named the script (from what Decoyline saw while the copy ran), but the
 // headline named Robocopy.exe: the script, found while it ran, is the
-// alert's program too (headline, card, History, Not mine), as when ABA
+// alert's program too (headline, card, History, Not mine), as when Decoyline
 // finds it at the alert.
 func TestChangedScriptBothQuitNamesTheScript(t *testing.T) {
 	_, o, _, _ := quitEngine(t)

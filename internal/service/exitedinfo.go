@@ -1,6 +1,6 @@
 package service
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+import "decoyline/internal/procinfo"
 
 // ExitedInfo is what's left of a process that has exited but is still on
 // the system's books: its start, program and what started it (the

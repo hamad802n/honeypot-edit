@@ -12,8 +12,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/provenance"
+	"decoyline/internal/safefile"
 )
 
 // holdOplock requests a read-write-handle (else read-handle) oplock on p
@@ -59,8 +59,8 @@ func padded(t *testing.T, dir string, size int64) string {
 	return p
 }
 
-// A copy of ABA's program is ABA's; a file of another size is never read;
-// one that's held or can't be reached safely isn't ABA's.
+// A copy of Decoyline's program is Decoyline's; a file of another size is never read;
+// one that's held or can't be reached safely isn't Decoyline's.
 func TestIsSelf(t *testing.T) {
 	exe, _ := os.Executable()
 	s := &server{selfExe: exe, cliExe: exe}
@@ -69,12 +69,12 @@ func TestIsSelf(t *testing.T) {
 	b, _ := os.ReadFile(exe)
 	os.WriteFile(cp, b, 0o755)
 	if !s.IsSelf(exe) || !s.IsSelf(cp) {
-		t.Fatal("ABA's program or its copy not recognised")
+		t.Fatal("Decoyline's program or its copy not recognised")
 	}
 	big := padded(t, dir, 1536<<20)
 	start := time.Now()
 	if s.IsSelf(big) {
-		t.Fatal("a padded program is ABA's")
+		t.Fatal("a padded program is Decoyline's")
 	}
 	if d := time.Since(start); d > 300*time.Millisecond {
 		t.Errorf("IsSelf on a 1.5 GB file took %v: it was read", d)
@@ -82,14 +82,14 @@ func TestIsSelf(t *testing.T) {
 	h := holdOplock(t, cp)
 	defer windows.CloseHandle(h)
 	// (Recognised before by its fingerprint, cached; a new copy held from
-	// the start can't be read, so it isn't ABA's.)
+	// the start can't be read, so it isn't Decoyline's.)
 	cp2 := filepath.Join(dir, "aba-test-2.exe")
 	os.WriteFile(cp2, b, 0o755)
 	h2 := holdOplock(t, cp2)
 	defer windows.CloseHandle(h2)
 	start = time.Now()
 	if s.IsSelf(cp2) {
-		t.Error("a held file was taken for ABA's")
+		t.Error("a held file was taken for Decoyline's")
 	}
 	if d := time.Since(start); d > 2*time.Second {
 		t.Errorf("IsSelf waited %v on an oplock", d)
@@ -172,7 +172,7 @@ func TestSideLoaded(t *testing.T) {
 		t.Fatalf("+O: found %q (%q), want %q", dll, why, unsigned)
 	}
 	windows.FreeLibrary(hu)
-	// Held under an oplock by the program: it kept ABA from checking it,
+	// Held under an oplock by the program: it kept Decoyline from checking it,
 	// so that's held against it.
 	held := filepath.Join(dir, "abaside-held.dll")
 	os.WriteFile(held, b2, 0o644)
@@ -314,8 +314,8 @@ func TestVerifyBusy(t *testing.T) {
 	}
 }
 
-// A stream of ABA's own program shares its identity: never taken for it.
-// And a first try at learning ABA's own files that fails is tried again.
+// A stream of Decoyline's own program shares its identity: never taken for it.
+// And a first try at learning Decoyline's own files that fails is tried again.
 func TestIsSelfStreamsAndRetry(t *testing.T) {
 	dir := t.TempDir()
 	exe, _ := os.Executable()
@@ -323,15 +323,15 @@ func TestIsSelfStreamsAndRetry(t *testing.T) {
 	own := filepath.Join(dir, "aba.exe")
 	s := &server{selfExe: own, cliExe: own} // not there yet
 	if s.IsSelf(exe) {
-		t.Fatal("ABA's files unknown, yet something was taken for one")
+		t.Fatal("Decoyline's files unknown, yet something was taken for one")
 	}
 	os.WriteFile(own, b, 0o755)
 	if !s.IsSelf(own) {
-		t.Fatal("ABA's files weren't learnt once they were there")
+		t.Fatal("Decoyline's files weren't learnt once they were there")
 	}
 	os.WriteFile(own+":x", []byte("MZ evil"), 0o644)
 	if s.IsSelf(own + ":x") {
-		t.Fatal("a stream of ABA's program was taken for it")
+		t.Fatal("a stream of Decoyline's program was taken for it")
 	}
 }
 
@@ -431,9 +431,9 @@ func TestEmbeddedSignatureHeaders(t *testing.T) {
 	}
 }
 
-// ABA's own program is known through a junction in its install path
+// Decoyline's own program is known through a junction in its install path
 // (Program Files moved to another drive): the running file's own path is
-// ABA's.
+// Decoyline's.
 func TestOwnFilesThroughAJunction(t *testing.T) {
 	dir := t.TempDir()
 	real := filepath.Join(dir, "real")
@@ -448,7 +448,7 @@ func TestOwnFilesThroughAJunction(t *testing.T) {
 	}
 	s := &server{selfExe: filepath.Join(link, "aba.exe"), cliExe: filepath.Join(link, "aba.exe")}
 	if !s.IsSelf(own) {
-		t.Fatal("ABA's own program, installed through a junction, wasn't recognised")
+		t.Fatal("Decoyline's own program, installed through a junction, wasn't recognised")
 	}
 }
 

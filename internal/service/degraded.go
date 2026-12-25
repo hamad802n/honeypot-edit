@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// degradedLog keeps when ABA's watch on the baits was only partly working
+// degradedLog keeps when Decoyline's watch on the baits was only partly working
 // (security review 2026-12-14, U01/U02): Windows' instant guards letting
 // opens go unjudged because the PC was too slow, or macOS/Linux dropping
 // file events in a flood. Never silent: the health check says it while it

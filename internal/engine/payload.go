@@ -19,15 +19,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/caught"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/origin"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/alerts"
+	"decoyline/internal/caught"
+	"decoyline/internal/classify"
+	"decoyline/internal/hosted"
+	"decoyline/internal/origin"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/safefile"
 )
 
 const (
@@ -493,7 +493,7 @@ func (e *Engine) modules(cls *classify.Classifier, files []string, image, skip, 
 		case !ok:
 			m.Skip = safefile.SkipSlow
 		case facts.Bait != "":
-			m.Skip = "that's one of ABA's baits"
+			m.Skip = "that's one of Decoyline's baits"
 		case facts.Signature != nil:
 			m.Signature = *facts.Signature
 			if classify.OSVendorSigned(m.Signature) || (own != "" && m.Signature.Valid && m.Signature.Signer == own) {

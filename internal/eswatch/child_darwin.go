@@ -7,7 +7,7 @@ package eswatch
 // Mac makes file events faster than that (a build, a VM, Spotlight on a busy
 // Mac: tens of thousands of opens a second), the queue grows without limit:
 // measured in a VM, 1 GB after 15 s of heavy load, 5.7 GB after a minute;
-// 17 GB on a real Mac after two days. It isn't ABA's reader: a reader that
+// 17 GB on a real Mac after two days. It isn't Decoyline's reader: a reader that
 // throws every line away sees the same.
 //
 // So the watcher reads its child's memory now and then (one system call)
@@ -363,8 +363,8 @@ type endWatch struct {
 
 // errEndedUnread: eslogger ended and what it reported was never read to the
 // end (look 3 on 4i: its reader was held inside one line, the watch dead for
-// 15 minutes while ABA said it was on).
-var errEndedUnread = errors.New("eslogger ended, and ABA's reading of what it reported never finished")
+// 15 minutes while Decoyline said it was on).
+var errEndedUnread = errors.New("eslogger ended, and Decoyline's reading of what it reported never finished")
 
 // endedProc looks whether c's eslogger has ended (the kernel says so: its
 // process is a zombie). Ordinarily its reader gets to the end of its output
@@ -389,7 +389,7 @@ func (w *Watcher) endedProc(c *child, end *endWatch) error {
 		return nil
 	default:
 	}
-	w.logf("eslogger (pid %d) ended, but ABA hadn't finished reading what it reported %s later (%s): given up, and started again",
+	w.logf("eslogger (pid %d) ended, but Decoyline hadn't finished reading what it reported %s later (%s): given up, and started again",
 		c.p.Pid(), w.lim.drain, w.readerState())
 	c.p.Abandon()
 	select {

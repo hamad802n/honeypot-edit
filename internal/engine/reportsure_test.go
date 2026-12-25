@@ -3,7 +3,7 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // reportSure ends a chain at the first link only the start reports name;

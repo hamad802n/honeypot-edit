@@ -4,13 +4,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // B14 once more (round-4 PC night, e2e on the final rc): the instant path
 // caught stealer4 reading the custom bait; the test released it and killed
 // it. 7.5 s later the Security log's word of that same read came in. The
-// process had exited, so ABA's record of process starts said which one it
+// process had exited, so Decoyline's record of process starts said which one it
 // was, but joining the open alert compared that with the start time of
 // whatever has the number now (nothing): a second alert, for one read.
 func TestLateWordOfACatchThatHasExitedJoinsItsAlert(t *testing.T) {

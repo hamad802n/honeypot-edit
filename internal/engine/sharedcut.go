@@ -5,11 +5,11 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/provenance"
 )
 
 // sharedProgram: image is a program the whole computer shares, one a
@@ -82,13 +82,13 @@ type accountFacts struct {
 	// unitOwned: pid runs in a system service whose unit file a package
 	// owns.
 	unitOwned func(pid uint32) bool
-	// seenFor: how long ABA has known image to run (its first-seen record;
+	// seenFor: how long Decoyline has known image to run (its first-seen record;
 	// 0 not known).
 	seenFor func(image string) time.Duration
 }
 
 // serviceKnownFor: a system service's program counts as everyone's when
-// ABA saw it run at least this long before the catch.
+// Decoyline saw it run at least this long before the catch.
 const serviceKnownFor = 7 * 24 * time.Hour
 
 // otherAccount reports whether process p, running as account u, is really
@@ -96,7 +96,7 @@ const serviceKnownFor = 7 * 24 * time.Hour
 // namespace of its own (a container the caught user made, mapping its own
 // user numbers), not one of the user numbers handed to the caught account
 // for such containers; and if it's a system service, one a package
-// installed (its unit file) or that ABA has known to run for a week.
+// installed (its unit file) or that Decoyline has known to run for a week.
 // Otherwise the caught user could have made it.
 func otherAccount(p uint32, u, caughtUID, image string, f accountFacts) bool {
 	if f.userNS != nil {

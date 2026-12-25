@@ -15,9 +15,9 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/plainerr"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/install"
+	"decoyline/internal/plainerr"
+	"decoyline/internal/ui"
 )
 
 // --json and --yes are for programs that run aba (the desktop app):
@@ -152,7 +152,7 @@ func plainMessage(out string) string {
 	return strings.Join(lines, "\n")
 }
 
-// banner: a line of the block-letter "ABA" banner (ui.Banner), which says
+// banner: a line of the block-letter "Decoyline" banner (ui.Banner), which says
 // nothing to a program.
 func banner(l string) bool {
 	f := strings.Fields(l)
@@ -168,7 +168,7 @@ func runForApp(execute func() error) (err error) {
 	defer func() {
 		if p := recover(); p != nil {
 			var detail strings.Builder
-			fmt.Fprintf(&detail, "ABA %s (%s/%s), panic (%T)", Version, runtime.GOOS, runtime.GOARCH, p)
+			fmt.Fprintf(&detail, "Decoyline %s (%s/%s), panic (%T)", Version, runtime.GOOS, runtime.GOARCH, p)
 			var pcs [24]uintptr
 			n := runtime.Callers(2, pcs[:])
 			frames := runtime.CallersFrames(pcs[:n])

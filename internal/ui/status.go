@@ -8,16 +8,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"decoyline/internal/platform"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/origin"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/origin"
+	"decoyline/internal/paths"
+	"decoyline/internal/svcctl"
 )
 
 // StatusData is everything the dashboard shows.
@@ -28,7 +28,7 @@ type StatusData struct {
 	Alerts  []*alerts.Alert
 	Err     error
 	At      time.Time
-	// Limited: not running as administrator. ABA's own files (which list every
+	// Limited: not running as administrator. Decoyline's own files (which list every
 	// bait and alert) can't be read then, so the dashboard shows the summary the
 	// service publishes for everyone: health and counts, no details.
 	Limited               bool
@@ -51,7 +51,7 @@ func LoadStatus() StatusData {
 	pub, err := config.LoadPublic()
 	if err != nil {
 		if d.Service == svcctl.Running {
-			d.Err = errors.New("ABA is running, but its status isn't available yet (it's published within a minute of starting)")
+			d.Err = errors.New("Decoyline is running, but its status isn't available yet (it's published within a minute of starting)")
 		}
 		return d
 	}
@@ -184,7 +184,7 @@ func RenderStatus(d StatusData) string {
 	// Response card.
 	var resp []string
 	if d.Limited {
-		// How ABA is set to respond isn't published either: a stealer that can
+		// How Decoyline is set to respond isn't published either: a stealer that can
 		// read "alerts only" knows nothing will stop it.
 		resp = append(resp, Dim.Render("settings    ")+"shown to administrators")
 	} else {
@@ -284,7 +284,7 @@ func RenderStatus(d StatusData) string {
 	return b.String()
 }
 
-// actionTag is what an alert list says about something ABA did ("" for
+// actionTag is what an alert list says about something Decoyline did ("" for
 // nothing worth a word).
 func actionTag(a config.Action) string {
 	return map[config.Action]string{config.ActionFreeze: "frozen", config.ActionBlockProgram: "internet cut",
@@ -687,7 +687,7 @@ func fileDetailStyle(l string) string {
 
 // Why an alert was only noted, for the list's second line ("" for nothing
 // to add) and the alert's own page (notedLine). "It looks legitimate" is
-// said only of a program ABA judged that way: never of one ABA ended
+// said only of a program Decoyline judged that way: never of one Decoyline ended
 // because you said it wasn't yours (the blocklist), nor of a line about
 // something put back, nor of a privacy heads-up (Windows test 2026-12-10).
 func notedWhy(a *alerts.Alert) string {
@@ -711,17 +711,17 @@ func notedLine(a *alerts.Alert) string {
 	}
 	switch a.Kind {
 	case alerts.KindOffline:
-		return "Noted quietly: ABA keeps it offline because it runs from a folder you marked untrusted. Nothing waits for an answer."
+		return "Noted quietly: Decoyline keeps it offline because it runs from a folder you marked untrusted. Nothing waits for an answer."
 	case alerts.KindBlockedLaunch:
-		return "ABA ended it at once because you said it wasn't yours (Not mine), so it didn't interrupt you about it. Nothing waits for an answer."
+		return "Decoyline ended it at once because you said it wasn't yours (Not mine), so it didn't interrupt you about it. Nothing waits for an answer."
 	case alerts.KindPrivacy, alerts.KindRepair:
 		return ""
 	}
-	return "Noted quietly: it looks legitimate, so ABA didn't interrupt you about it. Nothing waits for an answer."
+	return "Noted quietly: it looks legitimate, so Decoyline didn't interrupt you about it. Nothing waits for an answer."
 }
 
 // processLine is the Reader's process: its name and number, and that it had
-// exited where it had; never "(pid 0)" for one ABA knows only by its file
+// exited where it had; never "(pid 0)" for one Decoyline knows only by its file
 // (a starter that had quit: no number to go by).
 func processLine(name string, p *alerts.Process) string {
 	switch {

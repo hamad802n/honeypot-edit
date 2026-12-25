@@ -3,7 +3,7 @@ package classify
 // Toolbox and Distrobox: a container of the person's own (rootless podman)
 // they type commands into as if it were their computer. Its programs sit in
 // the person's own folder (~/.local/share/containers), where anything
-// running as them can change them, and ABA sees them through the process's
+// running as them can change them, and Decoyline sees them through the process's
 // own view of the files (/proc/<pid>/root/usr/bin/cat): nothing vouches for
 // them.
 //
@@ -15,12 +15,12 @@ package classify
 //	cat (in the container) ← its interactive shell, at the container's terminal
 //	  ← conmon (podman's, root's file), which ran it
 //	  ← podman exec --interactive --tty <the same container>, which started
-//	    that conmon (ABA's record of process starts: conmon leaves it)
+//	    that conmon (Decoyline's record of process starts: conmon leaves it)
 //	  ← toolbox enter / distrobox-enter (or podman typed by hand)
 //	  ← a shell typed into at a real terminal, the one podman runs on.
 //
 // Anything else (toolbox run from a script, no terminal, a shell not typed
-// into, a chain ABA can't follow) is frozen as before, with words that say
+// into, a chain Decoyline can't follow) is frozen as before, with words that say
 // what it is: a program in your toolbox container.
 
 import (
@@ -31,7 +31,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // inContainer: /proc/<pid>/root/… is a program seen through a process's own
@@ -60,7 +60,7 @@ func PinPath(image string) string {
 // LiveView is a toolbox program's file (image, seen through pid's view of
 // the files) through another process of its container that still runs,
 // once pid has exited: its fingerprint for "It's mine" (a typed cat is
-// gone before ABA reads it). The chain seen while it ran names them: the
+// gone before Decoyline reads it). The chain seen while it ran names them: the
 // shell it was typed into, say. "" if image isn't a container's, pid
 // still runs, or none of the chain's does.
 func LiveView(pid uint32, image string) string {
@@ -105,7 +105,7 @@ var toolboxPrints struct {
 
 // SetToolboxPrints hands the classifier where the remembered fingerprints
 // are kept (config.LoadToolboxPrints, SaveToolboxPrints): the service
-// calls it at start. Without it they're kept until ABA stops.
+// calls it at start. Without it they're kept until Decoyline stops.
 func SetToolboxPrints(load func() map[string]config.ToolboxPrint, save func(map[string]config.ToolboxPrint) error) {
 	toolboxPrints.Lock()
 	defer toolboxPrints.Unlock()
@@ -160,7 +160,7 @@ func (c *Classifier) toolboxChanged(image string, pid uint32, container string) 
 		}
 	}
 	name := filepath.Base(inner)
-	return name + " in your " + container + " container isn't the file it was when ABA first saw you type it there (" + was.First.Format("Jan 2") + "): anything running as you can replace the container's programs, so this one is judged like any program nobody vouches for. If you updated the container's packages yourself, choose \"It's mine\""
+	return name + " in your " + container + " container isn't the file it was when Decoyline first saw you type it there (" + was.First.Format("Jan 2") + "): anything running as you can replace the container's programs, so this one is judged like any program nobody vouches for. If you updated the container's packages yourself, choose \"It's mine\""
 }
 
 // toolboxOf is the toolbox (or distrobox) container the chain runs in and,
@@ -296,5 +296,5 @@ func (tb toolboxChain) where() string {
 // toolboxFrozenWhy is the reason for a program in a toolbox container that
 // wasn't proven typed: what it is, and what to do if it's yours.
 func toolboxFrozenWhy(by string, l *link, tb toolboxChain) string {
-	return by + l.name + " runs inside " + tb.where() + ": its programs sit in your own folder (~/.local/share/containers), so ABA can't tell them from a changed copy, and ABA couldn't see it typed at a terminal. If you ran it yourself, choose \"It's mine\""
+	return by + l.name + " runs inside " + tb.where() + ": its programs sit in your own folder (~/.local/share/containers), so Decoyline can't tell them from a changed copy, and Decoyline couldn't see it typed at a terminal. If you ran it yourself, choose \"It's mine\""
 }

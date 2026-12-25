@@ -3,12 +3,12 @@ package untrusted
 import (
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/paths"
+	"decoyline/internal/sysenv"
 )
 
 // SystemPlaces are the folders that can't be marked on this PC: the
-// Windows folder and ABA's (nor anything in them), Program Files itself,
+// Windows folder and Decoyline's (nor anything in them), Program Files itself,
 // ProgramData itself, the Users folder, each person's profile and the
 // folders that hold every app's own files (AppData, Local, Roaming,
 // Local\Programs). A folder inside Program Files (one program's own) can

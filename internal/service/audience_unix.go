@@ -6,9 +6,9 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"decoyline/internal/alerts"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"decoyline/internal/session"
 )
 
 func privatePopups(only *uint32, exe string, choose func(string, bool) []byte) ([]*session.Popup, error) {

@@ -1,6 +1,6 @@
 package engine
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/classify"
+import "decoyline/internal/classify"
 
 // "This is my scanner" at the day's allowance.
 //

@@ -52,7 +52,7 @@ func TestEveryHalfOfAUniversalProgramIsChecked(t *testing.T) {
 			t.Errorf("Verify: %+v", r)
 		}
 	}
-	// ABA opened the mixed file; codesign is shown the real universal one
+	// Decoyline opened the mixed file; codesign is shown the real universal one
 	// in its place (a folder swapped right after the open): every slice of
 	// the opened file must be what was checked.
 	t.Cleanup(func() { afterOpen = nil })

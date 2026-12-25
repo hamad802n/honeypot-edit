@@ -4,17 +4,17 @@ package procinfo
 //
 // Stopping a process with a signal (SIGSTOP) isn't enough: any other program
 // running as the same user can send SIGCONT, so a stealer with a second
-// process un-freezes itself in one call. Instead ABA moves the process into a
+// process un-freezes itself in one call. Instead Decoyline moves the process into a
 // control group of its own that the kernel keeps frozen (cgroup v2's
 // freezer). That group belongs to root, and it sits at the top of the cgroup
 // tree: to move a process out of it, a program needs write access to the
 // tree's root, which only root has. So nothing running as you can thaw what
-// ABA froze. The kernel freezes every thread of the process before it runs
+// Decoyline froze. The kernel freezes every thread of the process before it runs
 // another instruction, and a process frozen while it is still inside the
 // open() of a bait never gets to use what that open returns.
 //
 // Unlike a Windows job object, the group outlives the service: what's frozen
-// stays frozen, locked, across a restart, a crash or an update of ABA. "Hold"
+// stays frozen, locked, across a restart, a crash or an update of Decoyline. "Hold"
 // therefore only records what this service is responsible for.
 //
 // Where each process came from is noted in a root-only folder under /run, so
@@ -23,8 +23,8 @@ package procinfo
 //
 // Machines without a usable cgroup v2 tree: on a "hybrid" system the v2 tree
 // is there, without controllers, and the freezer needs none. Where no v2 tree
-// is mounted at all, ABA mounts one for itself. Only a kernel older than 5.2
-// has no v2 freezer; there ABA falls back to SIGSTOP, and Hold reports that
+// is mounted at all, Decoyline mounts one for itself. Only a kernel older than 5.2
+// has no v2 freezer; there Decoyline falls back to SIGSTOP, and Hold reports that
 // the freeze isn't tamper-proof.
 
 import (
@@ -39,7 +39,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // holdGroup is the frozen control group's name, at the top of the tree.
@@ -128,7 +128,7 @@ func freezer() (string, error) {
 	return dir, nil
 }
 
-// FreezerStatus says whether ABA can lock a process frozen on this machine,
+// FreezerStatus says whether Decoyline can lock a process frozen on this machine,
 // and if not, why.
 func FreezerStatus() error {
 	_, err := freezer()
@@ -182,7 +182,7 @@ func cgroupOf(pid uint32) string {
 	return ""
 }
 
-// Frozen reports whether pid is in ABA's frozen group right now.
+// Frozen reports whether pid is in Decoyline's frozen group right now.
 func Frozen(pid uint32) bool { return cgroupOf(pid) == "/"+holdGroup }
 
 // ---- where a frozen process came from ----
@@ -291,7 +291,7 @@ func Resume(pid uint32) error {
 	}
 	origin, known := loadOrigin(pid, ct)
 	// Off the record first: from here on, the process leaving the frozen
-	// group is ABA's doing, not an escape (see Escaped).
+	// group is Decoyline's doing, not an escape (see Escaped).
 	os.Remove(originFile(pid, ct))
 	if known && origin == stoppedOnly {
 		return unix.Kill(int(pid), unix.SIGCONT)

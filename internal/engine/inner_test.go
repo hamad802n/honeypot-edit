@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/provenance"
 )
 
 // innerEngine is an engine with the inner bait planted in the real

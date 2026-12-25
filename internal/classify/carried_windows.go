@@ -18,7 +18,7 @@ package classify
 //     app, a game's launcher, an editor) vouches; Windows starting it by
 //     itself (a sign-in entry, a scheduled task, a shortcut or a double
 //     click through Explorer, an installer's custom action) or something
-//     ABA can't see doesn't.
+//     Decoyline can't see doesn't.
 //
 // All four together: the runtime's signature says nothing about the script,
 // which nobody signed, so the read is judged as the script's (critical),
@@ -30,9 +30,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/cmdline"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // carriedFresh: a runtime that arrived in its folder longer ago than this
@@ -147,7 +147,7 @@ func (c *Classifier) byCarried(image, name string, pid uint32, sig *provenance.R
 	if c.Env.locate(image, pid) != locUserWritable || runtimeHome(image) {
 		return Verdict{}, false
 	}
-	// (Zero: not known, which counts as just now. No later than ABA first
+	// (Zero: not known, which counts as just now. No later than Decoyline first
 	// saw a program its signer signs run there: floor.go.)
 	var signed provenance.Result
 	if sig != nil {
@@ -174,7 +174,7 @@ func (c *Classifier) byCarried(image, name string, pid uint32, sig *provenance.R
 	}
 	when := "today"
 	if born.IsZero() {
-		when = "lately (when, ABA can't tell)"
+		when = "lately (when, Decoyline can't tell)"
 	} else if age := timeNow().Sub(born); age >= 24*time.Hour {
 		when = "in the last " + plural(int(age.Hours()/24)+1, "day")
 	}
@@ -212,7 +212,7 @@ func itoa(n int) string {
 func (c *Classifier) carriedStarter(pid uint32, image string, sig *provenance.Result) (string, bool) {
 	links, ok := c.winChain(pid, image, sig, true)
 	if !ok || len(links) < 2 {
-		return "something ABA can't see", false
+		return "something Decoyline can't see", false
 	}
 	for i := 1; i < len(links); i++ {
 		l := &links[i]

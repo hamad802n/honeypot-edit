@@ -48,7 +48,7 @@ func TestLateWakeCounts(t *testing.T) {
 	}
 }
 
-// A guard that woke late because the whole computer (or ABA's service)
+// A guard that woke late because the whole computer (or Decoyline's service)
 // stopped between the open and its wake is the stall's catch-up: counted
 // with that stall, not as a late wake of its own. One that woke late with
 // no stall around it is its own.

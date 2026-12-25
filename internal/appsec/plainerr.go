@@ -3,8 +3,8 @@ package appsec
 import (
 	"errors"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/plainerr"
+	"decoyline/internal/paths"
+	"decoyline/internal/plainerr"
 )
 
 func init() {
@@ -26,5 +26,5 @@ func init() {
 	})
 }
 
-// InData reports whether p is ABA's data folder or in it.
+// InData reports whether p is Decoyline's data folder or in it.
 func InData(p string) bool { return InsideRoot(paths.DataDir(), p) || p == paths.DataDir() }

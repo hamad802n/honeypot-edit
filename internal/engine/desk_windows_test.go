@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 const (
@@ -115,7 +115,7 @@ func TestHiddenDesktopInsideExplorer(t *testing.T) {
 	}
 }
 
-// A signed program ABA doesn't know: told, never frozen, even on Strict.
+// A signed program Decoyline doesn't know: told, never frozen, even on Strict.
 func TestHiddenDesktopSignedToldOnly(t *testing.T) {
 	e, f := deskSetup("strict")
 	f.images[100] = deskTool
@@ -165,13 +165,13 @@ func TestHiddenDesktopPlacerExited(t *testing.T) {
 	}
 }
 
-// ABA itself (a program its service started and registered, own.go) never
-// alerts. (Round 3: by its process, never because its file is ABA's.)
+// Decoyline itself (a program its service started and registered, own.go) never
+// alerts. (Round 3: by its process, never because its file is Decoyline's.)
 func TestHiddenDesktopSelf(t *testing.T) {
 	e, f := deskSetup("balanced")
-	f.images[100] = `C:\Program Files\ABA\aba.exe`
+	f.images[100] = `C:\Program Files\Decoyline\aba.exe`
 	e.RegisterOwn(100, f.CreateTime(100))
-	e.HandleAccess(hidden(`C:\Program Files\ABA\aba.exe`, true, nil))
+	e.HandleAccess(hidden(`C:\Program Files\Decoyline\aba.exe`, true, nil))
 	if len(f.saved) != 0 || len(f.suspended) != 0 {
 		t.Fatalf("%v %v", f.saved, f.suspended)
 	}

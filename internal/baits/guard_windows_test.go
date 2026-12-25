@@ -10,14 +10,14 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/config"
+	"decoyline/internal/winsec"
 )
 
 // What a program running as you can do to the folders an administrator's
-// ABA works in, and must get nowhere with: junctions (no privilege needed),
+// Decoyline works in, and must get nowhere with: junctions (no privilege needed),
 // hard links, short names, device names. Each test has a profile ("bob") and
-// a folder outside it standing for Program Files or ABA's own data.
+// a folder outside it standing for Program Files or Decoyline's own data.
 
 func guardSetup(t *testing.T) (u config.UserInfo, outside string) {
 	t.Helper()
@@ -49,7 +49,7 @@ func empty(t *testing.T, dir string) {
 		t.Fatalf("%s: %v (it must still be there)", dir, err)
 	}
 	if len(ents) != 0 {
-		t.Fatalf("ABA wrote into %s through a junction: %v", dir, ents)
+		t.Fatalf("Decoyline wrote into %s through a junction: %v", dir, ents)
 	}
 }
 
@@ -67,7 +67,7 @@ func TestBaitsDontFollowJunctions(t *testing.T) {
 		t.Errorf("Create through a junction: %v, want refused", err)
 	}
 	empty(t, outside)
-	// Deeper: the folders ABA would make start below the junction.
+	// Deeper: the folders Decoyline would make start below the junction.
 	if _, err := Create(CustomSpec("custom-j2", filepath.Join(link, "sub", "x.dll")), u, NewGen()); err == nil {
 		t.Error("Create below a junction worked")
 	}
@@ -80,7 +80,7 @@ func TestBaitsDontFollowJunctions(t *testing.T) {
 
 // A bait planted the honest way, whose folder is swapped for a junction
 // afterwards: putting it back (the service's Repair) and removing it (and
-// the folders ABA made) must not reach where the junction leads.
+// the folders Decoyline made) must not reach where the junction leads.
 func TestRepairAndRemoveDontFollowALaterJunction(t *testing.T) {
 	u, outside := guardSetup(t)
 	app := filepath.Join(u.Profile, "AppData", "Roaming", "Wallet")
@@ -93,7 +93,7 @@ func TestRepairAndRemoveDontFollowALaterJunction(t *testing.T) {
 	if len(bs.CreatedDirs) == 0 || !strings.EqualFold(bs.CreatedDirs[0], filepath.Join(u.Profile, "AppData")) {
 		t.Fatalf("CreatedDirs = %v", bs.CreatedDirs)
 	}
-	// Swap the folder ABA made for a junction to the protected one, which has
+	// Swap the folder Decoyline made for a junction to the protected one, which has
 	// an empty folder of its own (what the "delete a folder" trick needs).
 	victim := filepath.Join(outside, "Config.Msi")
 	os.MkdirAll(victim, 0o755)
@@ -114,7 +114,7 @@ func TestRepairAndRemoveDontFollowALaterJunction(t *testing.T) {
 	if _, err := os.Lstat(filepath.Join(outside, "wallet.dat")); err == nil {
 		t.Fatal("Repair wrote the bait into the protected folder")
 	}
-	// The record says ABA made the AppData tree; the junction inside it leads
+	// The record says Decoyline made the AppData tree; the junction inside it leads
 	// to the protected folder. (The first try refuses the file, the second
 	// has only the folders left to do.)
 	if err := Remove(bs, u); !errors.Is(err, ErrRedirect) {
@@ -124,7 +124,7 @@ func TestRepairAndRemoveDontFollowALaterJunction(t *testing.T) {
 	if _, err := os.Stat(victim); err != nil {
 		t.Fatalf("Remove deleted a folder through a junction: %v", err)
 	}
-	// And the junction at the very folder ABA made.
+	// And the junction at the very folder Decoyline made.
 	os.Remove(app)
 	os.Remove(filepath.Join(u.Profile, "AppData", "Roaming"))
 	os.Remove(filepath.Join(u.Profile, "AppData"))
@@ -228,7 +228,7 @@ func TestCustomPathShapes(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(u.Documents, "Taxes")); !os.IsNotExist(err) {
-		t.Errorf("the folder ABA made is still there (%v)", err)
+		t.Errorf("the folder Decoyline made is still there (%v)", err)
 	}
 }
 

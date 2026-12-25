@@ -10,9 +10,9 @@ import (
 	"time"
 )
 
-// Mac look 3 on 4i: eslogger ended (a zombie: ABA never waited for it,
+// Mac look 3 on 4i: eslogger ended (a zombie: Decoyline never waited for it,
 // because its reading of eslogger's output never got to the end), and for
-// 15 minutes ABA said the watch was on. An eslogger that has ended is
+// 15 minutes Decoyline said the watch was on. An eslogger that has ended is
 // started again within a few seconds even when its output was never read to
 // the end; in between the watch says it's down.
 func TestEndedUnreadIsStartedAgain(t *testing.T) {

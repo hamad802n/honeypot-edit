@@ -10,14 +10,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
-// Every way a program running as the person can point ABA's work (as SYSTEM
+// Every way a program running as the person can point Decoyline's work (as SYSTEM
 // or an administrator) at a folder of the system's, tried at every step of
 // a bait's path, before planting and after: a junction at each folder on the
 // way, a symbolic link or hard link at the bait itself, and a folder swapped
-// for a junction between ABA's look and its write. Each time, nothing in
+// for a junction between Decoyline's look and its write. Each time, nothing in
 // the protected folder ("outside") may change: no file made, deleted or
 // written, no audit rule put on or taken off, no folder deleted. (The
 // guard: guard_windows.go. guard_windows_test.go has the first cases.)
@@ -83,7 +83,7 @@ func sameTree(t *testing.T, what, root string, before map[string]treeEntry) {
 }
 
 // walletPath: a bait three folders down the profile, the way most app
-// decoys are (and the report's example: a wallet folder ABA made).
+// decoys are (and the report's example: a wallet folder Decoyline made).
 var walletDirs = []string{"AppData", "Roaming", "Wallet"}
 
 func walletPath(u config.UserInfo) string {
@@ -149,7 +149,7 @@ func TestJunctionAtEachStepBeforePlanting(t *testing.T) {
 
 // A bait planted the honest way, then the folder at each step on its way
 // moved (bait and all) into the protected place, and a junction to it put
-// in its stead: following it, ABA would find its very bait, unchanged.
+// in its stead: following it, Decoyline would find its very bait, unchanged.
 // Checking, repairing (the missing file, the missing audit rule) and
 // removing it must change nothing there.
 func TestJunctionAtEachStepAfterPlanting(t *testing.T) {
@@ -164,8 +164,8 @@ func TestJunctionAtEachStepAfterPlanting(t *testing.T) {
 			}
 			step := filepath.Join(append([]string{u.Profile}, walletDirs[:i+1]...)...)
 			target := filepath.Join(outside, "moved")
-			// (The moved file would keep ABA's audit rule: taken off, so it shows
-			// whether ABA puts one on through the junction.)
+			// (The moved file would keep Decoyline's audit rule: taken off, so it shows
+			// whether Decoyline puts one on through the junction.)
 			ClearTripwire(p)
 			if err := os.Rename(step, target); err != nil {
 				t.Fatal(err)
@@ -246,9 +246,9 @@ func TestLinkAtTheBait(t *testing.T) {
 	}
 }
 
-// A folder on the bait's way swapped for a junction after ABA checked its
+// A folder on the bait's way swapped for a junction after Decoyline checked its
 // way there and before it acts (between its look and its write: the race
-// the report's "TOCTOU" means). ABA works on the folder it opened and
+// the report's "TOCTOU" means). Decoyline works on the folder it opened and
 // checked, wherever that went, never on what's at its name now: so the
 // swap is tried at each of the calls a repair and a removal make, and the
 // protected folder must stay as it was every time.
@@ -291,7 +291,7 @@ func TestSwapAfterTheCheck(t *testing.T) {
 						return
 					}
 					if err := os.Rename(wallet, moved); err != nil {
-						t.Errorf("moving the bait's folder while ABA has it open: %v", err)
+						t.Errorf("moving the bait's folder while Decoyline has it open: %v", err)
 						return
 					}
 					junction(t, wallet, outside)
@@ -310,7 +310,7 @@ func TestSwapAfterTheCheck(t *testing.T) {
 				if op == "repair" && k == 1 {
 					// Made in the folder that was checked, which is where it moved.
 					if _, err := os.Lstat(filepath.Join(moved, "wallet.dat")); err != nil {
-						t.Errorf("the bait wasn't put back in the folder ABA checked: %v", err)
+						t.Errorf("the bait wasn't put back in the folder Decoyline checked: %v", err)
 					}
 				}
 			})

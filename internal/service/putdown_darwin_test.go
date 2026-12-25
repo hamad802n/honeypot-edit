@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
-// A tool a script ran, both quit before ABA looked, under a terminal's
+// A tool a script ran, both quit before Decoyline looked, under a terminal's
 // shell (this test, still running): the script's host is the reader, never
 // the terminal's shell. A command typed into the terminal (ditto …, or
 // sh -c '…') is put down to the terminal as before.

@@ -2,12 +2,12 @@
 //
 // How it works, without a kernel driver:
 //
-//  1. ABA holds an exclusive opportunistic lock (oplock) on every bait file.
+//  1. Decoyline holds an exclusive opportunistic lock (oplock) on every bait file.
 //  2. When another program opens the bait, Windows pauses that program inside
-//     its "open file" call and tells ABA immediately (an oplock break).
-//  3. Windows doesn't say who opened it, so ABA notes the threads whose kernel
+//     its "open file" call and tells Decoyline immediately (an oplock break).
+//  3. Windows doesn't say who opened it, so Decoyline notes the threads whose kernel
 //     wait began at that moment and are still stuck a few ms later.
-//  4. ABA lets go. The opener wakes at that exact instant; an innocent thread
+//  4. Decoyline lets go. The opener wakes at that exact instant; an innocent thread
 //     that happened to get stuck at the same time (e.g. reading a pipe) does
 //     not. Whoever woke is the opener, identified precisely. When several
 //     baits are opened at once, their guards let go one at a time (see
@@ -23,12 +23,12 @@
 // That open does leave a handle behind, though, and Windows will say which
 // programs hold a file open. So when nobody wakes, whoever newly holds the
 // bait is the opener ("ghost open"). It can't read through that handle until
-// ABA lets go, and asking not to be paused is itself a sign of evasion.
+// Decoyline lets go, and asking not to be paused is itself a sign of evasion.
 //
 // Some programs open a file once only to look at it (its permissions)
 // right before they open it to read it: everything built on Cygwin does,
 // Git for Windows' bash and tools among them. The look breaks the oplock
-// too, and its opener is paused like any other; but it can't read, so ABA
+// too, and its opener is paused like any other; but it can't read, so Decoyline
 // lets it go, and the read right after it comes before the guard is back.
 // So the one who looked is pinpointed the same way and reported (OnLook):
 // the service judges the look as the read it's about to be (see engine's
@@ -49,7 +49,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // ---- oplock guard on one file ----
@@ -123,7 +123,7 @@ func arm(path string, access uint32) (*Guard, error) {
 	}
 	// Backup semantics: with the backup privilege (the service has it) the open
 	// succeeds whatever the file's permissions say, so a program running as you
-	// can't lock ABA out of a bait by rewriting them.
+	// can't lock Decoyline out of a bait by rewriting them.
 	h, err := windows.CreateFile(p, access,
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
 		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_OVERLAPPED|windows.FILE_FLAG_BACKUP_SEMANTICS, 0)
@@ -194,7 +194,7 @@ func (g *Guard) Users() []uint32 {
 }
 
 // NewUsers are the programs holding the file open now that weren't when the
-// guard was armed, leaving out self (ABA).
+// guard was armed, leaving out self (Decoyline).
 func (g *Guard) NewUsers(self uint32) []uint32 {
 	return newOf(g.Users(), g.before, self)
 }
@@ -252,7 +252,7 @@ type capFired struct {
 // holdAtMost lets go of the guard's paused opener after d, if nothing has
 // by then, and calls late with what it saw. The cap takes its turn with the
 // other guards for that (letGoMu, at most capTurn), as letGo does. A cap that
-// comes late (ABA, or the PC, didn't run when it was due) first gives the
+// comes late (Decoyline, or the PC, didn't run when it was due) first gives the
 // guard capGrace to let go itself, once, and tells onGrace (see
 // capgrace.go). (Release stops it.)
 func (g *Guard) holdAtMost(d time.Duration, onGrace func(late time.Duration), late func(capFired)) {
@@ -377,7 +377,7 @@ type procCPU struct {
 	threads int
 }
 
-// testLookStarved (tests): testLookDelay is time ABA spent waiting for the
+// testLookStarved (tests): testLookDelay is time Decoyline spent waiting for the
 // processor (a PC other programs keep busy), not time it ran.
 var testLookStarved bool
 
@@ -441,7 +441,7 @@ func storming() Storm {
 
 // answer tells the wave how long finding who's paused took (d): a program
 // making it slow (storming) is named to OnStorm instead of counting.
-// lk is what the look found about the PC meanwhile (see Look): only ABA's
+// lk is what the look found about the PC meanwhile (see Look): only Decoyline's
 // own slow work counts towards shedding.
 func (w *Watcher) answer(d time.Duration, lk lookStats) {
 	if w.Wave == nil {
@@ -465,7 +465,7 @@ func (w *Watcher) answer(d time.Duration, lk lookStats) {
 	}
 }
 
-// lookStats is how a look at who's paused went (findStuck): how long ABA
+// lookStats is how a look at who's paused went (findStuck): how long Decoyline
 // itself ran during it, how many threads the PC runs, and the programs that
 // ran most on the processor between its two lists (most first).
 type lookStats struct {
@@ -474,7 +474,7 @@ type lookStats struct {
 	busy    []Busy
 }
 
-// ownCPU is how much processor time ABA's service has used so far.
+// ownCPU is how much processor time Decoyline's service has used so far.
 func ownCPU() time.Duration {
 	var c, e, k, u windows.Filetime
 	if windows.GetProcessTimes(windows.CurrentProcess(), &c, &e, &k, &u) != nil {
@@ -540,7 +540,7 @@ func findStuck(tick0, armed uint32, skip uint32, settle time.Duration) (stuck, l
 	}
 	lk = lookStats{work: ownCPU() - cpu0, threads: b.threads, busy: busiest(a, b)}
 	if testLookDelay > 0 && !testLookStarved {
-		lk.work += 2 * testLookDelay // (tests: the delay stands for ABA's own work)
+		lk.work += 2 * testLookDelay // (tests: the delay stands for Decoyline's own work)
 	}
 	if lk.work <= 0 {
 		lk.work = time.Nanosecond // (measured, and nothing: still starved, not "unknown")
@@ -655,7 +655,7 @@ type Watcher struct {
 	// through the existing guard. Set before Sync, only in the service.
 	InspectAudit bool
 	// OnOpen gets the program(s) that opened the bait, identified by waking up
-	// exactly when ABA let go. It runs a few ms after the open.
+	// exactly when Decoyline let go. It runs a few ms after the open.
 	// intent is what the open asked for (see Intent).
 	OnOpen func(path string, at time.Time, intent Intent, pids []uint32)
 	// Loopback names the programs on this PC that opened path through the
@@ -667,7 +667,7 @@ type Watcher struct {
 	Loopback func(path string, at time.Time, wait time.Duration) []uint32
 	// OnGhost gets the program(s) that opened the bait without letting Windows
 	// pause them (see the package comment): found by who holds the file, not by
-	// who woke. When ahead is true it runs before ABA lets go, so they haven't
+	// who woke. When ahead is true it runs before Decoyline lets go, so they haven't
 	// read through that handle yet.
 	OnGhost func(path string, at time.Time, intent Intent, pids []uint32, ahead bool)
 	// OnOther runs for opens that neither read the contents nor change or
@@ -682,7 +682,7 @@ type Watcher struct {
 	OnBlocked func(path string, pids []uint32)
 	// OnHeld (optional) is asked, once each time a bait has had no guard
 	// for heldAfter, about the programs keeping it open (pids, 4: the file
-	// server, for a program reading it through a share): a program ABA
+	// server, for a program reading it through a share): a program Decoyline
 	// froze for that bait still has it open, which would keep its guard
 	// off for as long as it stays frozen. Remember a share across the
 	// bounded retries, even if only the client's cached handle remains.
@@ -717,7 +717,7 @@ type Watcher struct {
 	OnLateWake func(path string, late time.Duration)
 	// OnCapped (optional) is told of each opener the hold cap let go before
 	// the guard had judged it (security review 2026-12-14, U01 round 2:
-	// ABA starved of the processor): shown, and the read judged after the
+	// Decoyline starved of the processor): shown, and the read judged after the
 	// fact, strictly. pids: who woke then (nil: not known).
 	OnCapped func(path string, at time.Time, held time.Duration, pids []uint32)
 	// OnStorm (optional) is told of a program running so many threads that
@@ -730,14 +730,14 @@ type Watcher struct {
 	mu     sync.Mutex
 	active map[string]windows.Handle // path -> stop event
 	armed  map[string]*Guard         // paths whose oplock is held right now
-	own    map[string]int            // paths ABA itself is opening now (see Own)
+	own    map[string]int            // paths Decoyline itself is opening now (see Own)
 	wg     sync.WaitGroup
 }
 
-// Own announces that ABA itself is about to open path (its health check
+// Own announces that Decoyline itself is about to open path (its health check
 // looking at a bait's tripwire): the guard it breaks lets it go at once,
 // without the full job (finding who's paused, and so on: see wave.go).
-// Call the func it returns once ABA's open is done. An open by another
+// Call the func it returns once Decoyline's open is done. An open by another
 // program in that moment goes through unpaused too, and the event log
 // still reports and judges it.
 func (w *Watcher) Own(path string) (done func()) {
@@ -775,7 +775,7 @@ func (w *Watcher) done(d Done) {
 	w.OnDone(d)
 }
 
-// letGoNow lets go of g's opener at once, without looking who woke (ABA's
+// letGoNow lets go of g's opener at once, without looking who woke (Decoyline's
 // own look, a reader passed, an open shed). It waits for its turn among the
 // guards that do look (see release) only briefly: an opener woken while
 // another guard looks makes that one name nobody, and the event log has it.
@@ -988,7 +988,7 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 				covered = true
 				w.OnUnguarded(path, true)
 			}
-			// Held open by a program ABA froze for this bait, or by the file
+			// Held open by a program Decoyline froze for this bait, or by the file
 			// server for one (a read through \\localhost\C$): taken back, so
 			// a second reader is paused like the first.
 			// (asked again a few times: the freeze may not be on record yet)
@@ -1073,9 +1073,9 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 		// the guard woke late: see latewake.go).
 		status := uint32(g.ov.Internal)
 		if w.owning(path) {
-			// ABA's own look (see Own): nothing to find out.
+			// Decoyline's own look (see Own): nothing to find out.
 			w.letGoNow(path, g)
-			w.done(Done{Path: path, PIDs: []uint32{w.Self}, How: "ABA itself", Held: time.Since(brokeAt)})
+			w.done(Done{Path: path, PIDs: []uint32{w.Self}, How: "Decoyline itself", Held: time.Since(brokeAt)})
 			quickUntil = time.Now().Add(quickRearm)
 			continue
 		}
@@ -1095,7 +1095,7 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 		}
 		g.setIntent(Read, false) // (unknown until OpenerAccess says: a possible read)
 		g.holdAtMost(maxHold, func(late time.Duration) {
-			w.logf("instant: %s: the hold cap came %d ms late (ABA, or the PC, didn't run when it was due): the guard gets %d s more to judge the opener before it's let go", path, late.Milliseconds(), int(capGrace/time.Second))
+			w.logf("instant: %s: the hold cap came %d ms late (Decoyline, or the PC, didn't run when it was due): the guard gets %d s more to judge the opener before it's let go", path, late.Milliseconds(), int(capGrace/time.Second))
 		}, func(c capFired) {
 			pids := capBlame(c.before, c.after, broke, armed, w.Self)
 			if c.graced {
@@ -1152,7 +1152,7 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 		var pre *found // a Pass's look, reused by the full job
 		if mode == Pass {
 			// A reader judged harmless is busy (see wave.go): one look at
-			// who's paused; when it's only readers judged harmless (or ABA),
+			// who's paused; when it's only readers judged harmless (or Decoyline),
 			// let go at once. The open is still decided afterwards (OnOpen):
 			// a reader that has turned into a sweep across apps is frozen then.
 			start := time.Now()
@@ -1175,7 +1175,7 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 					d.PIDs = append(d.PIDs, r.PID)
 				}
 				if len(readers) == 1 && readers[0].PID == w.Self {
-					d.How = "ABA itself"
+					d.How = "Decoyline itself"
 				} else if len(readers) == 1 {
 					w.report(path, at, intent, d.PIDs)
 				}
@@ -1200,7 +1200,7 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 			took[i] = time.Since(mark)
 			mark = time.Now()
 		}
-		// ABA's own threads are included on purpose: when ABA itself reads a
+		// Decoyline's own threads are included on purpose: when Decoyline itself reads a
 		// bait (health check, repair), its stuck thread is the opener. Leaving it
 		// out made any program that happened to wake at that instant look like
 		// the opener, and get frozen for a read it never made.
@@ -1231,15 +1231,15 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 			// the bait open: its opener is still paused in an open made before
 			// that, because the guard woke late (a busy PC; issue #149's
 			// stealers all opening at once is one). Look back to the open:
-			// who wakes when ABA lets go still decides, as below.
+			// who wakes when Decoyline lets go still decides, as below.
 			stuck, late, lookedBack = late, nil, true
 		}
 		own := selfIn(stuck, w.Self)
 		if own && len(holders) == 0 && len(stuckPIDs(stuck)) == 1 && !othersIn(late, w.Self) {
-			// Only ABA itself is paused in it (a look not announced with
+			// Only Decoyline itself is paused in it (a look not announced with
 			// Own): nobody else to find, so no turn and no look who woke.
 			w.letGoNow(path, g)
-			dn.PIDs, dn.How, dn.Held = []uint32{w.Self}, "ABA itself", time.Since(brokeAt)
+			dn.PIDs, dn.How, dn.Held = []uint32{w.Self}, "Decoyline itself", time.Since(brokeAt)
 			w.done(dn)
 			if stopped(150 * time.Millisecond) {
 				return
@@ -1299,7 +1299,7 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 		// open while other baits' openers had just been paused: only those
 		// were candidates, none of them woke, since their own guards held
 		// them, and nobody was named; the event log had the read). Who
-		// wakes when ABA lets go still decides: the openers of the other
+		// wakes when Decoyline lets go still decides: the openers of the other
 		// baits are held by their guards meanwhile, and more than one
 		// program waking names nobody.
 		pids, candidates, turn, kept := w.letGo(path, g, withLate(stuck, late), true)
@@ -1381,12 +1381,12 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 		dn.How, dn.PIDs = "judged", pids
 		switch {
 		case hasPID(pids, w.Self) || (own && len(pids) == 0):
-			// Our own read: ABA's thread woke when it was let go (or, with
-			// nobody waking, was among those paused). One of ABA's threads
+			// Our own read: Decoyline's thread woke when it was let go (or, with
+			// nobody waking, was among those paused). One of Decoyline's threads
 			// merely paused in some other wait at that moment, while another
-			// program woke, doesn't make the open ABA's.
+			// program woke, doesn't make the open Decoyline's.
 			pids = nil
-			dn.How, dn.PIDs = "ABA itself", []uint32{w.Self}
+			dn.How, dn.PIDs = "Decoyline itself", []uint32{w.Self}
 		case len(pids) == 0 && len(holders) == 0:
 			dn.How = "nobody woke"
 			if len(candidates) > 0 {
@@ -1403,9 +1403,9 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 			w.logf("instant: %s opened, but %v all woke at once; leaving it to the event log", path, pids)
 			pids = nil
 		case len(pids) == 1 && !hasPID(holders, pids[0]):
-			how := "its thread held while ABA decides"
+			how := "its thread held while Decoyline decides"
 			if !kept.held() {
-				how = "not held while ABA decides"
+				how = "not held while Decoyline decides"
 				if kept != nil && kept.moved > 0 {
 					how += ": the hold reached it in its wait, so it was let go again"
 				}
@@ -1417,7 +1417,7 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 			if id := kept.gone(pids[0]); id != nil && w.OnGone != nil {
 				// It quit before it was handed over: who it was, read while it
 				// was paused, goes on as a reader that quit (never "unknown").
-				w.logf("instant: pid %d (%s) read %s and had exited before ABA decided: handed on as a reader that quit", pids[0], id.Image, path)
+				w.logf("instant: pid %d (%s) read %s and had exited before Decoyline decided: handed on as a reader that quit", pids[0], id.Image, path)
 				w.gone(Gone{Path: path, At: at, Intent: intent, Identity: *id})
 				pids = nil
 				dn.How = "gone"
@@ -1425,7 +1425,7 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 		case len(holders) > 0:
 			// Either the program that woke already held the bait (its open had
 			// returned; it was waiting in a read), or threads were stuck but none
-			// woke when ABA let go, so none was the opener: it's whoever holds the file.
+			// woke when Decoyline let go, so none was the opener: it's whoever holds the file.
 			w.logf("instant: %s opened by %v without being paused (ghost open)", path, holders)
 			w.ghost(path, at, intent, holders, false)
 			pids = nil
@@ -1449,7 +1449,7 @@ func imageOf(pid uint32) string {
 	return p
 }
 
-// loopbackWait: how long a held open whose opener is nobody ABA can see
+// loopbackWait: how long a held open whose opener is nobody Decoyline can see
 // (the file server) waits for the report of a program's open through this
 // PC's own share (the fast watch hands them over every 100 ms).
 const loopbackWait = 300 * time.Millisecond
@@ -1532,7 +1532,7 @@ func newUsers(path string, before map[uint32]bool, self uint32) []uint32 {
 	return newOf(Holders(path), before, self)
 }
 
-// slowRelease: letting an opener go (closing ABA's handle on the bait) takes
+// slowRelease: letting an opener go (closing Decoyline's handle on the bait) takes
 // well under a millisecond. When Windows takes longer than this, the other
 // guards don't wait their turn behind it any longer.
 const slowRelease = 100 * time.Millisecond
@@ -1631,14 +1631,14 @@ func (w *Watcher) capReader(path string, k *readerKept, brokeAt time.Time) (stop
 	}
 	t := time.AfterFunc(maxHold-time.Since(brokeAt), func() {
 		if k.hold.release() {
-			w.logf("instant: %s: its opener was held %d s while ABA decided about it; let go now (the decision goes on)", path, int(maxHold/time.Second))
+			w.logf("instant: %s: its opener was held %d s while Decoyline decided about it; let go now (the decision goes on)", path, int(maxHold/time.Second))
 		}
 	})
 	return func() { t.Stop() }
 }
 
 // release lets go of g's opener without looking who woke (an open that
-// can't read, a ghost open, ABA's own read), in turn with the guards that
+// can't read, a ghost open, Decoyline's own read), in turn with the guards that
 // do look: an opener woken now, while another guard is looking, would be
 // one more program waking in its moment, and that guard would name nobody.
 func (w *Watcher) release(path string, g *Guard) {

@@ -1,8 +1,8 @@
 package install
 
-// ABA's entry in Windows' "Installed apps" list and its Start menu shortcut.
+// Decoyline's entry in Windows' "Installed apps" list and its Start menu shortcut.
 //
-// ABA writes and removes both itself, so they exist whichever way it was
+// Decoyline writes and removes both itself, so they exist whichever way it was
 // installed (the setup program, the PowerShell command, `aba install`) and
 // `aba uninstall` always takes them away again. Uninstalling from Windows'
 // list simply runs `aba uninstall`.
@@ -21,19 +21,19 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/appsec"
+	"decoyline/internal/paths"
 )
 
-// AppName is what ABA is called in Windows' "Installed apps" list and in the
+// AppName is what Decoyline is called in Windows' "Installed apps" list and in the
 // Start menu. The service, the program folder and the data folder keep their
 // low-profile names (see package paths); this is the one place a person goes
-// looking for ABA by name.
-const AppName = "A Better Antivirus"
+// looking for Decoyline by name.
+const AppName = "Decoyline"
 
 const (
-	appPublisher = "A Better Antivirus contributors"
-	appURL       = "https://abetterantivirus.com"
+	appPublisher = "Decoyline contributors"
+	appURL       = "" // Decoyline: no website yet
 
 	// Windows lists whatever has a key under here. The key's own name is never shown.
 	uninstallKeyPath = `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\` + paths.ServiceName
@@ -75,17 +75,17 @@ func systemAppEntry() (appEntry, error) {
 	}, nil
 }
 
-// appSteps put ABA where people look for an installed program: Windows'
+// appSteps put Decoyline where people look for an installed program: Windows'
 // "Installed apps" list and the Start menu. removeAppSteps undo it on uninstall.
 func appSteps(version string) []Step {
 	self, _ := os.Executable()
 	return []Step{
 		// The desktop app first: the Start menu entry below is made for it.
-		{Name: "Installing the ABA app", Soft: true, Run: func() (string, error) { return installApp(self, version) }},
+		{Name: "Installing the Decoyline app", Soft: true, Run: func() (string, error) { return installApp(self, version) }},
 		// The app window's browser folder, made by setup (as an
 		// administrator) before anyone else could make it.
-		{Name: "Preparing the ABA app's window folder", Soft: true, Run: func() (string, error) { return "", appsec.PrepareFullViewRoot() }},
-		{Name: "Adding ABA to Installed apps and the Start menu", Soft: true, Run: func() (string, error) {
+		{Name: "Preparing the Decoyline app's window folder", Soft: true, Run: func() (string, error) { return "", appsec.PrepareFullViewRoot() }},
+		{Name: "Adding Decoyline to Installed apps and the Start menu", Soft: true, Run: func() (string, error) {
 			return "listed as \"" + AppName + "\"", RegisterApp(version)
 		}},
 	}
@@ -93,18 +93,18 @@ func appSteps(version string) []Step {
 
 func removeAppSteps() []Step {
 	return []Step{
-		{Name: "Removing ABA from Installed apps and the Start menu", Soft: true, Run: func() (string, error) {
+		{Name: "Removing Decoyline from Installed apps and the Start menu", Soft: true, Run: func() (string, error) {
 			return "", UnregisterApp()
 		}},
 		// The app's own files go with the program folder; what WebView2 kept
 		// for it is in each person's folder.
-		{Name: "Removing the ABA app's browser data", Soft: true, Run: removeAppData},
+		{Name: "Removing the Decoyline app's browser data", Soft: true, Run: removeAppData},
 	}
 }
 
-// RegisterApp lists ABA under Installed apps and adds the Start menu
-// shortcuts: "ABA" (the app) when the app is installed, otherwise "A Better
-// Antivirus" (the terminal dashboard) and "ABA alerts". Safe to repeat.
+// RegisterApp lists Decoyline under Installed apps and adds the Start menu
+// shortcuts: "Decoyline" (the app) when the app is installed, otherwise "A Better
+// Antivirus" (the terminal dashboard) and "Decoyline alerts". Safe to repeat.
 func RegisterApp(version string) error {
 	e, err := systemAppEntry()
 	if err != nil {
@@ -114,7 +114,7 @@ func RegisterApp(version string) error {
 }
 
 // RefreshApp runs after an update: it puts the new version number in the
-// Installed apps entry. An install from before ABA had such an entry gets the
+// Installed apps entry. An install from before Decoyline had such an entry gets the
 // entry and the shortcut now. A shortcut you deleted yourself stays deleted.
 func RefreshApp(version string) error {
 	appsec.PrepareFullViewRoot() // an install from before setup made it (the app checks it again)
@@ -136,18 +136,18 @@ func UnregisterApp() error {
 
 func (e appEntry) shortcut() string { return filepath.Join(e.menuDir, AppName+".lnk") }
 
-// AlertsName is the Start menu entry that lists every alert ABA saved
+// AlertsName is the Start menu entry that lists every alert Decoyline saved
 // about a program it caught (`aba alerts`).
-const AlertsName = "ABA alerts"
+const AlertsName = "Decoyline alerts"
 
 func (e appEntry) alertsShortcut() string { return filepath.Join(e.menuDir, AlertsName+".lnk") }
 
-// alertsMade is set on the Installed apps entry once ABA has made the
+// alertsMade is set on the Installed apps entry once Decoyline has made the
 // alerts shortcut, so an update doesn't put it back after you deleted it.
 const alertsMade = "ABAAlertsShortcut"
 
 func (e appEntry) addAlertsShortcut() error {
-	if err := createShortcut(e.alertsShortcut(), e.exe, "alerts", e.dir, "View the alerts ABA saved on this computer"); err != nil {
+	if err := createShortcut(e.alertsShortcut(), e.exe, "alerts", e.dir, "View the alerts Decoyline saved on this computer"); err != nil {
 		return err
 	}
 	k, err := registry.OpenKey(e.root, e.keyPath, registry.SET_VALUE)
@@ -175,7 +175,7 @@ func (e appEntry) registerEntries(version string) error {
 		return err
 	}
 	if fileExists(e.app) {
-		// With the app, the Start menu has one ABA entry: the app, which
+		// With the app, the Start menu has one Decoyline entry: the app, which
 		// shows the alerts too.
 		if err := e.addAppShortcut(); err != nil {
 			return err
@@ -197,8 +197,8 @@ func (e appEntry) registerEntries(version string) error {
 }
 
 // removeTerminalShortcuts takes away the two entries from before the app
-// ("A Better Antivirus", the terminal dashboard, and "ABA alerts"): the
-// app's "ABA" does what both did.
+// ("Decoyline", the terminal dashboard, and "Decoyline alerts"): the
+// app's "Decoyline" does what both did.
 func (e appEntry) removeTerminalShortcuts() error {
 	var errs []error
 	for _, lnk := range []string{e.shortcut(), e.alertsShortcut()} {
@@ -237,7 +237,7 @@ func (e appEntry) refreshEntries(version string) error {
 
 // UninstallCommand is what Windows runs when you pick Uninstall in its list.
 // It asks before removing anything and keeps its window open at the end, so
-// you can read what happened (--elevated-pause, the same flag ABA gives itself
+// you can read what happened (--elevated-pause, the same flag Decoyline gives itself
 // when it reopens as administrator). The quiet form is for scripts.
 func UninstallCommand(exe string, quiet bool) string {
 	if quiet {
@@ -278,7 +278,7 @@ func (e appEntry) writeKey(version string) error {
 			return err
 		}
 	}
-	// The day ABA was first listed; an update or a repair doesn't move it.
+	// The day Decoyline was first listed; an update or a repair doesn't move it.
 	if _, _, err := k.GetStringValue("InstallDate"); err != nil {
 		if err := k.SetStringValue("InstallDate", time.Now().Format("20060102")); err != nil {
 			return err
@@ -301,7 +301,7 @@ func (e appEntry) unregister() error {
 }
 
 // dirSizeKB adds up the files directly in dir (the program folder holds the
-// two copies of ABA and the app; downloaded updates in its subfolder don't
+// two copies of Decoyline and the app; downloaded updates in its subfolder don't
 // count).
 func dirSizeKB(dir string) uint32 {
 	entries, err := os.ReadDir(dir)
@@ -416,7 +416,7 @@ func createShortcut(lnk, target, args, workDir, description string) error {
 	return nil
 }
 
-// register and refresh also name ABA's notifications (registerToast). That
+// register and refresh also name Decoyline's notifications (registerToast). That
 // failing doesn't undo the rest (the notifications fall back to PowerShell's
 // name), but it's said.
 func (e appEntry) register(version string) error {
@@ -429,7 +429,7 @@ func (e appEntry) refresh(version string) error {
 
 func withToast(err, toast error) error {
 	if toast != nil {
-		return errors.Join(err, fmt.Errorf("naming ABA's notifications: %w", toast))
+		return errors.Join(err, fmt.Errorf("naming Decoyline's notifications: %w", toast))
 	}
 	return err
 }

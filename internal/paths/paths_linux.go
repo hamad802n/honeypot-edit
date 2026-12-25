@@ -1,6 +1,6 @@
 package paths
 
-// Where ABA lives on Linux. The names are the neutral ones the Windows install
+// Where Decoyline lives on Linux. The names are the neutral ones the Windows install
 // uses ("File Access Monitor"), in the places Linux keeps such things: all of
 // them belong to root, so nothing running as you can change the program the
 // service runs or read what it knows.
@@ -55,7 +55,7 @@ func AppGrantProgram() string { return filepath.Join(InstallDir(), "aba-grant") 
 // shows the service's words for that action.
 func AppConfirmProgram() string { return filepath.Join(InstallDir(), "aba-confirm") }
 
-// PolkitAction is ABA's entry in polkit's list of actions: what the
+// PolkitAction is Decoyline's entry in polkit's list of actions: what the
 // administrator prompt says when the app (or a popup's answer) runs aba
 // through pkexec. polkit reads only /usr/share/polkit-1/actions.
 func PolkitAction() string { return "/usr/share/polkit-1/actions/com.fileaccessmonitor.aba.policy" }
@@ -100,7 +100,7 @@ func FileIDOf(dev, ino uint64) string { return fmt.Sprintf("%x:%x", dev, ino) }
 const LegacyDNSFile = "/run/systemd/resolved.conf.d/aba-netshield.conf"
 
 // OpenRegular opens the ordinary file at p for reading, and nothing else:
-// not a device, a pipe or a socket, wherever links on the way lead. ABA runs
+// not a device, a pipe or a socket, wherever links on the way lead. Decoyline runs
 // as root, and a name in your folders can be made to lead to /dev/watchdog
 // (opening it restarts some machines) or to a pipe that never answers. The
 // file is looked at first without being opened (O_PATH), and only then

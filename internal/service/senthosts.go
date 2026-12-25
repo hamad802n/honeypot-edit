@@ -3,7 +3,7 @@ package service
 import "time"
 
 // SentHosts is where the process pid (started at createTime), and what it
-// started, connected since it started, as ABA's network record saw it: the
+// started, connected since it started, as Decoyline's network record saw it: the
 // name each address was looked up by, else the address. known is false
 // when the record can't say for sure (not running, behind, a gap, or
 // forgotten): then nothing is claimed either way. For a backup you said was

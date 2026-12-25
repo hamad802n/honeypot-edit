@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 var (
@@ -97,7 +97,7 @@ func TestStopsThatAreTold(t *testing.T) {
 			t.Fatalf("got %+v", g)
 		}
 	})
-	t.Run("an update that left ABA off", func(t *testing.T) {
+	t.Run("an update that left Decoyline off", func(t *testing.T) {
 		w, beat := running(at(time.Hour))
 		Expect(w, config.StopByABA, at(time.Hour))
 		Stopped(w, at(time.Hour), false)
@@ -164,7 +164,7 @@ func TestStopsThatStaySilent(t *testing.T) {
 			t.Fatalf("told: %+v", g)
 		}
 	})
-	t.Run("ABA's update or Setup", func(t *testing.T) {
+	t.Run("Decoyline's update or Setup", func(t *testing.T) {
 		w, beat := running(at(time.Hour))
 		Expect(w, config.StopByABA, at(time.Hour))
 		Stopped(w, at(time.Hour), false)
@@ -277,7 +277,7 @@ func TestStopsThatCantHideAsSilentOnes(t *testing.T) {
 			t.Fatalf("note: %+v", r)
 		}
 	})
-	t.Run("ABA asked to note a stop, and was stopped another way later", func(t *testing.T) {
+	t.Run("Decoyline asked to note a stop, and was stopped another way later", func(t *testing.T) {
 		w, beat := running(at(time.Hour))
 		Expect(w, config.StopByABA, at(time.Hour))
 		Stopped(w, at(time.Hour+3*time.Minute), false) // not the stop that note was for
@@ -289,7 +289,7 @@ func TestStopsThatCantHideAsSilentOnes(t *testing.T) {
 			t.Fatalf("got %+v", g)
 		}
 	})
-	t.Run("ABA's own stop kept off for long, then started again", func(t *testing.T) {
+	t.Run("Decoyline's own stop kept off for long, then started again", func(t *testing.T) {
 		w, beat := running(at(time.Hour))
 		Expect(w, config.StopByABA, at(time.Hour))
 		Stopped(w, at(time.Hour), false)
@@ -298,12 +298,12 @@ func TestStopsThatCantHideAsSilentOnes(t *testing.T) {
 			t.Fatalf("got %+v", g)
 		}
 	})
-	t.Run("ABA's own stop kept off, looked at by the check", func(t *testing.T) {
+	t.Run("Decoyline's own stop kept off, looked at by the check", func(t *testing.T) {
 		w, beat := running(at(time.Hour))
 		Expect(w, config.StopByABA, at(time.Hour))
 		Stopped(w, at(time.Hour), false)
 		if g := Check(w, Now{At: at(time.Hour + 6*time.Minute), Boot: boot1, Beat: beat, CanTell: true}, NotRunning, true); g == nil {
-			t.Fatal("an ABA stop left off for 6 minutes wasn't told")
+			t.Fatal("an Decoyline stop left off for 6 minutes wasn't told")
 		}
 	})
 	t.Run("the person's own stop stays calm", func(t *testing.T) {
@@ -334,7 +334,7 @@ func TestDue(t *testing.T) {
 	if d := Due(w2, Now{At: at(time.Hour + time.Minute), Boot: boot1, Beat: at(time.Hour)}); !d.Equal(at(time.Hour + grace)) {
 		t.Fatalf("due %v", d)
 	}
-	// ABA's own stop: looked at again once its promise is up.
+	// Decoyline's own stop: looked at again once its promise is up.
 	Expect(w2, config.StopByABA, at(time.Hour+time.Minute))
 	if d := Due(w2, Now{At: at(time.Hour + time.Minute), Boot: boot1, Beat: at(time.Hour)}); !d.Equal(at(time.Hour + 5*time.Minute)) {
 		t.Fatalf("due %v", d)
@@ -350,9 +350,9 @@ func TestDue(t *testing.T) {
 	}
 }
 
-// The stop check or the warning taken away while ABA runs: told, unless it
+// The stop check or the warning taken away while Decoyline runs: told, unless it
 // was never in place on this install yet (an update from before them) or
-// ABA's own update or Setup is at work.
+// Decoyline's own update or Setup is at work.
 func TestUnwatched(t *testing.T) {
 	w, _ := running(at(time.Hour))
 	if Unwatched(w, at(time.Hour), false) {
@@ -373,6 +373,6 @@ func TestUnwatched(t *testing.T) {
 	Unwatched(w, at(2*time.Hour+4*time.Minute), true)
 	Expect(w, config.StopByABA, at(3*time.Hour))
 	if Unwatched(w, at(3*time.Hour+time.Minute), false) {
-		t.Fatal("told during ABA's own update")
+		t.Fatal("told during Decoyline's own update")
 	}
 }

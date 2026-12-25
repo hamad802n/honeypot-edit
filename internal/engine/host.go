@@ -12,15 +12,15 @@ package engine
 //     it's frozen, all of it, with whatever started it (case "stop").
 //   - The window you're using was started by you and shows itself. Freezing
 //     it would lose your work, and it's not where a stealer keeps what it
-//     took: ABA cuts the internet of every window of that browser and tells
+//     took: Decoyline cuts the internet of every window of that browser and tells
 //     you (case "keep").
-//   - One that had already exited when ABA looked was no browser you were
+//   - One that had already exited when Decoyline looked was no browser you were
 //     using either (case "gone"): there's nothing left to stop.
 //
 // Each signal is gathered and weighed on its own (hostPlan), so that what a
 // real stealer turns out to do can be matched by adjusting one of them.
 //
-// Only Windows tells ABA these facts (procinfo.Browser); elsewhere the
+// Only Windows tells Decoyline these facts (procinfo.Browser); elsewhere the
 // verdict stays what classify made it.
 
 import (
@@ -31,17 +31,17 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
-// adoptWait is how long ABA gives a browser that went through a fake profile
+// adoptWait is how long Decoyline gives a browser that went through a fake profile
 // before cutting its internet: it may be taking the folder as a new profile
 // of its own (you added one), and it writes that down a moment later.
 const adoptWait = 1500 * time.Millisecond
@@ -67,7 +67,7 @@ type starterKind int
 
 const (
 	starterGone      starterKind = iota // exited: nothing to judge or freeze
-	starterTrusted                      // judged fine, or beyond ABA's reach (Windows itself, elevated, ABA)
+	starterTrusted                      // judged fine, or beyond Decoyline's reach (Windows itself, elevated, Decoyline)
 	starterWarn                         // suspicious, not stopped on its own (a signed runtime, a signed program in your folders)
 	starterUntrusted                    // it would be stopped itself for reading a bait (unsigned in your folders, a script host)
 )
@@ -130,7 +130,7 @@ func (e *Engine) hostFacts(pid uint32, image string) (*procinfo.BrowserInstance,
 // your sight (Task Scheduler, WMI: outside your session) or your file
 // manager (a shortcut opened through Explorer) vouches for nothing: whoever
 // made the task or the shortcut chose those switches. Being elevated, or a
-// copy of ABA's program, never makes a starter trusted (round 3, V04).
+// copy of Decoyline's program, never makes a starter trusted (round 3, V04).
 func (e *Engine) judgeStarter(cls *classify.Classifier, inst *procinfo.BrowserInstance, driven bool) (starterKind, string) {
 	pid, img := inst.Starter, inst.StarterImage
 	if inst.StarterGone || pid == 0 {
@@ -140,7 +140,7 @@ func (e *Engine) judgeStarter(cls *classify.Classifier, inst *procinfo.BrowserIn
 		return starterGone, "" // exited since, or its PID was reused
 	}
 	if e.ownPID(pid) {
-		return starterTrusted, "" // (ABA's service, or what it started: own.go)
+		return starterTrusted, "" // (Decoyline's service, or what it started: own.go)
 	}
 	if driven && (!e.Ops.UserSession(pid) || cls.FileManager(img) || !strings.ContainsAny(img, `\/`)) {
 		return starterWarn, procinfo.BaseName(img) + " started it with switches that let another program drive it, for a scheduled task, a remote command or a shortcut: nobody vouches for whoever chose them"
@@ -259,7 +259,7 @@ func (p hostPlan) stopVerdict(v classify.Verdict) classify.Verdict {
 		}
 		reasons = append(reasons, s)
 	}
-	froze := fmt.Sprintf("ABA froze that %s, all of it (its main process and everything it started)", name)
+	froze := fmt.Sprintf("Decoyline froze that %s, all of it (its main process and everything it started)", name)
 	if p.freezeStarter {
 		froze += ", and what started it"
 	}
@@ -301,9 +301,9 @@ func (p hostPlan) keepVerdict(v classify.Verdict) classify.Verdict {
 	reasons := []string{why}
 	switch p.visible {
 	case visYes:
-		reasons = append(reasons, "it has a window on your screen, and nothing about how it was started is unusual: it's the browser you're using, so ABA doesn't freeze it (you'd lose your work)")
+		reasons = append(reasons, "it has a window on your screen, and nothing about how it was started is unusual: it's the browser you're using, so Decoyline doesn't freeze it (you'd lose your work)")
 	case visUnknown:
-		reasons = append(reasons, "ABA couldn't check whether it has a window on your screen, and nothing about how it was started is unusual: it's treated as the browser you're using, so it isn't frozen")
+		reasons = append(reasons, "Decoyline couldn't check whether it has a window on your screen, and nothing about how it was started is unusual: it's treated as the browser you're using, so it isn't frozen")
 	}
 	if p.starter != starterGone && p.inst.StarterImage != "" {
 		reasons = append(reasons, "started by "+p.inst.StarterImage)
@@ -311,18 +311,18 @@ func (p hostPlan) keepVerdict(v classify.Verdict) classify.Verdict {
 	return classify.Verdict{Tier: config.TierCritical, Host: true, KeepRunning: true, Swept: v.Swept, Reasons: append(reasons, v.Reasons...)}
 }
 
-// goneVerdict is the verdict for a browser that had exited before ABA could
+// goneVerdict is the verdict for a browser that had exited before Decoyline could
 // look at it.
 func goneVerdict(v classify.Verdict, image string) classify.Verdict {
 	name := alerts.BrowserName(image)
-	why := fmt.Sprintf("%s opened a fake profile that only a stealer would open, and had already exited before ABA could look at it: the %s you're using doesn't come and go in a moment, a stealer running its code inside a throwaway copy of it does",
+	why := fmt.Sprintf("%s opened a fake profile that only a stealer would open, and had already exited before Decoyline could look at it: the %s you're using doesn't come and go in a moment, a stealer running its code inside a throwaway copy of it does",
 		name, name)
 	return classify.Verdict{Tier: config.TierCritical, Host: true, Swept: v.Swept, Reasons: append([]string{why}, v.Reasons...)}
 }
 
 // starterFreezable reports whether the starter at pid (running image) may be
 // frozen with the browser it started (see hostPlan.freezeStarter): never
-// Windows itself, ABA, an elevated program or one in another session.
+// Windows itself, Decoyline, an elevated program or one in another session.
 func (e *Engine) starterFreezable(cls *classify.Classifier, p hostPlan, pid uint32, image string) bool {
 	if !p.freezeStarter || p.inst == nil || pid != p.inst.Starter || image == "" {
 		return false
@@ -359,7 +359,7 @@ func (e *Engine) lockHost(inst *procinfo.BrowserInstance) func() {
 // errReadOnly ends a look at the state that has nothing to write.
 var errReadOnly = errors.New("read only")
 
-// undone reports whether what ABA did about alert a has all been undone
+// undone reports whether what Decoyline did about alert a has all been undone
 // since (`aba resume`, `aba release`, `aba trust`): then the case is closed,
 // and what that program does next is a new alert, with a new response, not
 // a line added to one nobody is looking at any more. An alert that did
@@ -397,10 +397,10 @@ func blockedFor(a *alerts.Alert, path string) bool {
 }
 
 // oldNews reports whether an access made at time t was made before alert a
-// was, or before ABA's response to it took hold: word of it came late (the
+// was, or before Decoyline's response to it took hold: word of it came late (the
 // Security log can deliver seconds after the fact), so it's part of what a is
 // about, however a has been answered since. Only what a program does after
-// you undid ABA's response is a new case. (An instant catch is timed by the
+// you undid Decoyline's response is a new case. (An instant catch is timed by the
 // open, and its opener is let go a moment before it's frozen: what it read
 // in that moment is this case too. Test run 3 saw it as a second alert.)
 func oldNews(t time.Time, a *alerts.Alert) bool {
@@ -479,7 +479,7 @@ func (e *Engine) addHit(a *alerts.Alert, hit alerts.BaitHit) (*alerts.Alert, boo
 	return &cp, true
 }
 
-// takeWait is how long ABA watches the browser you're using, after it went
+// takeWait is how long Decoyline watches the browser you're using, after it went
 // to delete or overwrite a fake profile's files, for it to finish making that
 // folder a profile of its own (you added a profile, and it reached that
 // folder's name). It wipes the folder, makes a real profile in it and writes
@@ -559,7 +559,7 @@ func embedded(baitID string) bool {
 }
 
 // tookVerdict is the verdict for the real browser taking a fake profile's
-// folder as a profile of its own: nothing wrong, and ABA puts a new fake
+// folder as a profile of its own: nothing wrong, and Decoyline puts a new fake
 // profile under another name (see the service's RetireDecoy).
 func (e *Engine) tookVerdict(image, baitID string) classify.Verdict {
 	name := alerts.BrowserName(image)
@@ -570,7 +570,7 @@ func (e *Engine) tookVerdict(image, baitID string) classify.Verdict {
 	if cfg != nil {
 		folder = baits.ProfileFolder(e.baitUser(baitID), config.CatalogBaitID(baitID))
 	}
-	why := fmt.Sprintf("%s used the name of ABA's fake profile (%s) for a profile you added, and made that folder a real profile of its own. ABA puts a new fake profile next to your real ones, under another name: nothing for you to do. (If you didn't just add a profile in %s, something else made it take that folder.)",
+	why := fmt.Sprintf("%s used the name of Decoyline's fake profile (%s) for a profile you added, and made that folder a real profile of its own. Decoyline puts a new fake profile next to your real ones, under another name: nothing for you to do. (If you didn't just add a profile in %s, something else made it take that folder.)",
 		name, folder, name)
 	return classify.Verdict{Tier: config.TierInfo, DecoyOwner: true, Host: true, Reasons: []string{why}}
 }
@@ -695,7 +695,7 @@ type injector struct {
 	ct    int64 // its creation time when it was found (a PID reused since isn't it)
 	image string
 	why   string // its own verdict, in words
-	stop  bool   // ABA would stop it for reading a bait: it's frozen with the alert
+	stop  bool   // Decoyline would stop it for reading a bait: it's frozen with the alert
 	// copy: it runs the browser's own program but isn't part of the browser
 	// you're using (a second copy a stealer started and runs its code in);
 	// its instance, and what started that, are its own facts.
@@ -745,8 +745,8 @@ func (e *Engine) inInstance(p hostPlan, pid uint32) bool {
 // cutting the browser's internet doesn't stop that program.
 //
 // Left out: the browser instance's own processes (by who started them, not
-// by their program), ABA, and what ABA never touches (Windows' core
-// processes). Everything else is judged as if it had read the bait: one ABA
+// by their program), Decoyline, and what Decoyline never touches (Windows' core
+// processes). Everything else is judged as if it had read the bait: one Decoyline
 // would stop is the program that put the code there, elevated or not, in a
 // person's session or not (a stealer that made itself a scheduled task runs
 // as SYSTEM); a signed one is named, as usually normal; Windows' own
@@ -844,7 +844,7 @@ func (e *Engine) browserCopy(cls *classify.Classifier, pid uint32, ct int64, img
 // spareForInjector says which processes freezing an injector's tree must
 // leave alone: the browser you're using (any process of its instance: a
 // launcher that started the browser holds a handle to it, and the browser
-// is in its tree), what ABA never touches, and what is already frozen. A
+// is in its tree), what Decoyline never touches, and what is already frozen. A
 // second copy of the browser's program outside the instance isn't spared.
 func (e *Engine) spareForInjector(p hostPlan, opener uint32, frozen *[]uint32) func(pid uint32, image string) bool {
 	return func(pid uint32, image string) bool {

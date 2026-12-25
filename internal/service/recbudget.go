@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // The flight recorder's audit budget (Windows: recordAudit). Every audited
@@ -66,7 +66,7 @@ const (
 // recVerdict says what a program whose signature looked like sig gets once
 // it used up its budget in a folder. Only one something vouches for (a valid
 // signature, or a Store app's package) can switch the watch off; one whose
-// signature couldn't be looked at (ABA busy, a slow disk) neither switches
+// signature couldn't be looked at (Decoyline busy, a slow disk) neither switches
 // it off nor is marked, and gets another look when its next hour is used up.
 func recVerdict(sig provenance.Result) int {
 	switch {

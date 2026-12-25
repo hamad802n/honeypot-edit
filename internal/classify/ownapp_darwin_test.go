@@ -3,7 +3,7 @@ package classify
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // An app in its own right on macOS: a signed bundle's main program in

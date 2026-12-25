@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // A startup file a stealer made read-only (Raid does) is still put back, and
@@ -50,7 +50,7 @@ func TestRewriteAppFileReadOnly(t *testing.T) {
 	if err := RewriteAppFile(u, q, []byte("y")); err == nil {
 		t.Error("a file with a second name was rewritten")
 	}
-	// A second name is a file made so ABA won't read it: Blocked.
+	// A second name is a file made so Decoyline won't read it: Blocked.
 	if _, err := ReadAppFile(u, q, 100); err == nil || !Blocked(err) {
 		t.Errorf("read of a file with a second name: %v (blocked %v)", err, Blocked(err))
 	}

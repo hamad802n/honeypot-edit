@@ -1,4 +1,4 @@
-// Package paths centralises every on-disk location and name ABA uses.
+// Package paths centralises every on-disk location and name Decoyline uses.
 //
 // The installed footprint deliberately uses neutral names ("File Access Monitor")
 // so that a stealer enumerating services or Program Files does not immediately
@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	ProductName = "ABA"
+	ProductName = "Decoyline"
 
 	ServiceName        = "FileAccessMonitor"
 	ServiceDisplayName = "File Access Monitor"
@@ -36,7 +36,7 @@ func InstalledService() string { return filepath.Join(InstallDir(), ServiceExe) 
 
 // InstalledApp is the desktop app's program, when it's installed: next to
 // the CLI, in the admin-only install folder (Windows, Linux), or inside
-// /Applications/ABA.app (macOS; paths_<os>.go).
+// /Applications/Decoyline.app (macOS; paths_<os>.go).
 func InstalledApp() string { return installedApp() }
 
 func ConfigFile() string  { return filepath.Join(DataDir(), "config.json") }
@@ -48,10 +48,10 @@ func LogFile() string { return filepath.Join(DataDir(), "service.log") }
 
 func HeldFilesDir() string { return filepath.Join(DataDir(), "quarantine") }
 
-// OwnPath reports whether path is one of ABA's own programs: the running
+// OwnPath reports whether path is one of Decoyline's own programs: the running
 // program (self), what's in its install folder (admin-only: Program Files,
 // the app bundle, /usr/local/lib/…) or the installed app. Never its data
-// folder: ABA runs nothing from there, and what is in it isn't ABA's (a
+// folder: Decoyline runs nothing from there, and what is in it isn't Decoyline's (a
 // program "Not mine" put in quarantine, still running from it after the
 // move; files from a mounted snapshot), so a program there
 // gets no gentler treatment.
@@ -90,16 +90,16 @@ func WelcomeFile() string { return filepath.Join(DataDir(), "welcome-tour.json")
 func ChangeLogFile() string { return filepath.Join(DataDir(), "whats-new.json") }
 
 // PageMarksFile keeps what the app's pages remember the person saw or
-// reviewed (config.PageMarks: "ABA was stopped" seen up to, Home's and
+// reviewed (config.PageMarks: "Decoyline was stopped" seen up to, Home's and
 // Startup's reviews). In the admin-only data folder, not the page's own
 // storage: nothing running as the person can hide a stop or a change from
 // them by writing it.
 func PageMarksFile() string { return filepath.Join(DataDir(), "page-marks.json") }
 
-// ToastAppID is the name Windows shows ABA's notifications under (with its
+// ToastAppID is the name Windows shows Decoyline's notifications under (with its
 // icon): registered by the install (package install), used by package
 // notify.
-const ToastAppID = "ABA.ABetterAntivirus"
+const ToastAppID = "Decoyline.ABetterAntivirus"
 
 // PublicDir is the one corner of the data folder anyone may read.
 func PublicDir() string        { return filepath.Join(DataDir(), "public") }
@@ -130,7 +130,7 @@ func Under(p, dir string) bool {
 	return strings.HasPrefix(p, dir)
 }
 
-// Plain is p in the form ABA's own folders are in, for telling where it
+// Plain is p in the form Decoyline's own folders are in, for telling where it
 // is (in Downloads? in a temporary folder?): on Windows, a path that names
 // the same file another way is made the one plain form. \\?\C:\…,
 // \\.\C:\…, this computer's own C$ share (\\localhost\C$\…), a trailing
@@ -287,7 +287,7 @@ func Key(p string) string { return Clean(Long(p)) }
 // (so a command line naming them does too).
 func FoldsCase() bool { return foldCase }
 
-// WinName reports what's wrong with name as one part of a Windows path ABA
+// WinName reports what's wrong with name as one part of a Windows path Decoyline
 // makes or changes as administrator: empty, "." or "..", a character Windows
 // doesn't allow (":" would name an alternate data stream), a trailing dot or
 // space (Windows drops them, so the name isn't what it looks like), or a

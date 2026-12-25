@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // sim is a computer that started at boot1: the wall clock, and its own
@@ -63,7 +63,7 @@ func TestRestartThatLeftABAOffIsToldAtTheNextStart(t *testing.T) {
 	}
 }
 
-// ABA's own stops that end as they said are quiet; late, they're told.
+// Decoyline's own stops that end as they said are quiet; late, they're told.
 func TestPromisedStops(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -119,7 +119,7 @@ func TestStopCheckTellsABrokenPromise(t *testing.T) {
 }
 
 // The computer: an ordinary restart or shutdown, and a laptop's lid, are
-// never "ABA was off".
+// never "Decoyline was off".
 func TestComputerOffIsNotABAOff(t *testing.T) {
 	t.Run("restart", func(t *testing.T) {
 		s, w := started(t)
@@ -148,7 +148,7 @@ func TestComputerOffIsNotABAOff(t *testing.T) {
 			t.Fatalf("got %+v", g)
 		}
 	})
-	t.Run("the lid shut during ABA's restart", func(t *testing.T) {
+	t.Run("the lid shut during Decoyline's restart", func(t *testing.T) {
 		s, w := started(t)
 		w.ExpectStop(config.StopForRestart, s.wall)
 		StoppedNow(w, s.now(), false, true)
@@ -165,7 +165,7 @@ func TestComputerOffIsNotABAOff(t *testing.T) {
 		s.pass(20 * time.Second)
 		g := Started(w, s.now())
 		if g == nil || g.How != HowEnded || g.Off != 20*time.Second {
-			t.Fatalf("got %+v (the sleep counted as ABA off?)", g)
+			t.Fatalf("got %+v (the sleep counted as Decoyline off?)", g)
 		}
 	})
 }
@@ -183,7 +183,7 @@ func TestStopThenComputerRestarted(t *testing.T) {
 	if g == nil || !g.Restarted || !g.From.Equal(stopAt) || !g.Told {
 		t.Fatalf("got %+v", g)
 	}
-	// ABA's own update, then the person restarted the computer at once.
+	// Decoyline's own update, then the person restarted the computer at once.
 	s, w = started(t)
 	w.ExpectStop(config.StopByABA, s.wall)
 	StoppedNow(w, s.now(), false, true)
@@ -194,7 +194,7 @@ func TestStopThenComputerRestarted(t *testing.T) {
 	}
 }
 
-// The date and time changed while ABA was off: the length comes from the
+// The date and time changed while Decoyline was off: the length comes from the
 // system's own clock, and the message says "a while", not wrong times.
 func TestClockChanged(t *testing.T) {
 	s, w := started(t)
@@ -226,7 +226,7 @@ func TestClockChanged(t *testing.T) {
 	}
 }
 
-// The restart that couldn't start ABA again says so at once; nothing says
+// The restart that couldn't start Decoyline again says so at once; nothing says
 // it twice.
 func TestRestartNotBack(t *testing.T) {
 	s, w := started(t)

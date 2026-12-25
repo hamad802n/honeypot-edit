@@ -4,12 +4,12 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/cmdline"
+	"decoyline/internal/hosted"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
 // toolScript is the script behind a tool that opened a bait: bash ran
@@ -49,7 +49,7 @@ func (e *Engine) toolScript(pid uint32, image string, gone bool, ct int64) *aler
 	var cwd, sid string
 	t, by := scriptUpChain(chain, func(a procinfo.Ancestor) string {
 		if a.Exited {
-			// (Kept by ABA's record while it ran: a scheduled task's
+			// (Kept by Decoyline's record while it ran: a scheduled task's
 			// program, powershell -File backup.ps1, that has finished too.)
 			return a.CmdLine
 		}
@@ -84,7 +84,7 @@ const toolGoBetweens = 4
 // past go-betweens that only pass a command on (cmd /c "xcopy …",
 // powershell -Command, forfiles) or are tools themselves. Anything else
 // ends the walk: a cmd or PowerShell window someone types into, Explorer,
-// an ordinary program, one that has exited whose command line ABA's record
+// an ordinary program, one that has exited whose command line Decoyline's record
 // didn't keep (it keeps a scheduled task's).
 // cmdline is a running ancestor's command line ("" not known); find what
 // it was told to run. by carries the command line it ran with.

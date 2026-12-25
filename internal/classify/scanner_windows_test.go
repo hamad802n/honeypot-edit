@@ -4,15 +4,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // "This is my scanner" covers a bait read by that program, by its exact
 // path and maker (never a part of a name), only while the engine says the
 // read is part of a scan (ScannerPass), only when nothing that started it
-// is something ABA blames. A rule by a fingerprint alone (no maker ABA can
+// is something Decoyline blames. A rule by a fingerprint alone (no maker Decoyline can
 // check) covers nothing any more.
 func TestScannerRuleCoversOnlyThatScanWhileItIsOne(t *testing.T) {
 	image, signer, want, lookalike, elsewhere := scannerPlace(t)
@@ -62,7 +62,7 @@ func TestScannerRuleCoversOnlyThatScanWhileItIsOne(t *testing.T) {
 }
 
 // Code slipped into your scanner (MS-3, Windows): a library loaded from a
-// folder you can write to, or code ABA can't see, and the run gets no pass.
+// folder you can write to, or code Decoyline can't see, and the run gets no pass.
 func TestScannerPassRefusesSlippedInCodeWindows(t *testing.T) {
 	image, signer, want, _, _ := scannerPlace(t)
 	sig := provenance.Result{Signed: true, Valid: true, Signer: signer}
@@ -92,7 +92,7 @@ func TestScannerPassRefusesSlippedInCodeWindows(t *testing.T) {
 
 // Started by a program nobody vouches for (MS-1, Windows: the re-check's
 // borrowing case), on every run: an unsigned program in your folders,
-// running or gone, or a starter ABA can't see, and the run gets no pass,
+// running or gone, or a starter Decoyline can't see, and the run gets no pass,
 // though a signed program in Program Files is "looks legitimate" by its
 // place before what started it is looked at.
 func TestScannerPassNeedsAVouchedStartWindows(t *testing.T) {

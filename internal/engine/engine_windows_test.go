@@ -7,16 +7,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/evtlog"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/origin"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/evtlog"
+	"decoyline/internal/hosted"
+	"decoyline/internal/origin"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/safefile"
 )
 
 type fakeOps struct {
@@ -422,7 +422,7 @@ func TestHelpersFrozenOnlyWithAStealer(t *testing.T) {
 	}
 }
 
-// A signed program in your own folders, of no kind ABA knows (VS Code
+// A signed program in your own folders, of no kind Decoyline knows (VS Code
 // would be a text editor, whose reads of your password list are a note:
 // see docs/what-it-touched.md), is a warning: frozen while it's checked,
 // then let go.
@@ -506,7 +506,7 @@ func TestIgnoredAndUnrelatedEvents(t *testing.T) {
 	}
 }
 
-// Round 5: a bait read by a program ABA ignores is told to the backup
+// Round 5: a bait read by a program Decoyline ignores is told to the backup
 // tripwire (QuietRead: no quick re-arm after it); a judged reader's isn't.
 func TestIgnoredReadIsToldAsQuiet(t *testing.T) {
 	e, f := setup("strict")
@@ -925,7 +925,7 @@ func TestClaimIsntInheritedByAReusedPID(t *testing.T) {
 	}
 }
 
-// What this protected (a CI hang: ABA's own elevated CLI frozen inside a
+// What this protected (a CI hang: Decoyline's own elevated CLI frozen inside a
 // bait's open) holds by the service's identity now (round 2, 2026-12-14,
 // V03): the service, which does all bait upkeep, the command line's
 // included, never instant-freezes itself. An `aba` command run from a build
@@ -935,16 +935,16 @@ func TestInstantSkipsSelf(t *testing.T) {
 	e, f := setup("balanced")
 	f.images[e.SelfPID] = `C:\Program Files\File Access Monitor\aba.exe`
 	if ok, why := e.DecideInstantWhy(e.SelfPID, desktopBait); ok {
-		t.Errorf("ABA must never instant-freeze itself: %s", why)
+		t.Errorf("Decoyline must never instant-freeze itself: %s", why)
 	}
 	f.images[100] = `D:\a\build\dist\aba.exe`
 	f.elevated[100] = true
-	if _, why := e.DecideInstantWhy(100, desktopBait); strings.Contains(why, "ABA's own") {
-		t.Errorf("a copy of ABA let go as ABA's own: %s", why)
+	if _, why := e.DecideInstantWhy(100, desktopBait); strings.Contains(why, "Decoyline's own") {
+		t.Errorf("a copy of Decoyline let go as Decoyline's own: %s", why)
 	}
 	f.test = &TestRequest{PID: 100}
 	if !e.DecideInstant(100, desktopBait) {
-		t.Error("`aba test` reader (a copy of ABA) must still be frozen")
+		t.Error("`aba test` reader (a copy of Decoyline) must still be frozen")
 	}
 }
 
@@ -1268,7 +1268,7 @@ func TestInjectedWindowsProgramIsCritical(t *testing.T) {
 	// password list would be a note, which the look doesn't change either.)
 	e3, f3 := setup("balanced")
 	f3.sigs[np] = f.sigs[np]
-	f3.injectNote[1400] = "ABA ran out of time looking through its memory for code that isn't from a file"
+	f3.injectNote[1400] = "Decoyline ran out of time looking through its memory for code that isn't from a file"
 	e3.HandleAccess(ev(1400, np, discordBait, 1))
 	if a := only(f3); a == nil || a.Tier != config.TierWarn || len(f3.state.Frozen) != 0 || !strings.Contains(strings.Join(a.Verdict.Reasons, "; "), "ran out of time") {
 		t.Fatalf("a slow look: %+v", a)
@@ -1346,7 +1346,7 @@ func TestSweepByProcessThatAlreadyExited(t *testing.T) {
 	f.sigs[find] = provenance.Result{Signed: true, Valid: true, Signer: "Microsoft Windows"}
 	f.gone[1600] = true
 	// (Your password list, ~/.aws and Chrome: three apps' data, no two of
-	// them unrelated kinds ABA knows, so it's the third that makes it.)
+	// them unrelated kinds Decoyline knows, so it's the third that makes it.)
 	for _, b := range []string{desktopBait, awsBait, chromeBait} {
 		x := ev(1600, find, b, 1)
 		x.UserID = "S-1-5-21-1111-2222-3333-1001"

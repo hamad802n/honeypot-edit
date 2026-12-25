@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // Match the platform's file and command comparisons. Windows rules imported

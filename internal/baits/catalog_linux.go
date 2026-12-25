@@ -3,7 +3,7 @@ package baits
 // Linux's part of what isn't the same on every system. Where the Linux baits
 // go, and why those, is in the bait places file (bait-places.txt).
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+import "decoyline/internal/provenance"
 
 // adminOnly reports whether path is somewhere only root can write to: what's
 // there was installed, not dropped by a program running as you.

@@ -6,14 +6,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
-// goneAtFreeze: the reader is still running when ABA looks, and has ended
-// by the time ABA freezes it.
+// goneAtFreeze: the reader is still running when Decoyline looks, and has ended
+// by the time Decoyline freezes it.
 type goneAtFreeze struct {
 	*quitOps
 	pid uint32
@@ -28,7 +28,7 @@ func (g *goneAtFreeze) SuspendTree(root uint32) ([]uint32, error) {
 	return g.quitOps.SuspendTree(root)
 }
 
-// A copy tool that ends just as ABA freezes it (test 2026-12-14: a trusted
+// A copy tool that ends just as Decoyline freezes it (test 2026-12-14: a trusted
 // tar's last reads) is judged from then on as one that had ended: by what
 // was seen of it while it ran, here its command, not by its number, which
 // says nothing any more. Before, it kept being judged as running, and a

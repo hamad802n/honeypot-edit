@@ -3,9 +3,9 @@ package respond
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // After the program that put its code into the browser you're using was

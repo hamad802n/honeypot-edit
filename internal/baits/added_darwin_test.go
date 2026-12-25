@@ -8,7 +8,7 @@ import (
 )
 
 // Round 4: a bait's Finder "Date Added" goes with its other times, never
-// the moment ABA planted it.
+// the moment Decoyline planted it.
 func TestDateAddedSetWithTheTimes(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "Login Data")
 	if err := os.WriteFile(p, []byte("x"), 0o600); err != nil {

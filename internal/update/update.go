@@ -1,6 +1,6 @@
-// Package update finds, verifies and installs new ABA releases.
+// Package update finds, verifies and installs new Decoyline releases.
 //
-// Releases come from ABA's update site, https://update.abetterantivirus.com
+// Releases come from Decoyline's update site, https://update.abetterantivirus.com
 // (Host), and from nowhere else (docs/update-site.md). The site isn't
 // trusted, only the release key:
 //
@@ -37,30 +37,44 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/plainerr"
+	"decoyline/internal/baits"
+	"decoyline/internal/install"
+	"decoyline/internal/plainerr"
 )
 
 const (
-	// Host is the update site: the only place ABA takes releases from.
+	// Host is the update site: the only place Decoyline takes releases from.
 	Host      = "update.abetterantivirus.com"
 	userAgent = "aba-updater"
 	maxExe    = 200 << 20
 	maxSmall  = 1 << 20
 )
 
+// Disabled switches self-updating off in this fork. Decoyline has no update
+// site or release key of its own yet, and the upstream site serves upstream
+// builds signed with upstream keys, which must never replace a Decoyline
+// build. While it is true nothing is fetched from any network address
+// (get refuses) and no build counts as updatable (Updatable). Only this
+// package's own tests switch it off, to exercise the update code.
+var Disabled = true
+
+// ErrDisabled is what every network fetch returns while Disabled is true.
+var ErrDisabled = errors.New("updates are switched off in this build of Decoyline: install a newer build by hand")
+
 // site is where the update site is reached. It is always https://Host:
 // only this package's own tests point it at a stand-in server (nothing in a
-// built ABA can change it: no setting, flag or environment variable).
+// built Decoyline can change it: no setting, flag or environment variable).
 var site = "https://" + Host
 
 // PublicKey verifies release signatures (base64 ed25519). The private half
 // signs each release's checksum lists and the channel manifests.
-var PublicKey = "VLEZ7MWwcu4LFSYPzA71J9M0WWbqQryOGki0GSvuihU="
+// Decoyline: empty. Upstream's release keys were removed so that no upstream
+// build can ever pass as a Decoyline release; put your own key here (and set
+// Host and Disabled) once Decoyline has an update site of its own.
+var PublicKey = ""
 
 // NextKeys are release keys accepted besides PublicKey: the public halves of
-// keys made ahead of time and kept offline, so that ABA can move to one of
+// keys made ahead of time and kept offline, so that Decoyline can move to one of
 // them if PublicKey is lost or stolen. A version that ships with a next key
 // already trusts releases signed by it; the release that rotates makes that
 // key PublicKey and puts the old one in RevokedKeys (docs/release-security.md).
@@ -69,10 +83,7 @@ var PublicKey = "VLEZ7MWwcu4LFSYPzA71J9M0WWbqQryOGki0GSvuihU="
 // on the maintainer's own machine (docs/update-site.md). The second, the
 // spare, was made 2026-12-05 and is kept offline, unused, for when the
 // backup key has to go too.
-var NextKeys = []string{
-	"SC7IC0R0KPMKpJ3WN8sxEIO1RnQYPUrJAtif/8SvdTE=", // the backup key: signs releases from the update site (v0.12.2 on)
-	"ul/gh0qnU2YnidyWEM1Z9uVRjeFMdLs5AUgfKAefmg0=", // the spare: offline, never used yet (added in v0.12.2)
-}
+var NextKeys []string // Decoyline: upstream's backup and spare keys removed
 
 // RevokedKeys are release keys that must never be accepted again, even if
 // they're still listed above (a key that leaked). base64, like PublicKey.
@@ -162,7 +173,13 @@ func Newer(current, tag string) bool {
 
 // Updatable reports whether this build can update itself at all: a
 // release or a beta.
-func Updatable(current string) bool { _, ok := ParseVersion(current); return ok }
+func Updatable(current string) bool {
+	if Disabled {
+		return false
+	}
+	_, ok := ParseVersion(current)
+	return ok
+}
 
 // Download fetches the release exe for this PC into dir, after verifying the
 // signed checksum list. It returns the path of the verified file. The
@@ -402,7 +419,7 @@ var transport http.RoundTripper
 
 // client fetches from the update site, and follows a redirect only to
 // another page of the update site itself (a few at most): the site can't
-// send ABA anywhere else.
+// send Decoyline anywhere else.
 func client(timeout time.Duration) *http.Client {
 	return &http.Client{
 		Transport: transport,
@@ -420,6 +437,9 @@ func client(timeout time.Duration) *http.Client {
 }
 
 func get(ctx context.Context, rawURL string, limit int64) ([]byte, error) {
+	if Disabled {
+		return nil, ErrDisabled
+	}
 	u, err := url.Parse(rawURL)
 	if err != nil || !onSite(u) {
 		return nil, fmt.Errorf("refusing to download from %q: updates come only from https://%s", rawURL, Host)

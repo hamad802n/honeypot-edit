@@ -36,12 +36,12 @@ func TestShownNameIsTheLaunchersScript(t *testing.T) {
 	if got := a.ShownName(); got != "Pika Backup" {
 		t.Errorf("app: %q", got)
 	}
-	if got := (&Alert{}).ShownName(); got != "ABA" {
+	if got := (&Alert{}).ShownName(); got != "Decoyline" {
 		t.Errorf("no process: %q", got)
 	}
 }
 
-// A tool you typed at a terminal that was done before ABA heard of it (a
+// A tool you typed at a terminal that was done before Decoyline heard of it (a
 // Mac's cat, put down to the zsh it ran in) is named by the tool, not the
 // shell (desktop-round-6: "zsh opened…"). Not when a script ran it (the
 // script is named), nor when it wasn't typed (the program behind it is
@@ -70,12 +70,12 @@ func TestShownNameIsTheToolYouTyped(t *testing.T) {
 }
 
 // A privacy alert names the program it's about in the PROGRAM column
-// (desktop-round-6: the SSH alert said "ABA"); ABA's own alerts still say ABA.
+// (desktop-round-6: the SSH alert said "Decoyline"); Decoyline's own alerts still say Decoyline.
 func TestShownNameOfAPrivacyAlert(t *testing.T) {
 	if got := (&Alert{Kind: KindPrivacy, Privacy: &Privacy{What: "ssh", App: "sshd", Detail: "192.168.1.20"}}).ShownName(); got != "sshd" {
 		t.Errorf("ssh: %q", got)
 	}
-	if got := (&Alert{Kind: KindPrivacy, Privacy: &Privacy{What: "dns", Detail: "1.2.3.4"}}).ShownName(); got != "ABA" {
+	if got := (&Alert{Kind: KindPrivacy, Privacy: &Privacy{What: "dns", Detail: "1.2.3.4"}}).ShownName(); got != "Decoyline" {
 		t.Errorf("dns: %q", got)
 	}
 }

@@ -11,7 +11,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // appFS is newFS for an app's file: one an administrator made is taken too
@@ -114,7 +114,7 @@ func hashUpTo(r io.Reader) (string, error) {
 		return "", err
 	}
 	if n > maxHash {
-		return "", errors.New("bigger than ABA hashes")
+		return "", errors.New("bigger than Decoyline hashes")
 	}
 	return hex.EncodeToString(sum.Sum(nil)), nil
 }

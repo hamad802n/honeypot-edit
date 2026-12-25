@@ -8,7 +8,7 @@ package remotelive
 import (
 	"fmt"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/plainerr"
+	"decoyline/internal/plainerr"
 )
 
 // Counts reports whether a session of this kind has the keyboard at the
@@ -16,7 +16,7 @@ import (
 // Windows' Remote Desktop ("rdp"). SSH ("ssh") doesn't: what is typed in it
 // is judged by the typed-command rules.
 //
-// One ABA can't be sure of counts too, while it shows (round 7): a session
+// One Decoyline can't be sure of counts too, while it shows (round 7): a session
 // whose sign-in can't be read (macOS Screen Sharing), and an always-on
 // management agent seen sending a screen's worth with no connection in.
 // Someone may be watching through it, and an intruder can use such a tool

@@ -1,8 +1,8 @@
-// Package platform holds the little that every OS-specific piece of ABA
+// Package platform holds the little that every OS-specific piece of Decoyline
 // shares: the error a piece returns on an operating system it hasn't been
 // written for yet.
 //
-// ABA has one part that is the same everywhere (the engine, the severity
+// Decoyline has one part that is the same everywhere (the engine, the severity
 // logic, alerts, configuration, the CLI) and a backend per operating system. A backend lives in files named *_windows.go, *_linux.go and
 // *_darwin.go next to the code that calls it. See "Platforms" in
 // CONTRIBUTING.md for what a new one has to provide.
@@ -14,7 +14,7 @@ import (
 	"runtime"
 )
 
-// ErrUnsupported is what the parts of ABA that haven't been written for this
+// ErrUnsupported is what the parts of Decoyline that haven't been written for this
 // operating system return.
 var ErrUnsupported = errors.New("not supported on " + OSName() + " yet")
 

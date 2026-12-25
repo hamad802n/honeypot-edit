@@ -114,7 +114,7 @@ func Connections(pids []uint32) ([]Conn, error) {
 }
 
 // ConnOwner is the process that owns the end of a TCP connection at local
-// talking to remote (both on this PC: a program connected to one of ABA's
+// talking to remote (both on this PC: a program connected to one of Decoyline's
 // own listeners). 0 if no such connection is open.
 func ConnOwner(local, remote netip.AddrPort) (uint32, error) {
 	le := binary.LittleEndian

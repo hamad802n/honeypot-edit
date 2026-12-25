@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/config"
+	"decoyline/internal/svcctl"
 )
 
 func TestStatusProtectionHealth(t *testing.T) {

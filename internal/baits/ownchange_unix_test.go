@@ -9,9 +9,9 @@ import (
 	"time"
 )
 
-// Round 4 (U02 N1): every change ABA itself makes to a bait's attributes,
+// Round 4 (U02 N1): every change Decoyline itself makes to a bait's attributes,
 // times or contents is told before and after (OwnChange), so the service's
-// backup check takes it as ABA's, file by file.
+// backup check takes it as Decoyline's, file by file.
 func TestOwnChangeTold(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "Login Data")
 	if err := os.WriteFile(p, []byte("x"), 0o666); err != nil {

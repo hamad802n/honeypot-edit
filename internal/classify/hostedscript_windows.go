@@ -1,6 +1,6 @@
 package classify
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+import "decoyline/internal/procinfo"
 
 // HostedScript: on Windows, what a host program runs is package hosted's
 // (rundll32's DLL, wscript's script, python.exe's script…).

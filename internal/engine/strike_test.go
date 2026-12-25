@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/hosted"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/safefile"
 )
 
 // strikeOps is a whole Ops for the second strike's tests, on every
@@ -292,10 +292,10 @@ func TestSecondStrike(t *testing.T) {
 			c: Contact{PID: stApp, Name: "api.telegram.org", Lookup: true}},
 		{name: "a program you trusted, started by it: nothing",
 			c: Contact{PID: stBot, Name: "api.telegram.org", Lookup: true}},
-		{name: "a program ABA's service started (registered, own.go): nothing",
+		{name: "a program Decoyline's service started (registered, own.go): nothing",
 			setup: func(e *Engine, o *strikeOps, p strikePaths) { e.RegisterOwn(stChild, o.CreateTime(stChild)) },
 			c:     Contact{PID: stChild, Name: "api.telegram.org", Lookup: true}},
-		{name: "ABA's own process: nothing",
+		{name: "Decoyline's own process: nothing",
 			c: Contact{PID: 1, Name: "api.telegram.org", Lookup: true}},
 		{name: "the terminal's shell itself: nothing",
 			c: Contact{PID: stShell, Name: "api.telegram.org", Lookup: true}},

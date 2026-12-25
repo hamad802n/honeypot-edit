@@ -161,7 +161,7 @@ func TestTraceSameFolderListedZip(t *testing.T) {
 		t.Fatalf("%+v", a)
 	}
 	s := Tell(a, "", "linux")
-	if got := s.Sentence(time.UTC); got != "Came out of pack.zip. ABA can't tell where pack.zip came from." {
+	if got := s.Sentence(time.UTC); got != "Came out of pack.zip. Decoyline can't tell where pack.zip came from." {
 		t.Fatalf("got %q", got)
 	}
 }
@@ -204,7 +204,7 @@ func TestTraceUnknownWords(t *testing.T) {
 	} {
 		a := Trace("/x/y", nil, c.zone, nil, &fakeFS{})
 		got := Tell(a, "", c.goos).Sentence(time.UTC)
-		if !strings.HasPrefix(got, "ABA can't tell where this came from: ") || !strings.Contains(got, c.want) {
+		if !strings.HasPrefix(got, "Decoyline can't tell where this came from: ") || !strings.Contains(got, c.want) {
 			t.Errorf("%s zone %d: %q", c.goos, c.zone, got)
 		}
 	}

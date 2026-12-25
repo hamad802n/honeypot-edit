@@ -7,7 +7,7 @@ import (
 
 // Windows' download mark (the Zone.Identifier stream) is plain text,
 // written by whatever saved the file, so it's read as a stranger's text:
-// only the keys ABA knows, every value cleaned and bounded. Read here on
+// only the keys Decoyline knows, every value cleaned and bounded. Read here on
 // every system, so its tests run everywhere.
 
 const maxZone = 8 << 10

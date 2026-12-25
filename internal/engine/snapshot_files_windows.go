@@ -5,7 +5,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/safefile"
 )
 
 // born is when a file or folder was made: a copy gets its own creation
@@ -22,7 +22,7 @@ func born(fi os.FileInfo) time.Time {
 func procStart(ct int64) time.Time { return fileTime(ct) }
 
 // fileFacts looks at path for its attributes only (which neither waits on
-// nor breaks an oplock, ABA's own on a bait included) the safe way: a local
+// nor breaks an oplock, Decoyline's own on a bait included) the safe way: a local
 // drive, through links in the folders on the way only to other local
 // folders, never a link at its end (safefile.FileAttrs). Not ok for
 // anything but a plain file.

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/svcctl"
 )
 
 // fakeInstall points Apply at a program folder and an updates folder of the

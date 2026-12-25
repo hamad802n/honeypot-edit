@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/loginscreen"
+	"decoyline/internal/loginscreen"
 )
 
 // DisplayPIDEnv names the process the app's screen must be answered by.

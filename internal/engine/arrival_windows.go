@@ -3,8 +3,8 @@ package engine
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/origin"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/origin"
+	"decoyline/internal/safefile"
 )
 
 // looker reads through package safefile (see Engine.Examine): each file's

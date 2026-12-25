@@ -4,9 +4,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
 )
 
 const ClientTrap = "client-code"
@@ -56,8 +56,8 @@ func ClientTrapName(app string) string {
 }
 
 // What a program did to an app's startup file, as its alert's bait access
-// says it (alerts.BaitHit.Access): wrote code there; made it load a file ABA
-// doesn't know; made the file so that ABA can't read it.
+// says it (alerts.BaitHit.Access): wrote code there; made it load a file Decoyline
+// doesn't know; made the file so that Decoyline can't read it.
 const (
 	AccessInject       = "inject"
 	AccessInjectLoad   = "inject-load"
@@ -106,7 +106,7 @@ func pluginVerdict(in *detect.Inject, image, path string) classify.Verdict {
 // own there is what stealers do to keep stealing from inside the app (your
 // Discord login, password changes, payment details), after they themselves
 // are gone: critical, whatever the program is and whoever signed it; no
-// rule makes it otherwise. Only making the app load another file (a mod ABA
+// rule makes it otherwise. Only making the app load another file (a mod Decoyline
 // doesn't know) is a warning.
 func injectVerdict(in *detect.Inject, image, path string) classify.Verdict {
 	if in == nil {
@@ -128,7 +128,7 @@ func injectVerdict(in *detect.Inject, image, path string) classify.Verdict {
 	}
 	if in.Hidden != "" {
 		return classify.Verdict{Tier: config.TierCritical, Reasons: []string{
-			"it wrote into " + app + "'s startup file, and then " + in.Hidden + ", so that ABA can't look at what it wrote: Discord never does that, a stealer hiding the code it put there does",
+			"it wrote into " + app + "'s startup file, and then " + in.Hidden + ", so that Decoyline can't look at what it wrote: Discord never does that, a stealer hiding the code it put there does",
 			"reinstall " + app + " before you log in to it again, and change your Discord password from another device; then log out all other sessions (User Settings › Devices)",
 			"the file: " + path,
 			"changing Discord yourself (a mod of your own)? Then answer this alert \"It's mine\", or `aba resume` with its number",
@@ -145,7 +145,7 @@ func injectVerdict(in *detect.Inject, image, path string) classify.Verdict {
 	}
 	if !in.Code {
 		return classify.Verdict{Tier: config.TierWarn, Reasons: []string{
-			"it changed " + app + "'s startup file to load " + strings.Join(in.Loads, ", ") + ", which isn't a Discord mod ABA knows (BetterDiscord, Vencord and OpenAsar don't touch that file)",
+			"it changed " + app + "'s startup file to load " + strings.Join(in.Loads, ", ") + ", which isn't a Discord mod Decoyline knows (BetterDiscord, Vencord and OpenAsar don't touch that file)",
 			"if you didn't just install a Discord mod: put Discord's own file back by reinstalling Discord, and change your Discord password",
 			"the file: " + path,
 		}}
@@ -156,11 +156,11 @@ func injectVerdict(in *detect.Inject, image, path string) classify.Verdict {
 	}
 	switch {
 	case in.Restored && in.Evidence != "":
-		reasons = append(reasons, "ABA put Discord's own file back; what "+name+" wrote is kept as evidence: "+in.Evidence)
+		reasons = append(reasons, "Decoyline put Discord's own file back; what "+name+" wrote is kept as evidence: "+in.Evidence)
 	case in.Restored:
-		reasons = append(reasons, "ABA put Discord's own file back")
+		reasons = append(reasons, "Decoyline put Discord's own file back")
 	case in.Problem != "":
-		reasons = append(reasons, "ABA couldn't put Discord's own file back ("+in.Problem+"): reinstall "+app+" before you log in to it")
+		reasons = append(reasons, "Decoyline couldn't put Discord's own file back ("+in.Problem+"): reinstall "+app+" before you log in to it")
 	}
 	reasons = append(reasons,
 		"change your Discord password from another device, and log out all other sessions (User Settings › Devices)",
@@ -179,7 +179,7 @@ func walletVerdict(in *detect.Inject, path string) classify.Verdict {
 	}
 	reasons := []string{
 		"it tried to change " + app + " itself, so the wallet would hand over your recovery phrase and password the next time you open it",
-		"don't open " + app + " until you've reinstalled it: uninstall it, then install it again from " + site + ". ABA can't put " + app + "'s own files back, so it may still be changed",
+		"don't open " + app + " until you've reinstalled it: uninstall it, then install it again from " + site + ". Decoyline can't put " + app + "'s own files back, so it may still be changed",
 	}
 	if len(in.Files) > 0 {
 		files := in.Files

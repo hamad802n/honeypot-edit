@@ -40,13 +40,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/cmdline"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
 // devWords are the kinds in English words (the app has its own, in every

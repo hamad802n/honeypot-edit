@@ -1,19 +1,19 @@
 package classify
 
-// ABA's own first sight of a program, as the floor under its file's times
+// Decoyline's own first sight of a program, as the floor under its file's times
 // (package firstseen): whoever can write a file can set its times back,
 // so a rule that is gentle with a program for having been where it is
-// for days asks how long ABA has seen this very file run, and takes the
+// for days asks how long Decoyline has seen this very file run, and takes the
 // shorter of the two.
 
 import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
-// Floor is what ABA saw run (firstseen.Store): when it first saw this very
+// Floor is what Decoyline saw run (firstseen.Store): when it first saw this very
 // file at path run (Unsigned), or a program at path that signer signs
 // (Signed). Now for one never seen.
 type Floor interface {
@@ -25,7 +25,7 @@ type floorBox struct{ f Floor }
 
 var floor atomic.Pointer[floorBox]
 
-// SetFloor gives the rules ABA's record of what it saw run (nil: none, the
+// SetFloor gives the rules Decoyline's record of what it saw run (nil: none, the
 // file's times alone, as in tests and quick looks). undo puts back what
 // was there.
 func SetFloor(f Floor) (undo func()) {
@@ -40,7 +40,7 @@ func SetFloor(f Floor) (undo func()) {
 
 // Arrival is when the program at path arrived as far as any rule may
 // believe: the later of when its file's times say (stamp; zero: not
-// known, which stays not known) and when ABA first saw it run (by its
+// known, which stays not known) and when Decoyline first saw it run (by its
 // signer when sig is valid, else this very file). Unchanged without a
 // floor.
 func Arrival(path string, sig provenance.Result, stamp time.Time) time.Time {
@@ -60,9 +60,9 @@ func Arrival(path string, sig provenance.Result, stamp time.Time) time.Time {
 	return stamp
 }
 
-// FirstSeen is when ABA first saw a program at path that signer signs run
+// FirstSeen is when Decoyline first saw a program at path that signer signs run
 // (an update in place by the same signer keeps it: firstseen.Signed), and
-// when ABA's record of what it saw run began (zero when the record can't
+// when Decoyline's record of what it saw run began (zero when the record can't
 // say). ok false without a record (tests, quick looks): nothing is known
 // to be new then.
 func FirstSeen(path, signer string) (seen, began time.Time, ok bool) {
@@ -78,7 +78,7 @@ func FirstSeen(path, signer string) (seen, began time.Time, ok bool) {
 }
 
 // FirstSeenFile is FirstSeen for a program with no valid signature: when
-// ABA first saw this very file at path run, and when its record began.
+// Decoyline first saw this very file at path run, and when its record began.
 func FirstSeenFile(path string) (seen, began time.Time, ok bool) {
 	b := floor.Load()
 	if b == nil || path == "" {

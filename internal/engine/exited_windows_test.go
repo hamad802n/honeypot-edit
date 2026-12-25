@@ -7,16 +7,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
 )
 
 // The owner's case (v0.12.3): T3 Code had Git's bash search the home
 // folder. The bash had exited (a search lasts milliseconds) when Windows'
-// event log reported its read, so ABA couldn't see what started it: a
+// event log reported its read, so Decoyline couldn't see what started it: a
 // critical "Possible stealer" alert, a failed freeze, and Git's bash cut
-// off from the internet. Now ABA's record of process starts says which
+// off from the internet. Now Decoyline's record of process starts says which
 // process it was and what started it.
 const (
 	exT3       = `C:\Users\bob\AppData\Local\Programs\T3 Code (Beta)\T3 Code (Beta).exe`
@@ -78,7 +78,7 @@ func TestExitedCommandOfAnAgentIsTheAgentAtWork(t *testing.T) {
 		t.Fatalf("%+v", a)
 	}
 	why := strings.Join(a.Verdict.Reasons, " ")
-	if !strings.Contains(why, "started by T3 Code (a coding agent)") || !strings.Contains(why, "had finished before ABA looked") {
+	if !strings.Contains(why, "started by T3 Code (a coding agent)") || !strings.Contains(why, "had finished before Decoyline looked") {
 		t.Errorf("reasons: %q", a.Verdict.Reasons)
 	}
 }
@@ -266,7 +266,7 @@ func TestExitedStarterOfARunningReaderIsAsBefore(t *testing.T) {
 
 // Test beta.19, held-reader steps: photo-sync1.exe, unsigned in Downloads,
 // run as the person, started findstr.exe straight on the bait and kept
-// running, holding findstr's process. findstr had exited when ABA looked,
+// running, holding findstr's process. findstr had exited when Decoyline looked,
 // but looked alive and unreadable ("can't see its executable"); the
 // event log's alert was about findstr, its freeze failed (0xc000010a) and
 // photo-sync ran on, unnamed. Now: one alert, about photo-sync1.exe,
@@ -274,7 +274,7 @@ func TestExitedStarterOfARunningReaderIsAsBefore(t *testing.T) {
 // what it used, never frozen, cut or blamed. Whichever word comes first,
 // the guard's hand-over of a reader that quit (its start and program, read
 // while it was paused in the open: package instant's OnGone, faked here)
-// or the event log's line, 1.3 s apart. Without a line in ABA's record of
+// or the event log's line, 1.3 s apart. Without a line in Decoyline's record of
 // process starts, what started it isn't known (never taken from the
 // parent a program claims): still one alert, about findstr by name.
 func TestToolGoneStarterRunningIsTheCatch(t *testing.T) {
@@ -359,7 +359,7 @@ func TestToolGoneStarterRunningIsTheCatch(t *testing.T) {
 }
 
 // The shape the guard now gives (fix-stall-diag a47d3e21): findstr held in
-// its open, alive, while ABA decides. A held reader: the program that
+// its open, alive, while Decoyline decides. A held reader: the program that
 // started it is the catch, frozen by its number with its other copy,
 // findstr kept frozen and shown as what it used.
 func TestToolHeldStarterRunningIsTheCatch(t *testing.T) {
@@ -540,7 +540,7 @@ func TestToolAndStarterGoneCopiesRunningIsTheStarter(t *testing.T) {
 // running a script had started. The PowerShell was frozen with them. A
 // PowerShell running a script from Downloads nobody vouches for is the
 // stealer's own loader (attacker-read of c7350f84): on record as ended
-// with it (not Above), with the script as ABA's record of process starts
+// with it (not Above), with the script as Decoyline's record of process starts
 // had it, never as its command line says now (here rewritten to name the
 // person's own backup.ps1). The program itself is never Above.
 func TestHeldStarterWhatStartedItIsMarkedAbove(t *testing.T) {

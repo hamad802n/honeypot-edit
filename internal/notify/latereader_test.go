@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
 )
 
 // The final Mac run (check 5b): a reader that had ended was held in its

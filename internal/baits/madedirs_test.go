@@ -5,10 +5,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
-// Blend hands the person only folders ABA made: the ones it recorded and
+// Blend hands the person only folders Decoyline made: the ones it recorded and
 // those on the way from them to files it made, not others found inside.
 func TestMadeDirs(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "AppData")

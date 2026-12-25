@@ -5,8 +5,8 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/offwatch"
+	"decoyline/internal/netrec"
+	"decoyline/internal/offwatch"
 )
 
 // bootMark names this boot of Windows: the boot count Windows keeps (one

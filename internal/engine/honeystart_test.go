@@ -18,7 +18,7 @@ func startHoney(e *Engine, pid uint32, created int64, image, name string) {
 }
 
 // A lookup tool started with a honey host on its command line that had
-// already finished when ABA weighed it (they last milliseconds): caught,
+// already finished when Decoyline weighed it (they last milliseconds): caught,
 // by its program and start, as one that had exited.
 func TestHoneyHostOnAFinishedStart(t *testing.T) {
 	e, o, p := honeyEngine(t)
@@ -43,8 +43,8 @@ func TestHoneyHostOnAStartNoFalseAlarms(t *testing.T) {
 		self    bool
 	}{
 		{name: "the browser the person typed into, nobody driving it", pid: hyBrowser, image: func(p strikePaths) string { return p.browser }},
-		{name: "ABA itself (the service)", pid: hyThief, image: func(p strikePaths) string { return p.curl }, self: true},
-		{name: "a finished start ABA can't name", pid: 91, created: 910, image: func(strikePaths) string { return "" }},
+		{name: "Decoyline itself (the service)", pid: hyThief, image: func(p strikePaths) string { return p.curl }, self: true},
+		{name: "a finished start Decoyline can't name", pid: 91, created: 910, image: func(strikePaths) string { return "" }},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			if runtime.GOOS == "linux" && strings.HasPrefix(c.name, "the browser") {
@@ -52,7 +52,7 @@ func TestHoneyHostOnAStartNoFalseAlarms(t *testing.T) {
 			}
 			e, o, p := honeyEngine(t)
 			if c.self {
-				// (ABA itself is the service's own process, or what it
+				// (Decoyline itself is the service's own process, or what it
 				// started; a copy of its program run by anything else is
 				// judged like any program: part E's V03, combine-e.)
 				o.self = p.curl

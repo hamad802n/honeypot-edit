@@ -4,10 +4,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/update"
+	"decoyline/internal/config"
+	"decoyline/internal/engine"
+	"decoyline/internal/paths"
+	"decoyline/internal/update"
 )
 
 // The CLI owns the native test reader. Only installed service runs register

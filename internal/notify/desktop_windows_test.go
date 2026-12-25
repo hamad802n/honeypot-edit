@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 func TestPopupTextReadsCleanly(t *testing.T) {
@@ -19,7 +19,7 @@ func TestPopupTextReadsCleanly(t *testing.T) {
 	a.AddAction(config.ActionBlockProgram, nil, `C:\Users\you\Downloads\FreeRobux.exe`)
 	got := Details(a)
 	for _, want := range []string{"Program: FreeRobux.exe (pid 4242)", "Started by: explorer.exe", "It read: passwords.txt on the Desktop",
-		"What ABA did:", "✓ Froze it and 1 process it started", "✓ Cut its internet"} {
+		"What Decoyline did:", "✓ Froze it and 1 process it started", "✓ Cut its internet"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
 		}
@@ -62,7 +62,7 @@ func TestSentence(t *testing.T) {
 // no encoded command, and what the alert says only in the environment, as
 // escaped XML.
 func TestToastCommandIsPlain(t *testing.T) {
-	w := Words{Style: StyleStopped, Head: `ABA: "x" & <y> '; Remove-Item C:\ -Recurse`, Body: "line one\nline two $(whoami)",
+	w := Words{Style: StyleStopped, Head: `Decoyline: "x" & <y> '; Remove-Item C:\ -Recurse`, Body: "line one\nline two $(whoami)",
 		Alert: "20261206-101010-abcd", Buttons: []Button{{ButtonMalware, "It's malware"}, {ButtonDetails, "Details"}}, Stay: true, Alarm: true}
 	cmd := toastCmd(toastXML(w, toastLook{Buttons: true}), "20261206-101010-abcd", holdStay)
 	for _, a := range cmd.Args {
@@ -80,7 +80,7 @@ func TestToastCommandIsPlain(t *testing.T) {
 		// shown toast), told by an event named after the tag that only it
 		// made ($c: never one someone else made first), and only while its
 		// time lasts.
-		for _, part := range []string{"$n.Show($t)", `('Local\ABA-toast-' + $g), [ref]$c)`, "if ($c -and $e.WaitOne(1000 * [int]$env:ABA_TOAST_HOLD)) { try { $n.Hide($t) } catch {} }"} {
+		for _, part := range []string{"$n.Show($t)", `('Local\Decoyline-toast-' + $g), [ref]$c)`, "if ($c -and $e.WaitOne(1000 * [int]$env:ABA_TOAST_HOLD)) { try { $n.Hide($t) } catch {} }"} {
 			if !strings.Contains(sc, part) {
 				t.Errorf("script lacks %q: %s", part, sc)
 			}

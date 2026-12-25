@@ -10,7 +10,7 @@ import (
 // about it, its size, its time and whether it's a plain file.
 //
 // The checks that only ask whether something is there, or whether a bait is
-// still as ABA left it (taken, Plan, ReplantableShown), must never open the
+// still as Decoyline left it (taken, Plan, ReplantableShown), must never open the
 // file: it may be a bait, or a store of your real secrets, and the program
 // that opens one is judged. os.Lstat doesn't open a file on macOS or Linux,
 // but on Windows it does (for the file's attributes only), and Windows' file

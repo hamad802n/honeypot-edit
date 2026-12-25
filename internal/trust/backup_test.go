@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // "It's mine" on a backup a script of yours ran (R5: robocopy from a
@@ -76,7 +76,7 @@ func TestItsMineOnABackup(t *testing.T) {
 	if r, why := Rule(a); why != "" || r.Starter != "" || len(r.Folders) != 0 || r.CommandLine != cmd {
 		t.Fatalf("no starter: %+v %q", r, why)
 	}
-	// No command (it had finished before ABA saw it: R5 run 1 the slow way),
+	// No command (it had finished before Decoyline saw it: R5 run 1 the slow way),
 	// but its script is pinned and how the script was started was seen (a
 	// scheduled task's command line): remembered without the tool's
 	// command, for the baits it read.

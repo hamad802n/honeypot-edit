@@ -7,8 +7,8 @@ import (
 	"os"
 	"runtime"
 
+	"decoyline/internal/displayprefs"
 	"github.com/spf13/cobra"
-	"github.com/vulnix0x4/a-better-antivirus/internal/displayprefs"
 )
 
 func displayCmd() *cobra.Command {
@@ -73,7 +73,7 @@ func displayCommands(location func() (string, error)) *cobra.Command {
 		if err := displayprefs.Save(path, want); err != nil {
 			return errors.New("could not save the display settings")
 		}
-		fmt.Fprintln(cmd.OutOrStdout(), "Display settings saved. Close and reopen ABA to use them.")
+		fmt.Fprintln(cmd.OutOrStdout(), "Display settings saved. Close and reopen Decoyline to use them.")
 		return nil
 	}
 	c.AddCommand(export, restore)

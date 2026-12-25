@@ -16,8 +16,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/detect"
+	"decoyline/internal/winsec"
 )
 
 var (

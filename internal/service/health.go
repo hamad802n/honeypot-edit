@@ -6,15 +6,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"decoyline/internal/platform"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/people"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/netguard"
+	"decoyline/internal/paths"
+	"decoyline/internal/people"
+	"decoyline/internal/procinfo"
 )
 
 // healthItem is one line of the health check. lasting, when given, is a
@@ -52,10 +52,10 @@ func (s *server) healthCheck(startup, everyBait bool) {
 	if cfg == nil {
 		return
 	}
-	// (ABA's own looks at the baits move their last-read times: atimetrip.go.
+	// (Decoyline's own looks at the baits move their last-read times: atimetrip.go.
 	// The programs let go since the last check are credited first.)
 	defer s.lookAtBaits()()
-	// ABA's data folder open to others (File Explorer's "Continue"): closed again.
+	// Decoyline's data folder open to others (File Explorer's "Continue"): closed again.
 	if !startup {
 		s.guardData(false)
 	}
@@ -195,7 +195,7 @@ func (s *server) healthCheck(startup, everyBait bool) {
 				name := bs.Name
 				raised = append(raised, func() {
 					s.eng.SystemAlert(alerts.KindDecoyRetired, config.TierWarn, "Retired bait: "+name,
-						"The browser now uses that profile folder itself, so ABA removed its fake data from it. If you didn't just create a browser profile, something else registered it, to switch this bait off.", nil)
+						"The browser now uses that profile folder itself, so Decoyline removed its fake data from it. If you didn't just create a browser profile, something else registered it, to switch this bait off.", nil)
 				})
 				continue
 			}
@@ -205,11 +205,11 @@ func (s *server) healthCheck(startup, everyBait bool) {
 					switch {
 					case !genuine:
 						// Something that looks like the app's program but isn't: the
-						// cheap way to get ABA to remove a decoy by itself. Keep it.
+						// cheap way to get Decoyline to remove a decoy by itself. Keep it.
 						if s.once("fake|"+strings.ToLower(m), 24*time.Hour) {
 							raised = append(raised, func() {
 								s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Something tried to get a decoy retired: "+name,
-									m+" appeared, but it isn't the genuine app (it isn't signed by its publisher). A file like that is what you'd plant to make ABA remove its fake "+name+" data by itself, so ABA kept the decoy. If it's a build of the app you installed yourself, remove the decoy with `aba configure`.", nil)
+									m+" appeared, but it isn't the genuine app (it isn't signed by its publisher). A file like that is what you'd plant to make Decoyline remove its fake "+name+" data by itself, so Decoyline kept the decoy. If it's a build of the app you installed yourself, remove the decoy with `aba configure`.", nil)
 							})
 						}
 					case appRunning(spec):
@@ -226,7 +226,7 @@ func (s *server) healthCheck(startup, everyBait bool) {
 						retire = append(retire, id)
 						raised = append(raised, func() {
 							s.eng.SystemAlert(alerts.KindDecoyRetired, config.TierWarn, "Retired decoy: "+name,
-								"The real app is now installed ("+m+"), so ABA removed its fake data to stay out of its way. If you didn't install it, something else did, to switch this bait off.", nil)
+								"The real app is now installed ("+m+"), so Decoyline removed its fake data to stay out of its way. If you didn't install it, something else did, to switch this bait off.", nil)
 						})
 						continue
 					}
@@ -322,10 +322,10 @@ func (s *server) healthCheck(startup, everyBait bool) {
 				bs.StatusNote = "put back " + time.Now().Format("Jan 2 15:04") + " after you deleted it"
 				continue
 			}
-			summary := "ABA restored it. If you didn't delete or edit it, something else did."
+			summary := "Decoyline restored it. If you didn't delete or edit it, something else did."
 			if len(movedTo) > 0 && kind == alerts.KindBaitMissing {
 				title = "A bait was moved: " + bs.Name
-				summary = "ABA put a new one in its place. The moved file is now " + movedTo[0] + ": reading it there is still caught. If you didn't move it, something else did (a program can have Explorer move files for it)."
+				summary = "Decoyline put a new one in its place. The moved file is now " + movedTo[0] + ": reading it there is still caught. If you didn't move it, something else did (a program can have Explorer move files for it)."
 				hits = append(hits, alerts.BaitHit{ID: id, Name: bs.Name, Account: account, AccountID: owner, Path: movedTo[0], Access: "moved", Time: time.Now()})
 			}
 			if kind != "" && !startup {
@@ -474,7 +474,7 @@ func (s *server) healthCheck(startup, everyBait bool) {
 // configuration reload) still looks at bs when it's new, its last check
 // predates enrollment, failed or is at least healthEvery old. Each look opens
 // the bait's files (its size, its tripwire): on Windows that takes instant
-// freeze off each file for a few ms (the guard lets ABA's own open go at
+// freeze off each file for a few ms (the guard lets Decoyline's own open go at
 // once, and an open by another program in that moment goes through unpaused:
 // the event log still reports and judges it). Answering a catch (`aba trust`,
 // `aba resume --ignore`, "Not mine") reloads the configuration, and so did a
@@ -501,7 +501,7 @@ func verifiedRepair(known bool, repair func() error, check func() []baits.Proble
 func (s *server) baitCheckFailed(cause error) {
 	s.log.Printf("checking bait records: %v", cause)
 	if err := config.UpdateState(func(st *config.State) error {
-		h := config.HealthItem{Name: "Baits", Detail: "ABA couldn't verify the bait records. It will retry at the next check."}
+		h := config.HealthItem{Name: "Baits", Detail: "Decoyline couldn't verify the bait records. It will retry at the next check."}
 		for i := range st.Health {
 			if st.Health[i].Name == h.Name {
 				st.Health[i] = h

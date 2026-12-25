@@ -6,8 +6,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/config"
+	"decoyline/internal/winsec"
 )
 
 // UseGuardInspection is set once at service startup. Reads only metadata.

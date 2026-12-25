@@ -33,7 +33,7 @@ func executePublic(root *cobra.Command, args []string) error {
 	flags := cmd.Flags()
 	if err := flags.ParseAll(rest, func(f *pflag.Flag, value string) error {
 		if f.Hidden && f != root.PersistentFlags().Lookup("json") && f != root.PersistentFlags().Lookup("yes") {
-			return errors.New("that option is private to ABA")
+			return errors.New("that option is private to Decoyline")
 		}
 		// A later --yes=false must never restore permission prompts to a
 		// machine-readable request. Some commands also spell this flag -y.
@@ -80,7 +80,7 @@ func findPublic(root *cobra.Command, args []string) (*cobra.Command, []string, e
 	}
 	for c := cmd; c != nil; c = c.Parent() {
 		if c.Hidden {
-			return nil, nil, errors.New("that command is private to ABA")
+			return nil, nil, errors.New("that command is private to Decoyline")
 		}
 	}
 	return cmd, rest, nil

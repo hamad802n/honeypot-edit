@@ -3,10 +3,10 @@ package alerts
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/hosted"
+	"decoyline/internal/paths"
 )
 
 // MatchesRule checks a rule against the evidence recorded with an alert.
@@ -55,7 +55,7 @@ func (p *Process) MatchesRule(r config.IgnoreRule, hash string) bool {
 
 // scriptPinFits reports whether the script (or code in its command) a
 // pinned rule remembers is the one the alert recorded: the script file's
-// fingerprint as ABA read it, or the command's own fingerprint. A rule
+// fingerprint as Decoyline read it, or the command's own fingerprint. A rule
 // without a pin fits any. Seen on the Mac VM: an alert that said "bk2.sh has
 // changed since you said it was yours" was closed as "you trusted this
 // program" at the next settings reload, because the old rule matched its

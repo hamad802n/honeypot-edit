@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // ABA_TB_PID=<pid of a program typed in a toolbox, still running>, as root:

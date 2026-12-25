@@ -4,13 +4,13 @@ import (
 	"encoding/json"
 	"os"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
+	"decoyline/internal/i18n"
 )
 
-// Language is the language a notification speaks: given, when it's one ABA
+// Language is the language a notification speaks: given, when it's one Decoyline
 // has (the service read it from the app's settings), else the one picked
 // in the app's Settings › Display where this process may read it, else the
-// system's (English if ABA doesn't have it).
+// system's (English if Decoyline doesn't have it).
 func Language(given string) string {
 	if i18n.Supported(given) {
 		return given

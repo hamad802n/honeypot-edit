@@ -64,16 +64,16 @@ func keySACL(k registry.Key) (*windows.ACL, error) {
 	return auditACL(sd.SACL())
 }
 
-// keyACEs lists the indexes of ABA's rule (Everyone, successes, exactly
+// keyACEs lists the indexes of Decoyline's rule (Everyone, successes, exactly
 // mask, inherited by new keys or not) in acl. Copies a key inherited
-// aren't ABA's rule (they go when it goes).
+// aren't Decoyline's rule (they go when it goes).
 func keyACEs(acl *windows.ACL, mask uint32, inherit bool) []uint32 {
 	return aceIndexes(acl, mask, func(f uint8) bool {
 		return f&windows.INHERITED_ACE == 0 && (f&windows.CONTAINER_INHERIT_ACE != 0) == inherit
 	})
 }
 
-// inheritedACEs lists the indexes of the copies of ABA's rule (mask) that
+// inheritedACEs lists the indexes of the copies of Decoyline's rule (mask) that
 // acl's key inherited from the key above it.
 func inheritedACEs(acl *windows.ACL, mask uint32) []uint32 {
 	return aceIndexes(acl, mask, func(f uint8) bool { return f&windows.INHERITED_ACE != 0 })
@@ -109,7 +109,7 @@ func aceIndexes(acl *windows.ACL, mask uint32, want func(flags uint8) bool) []ui
 	return out
 }
 
-// HasKeyAudit reports whether ABA's rule (mask; passed on to keys made
+// HasKeyAudit reports whether Decoyline's rule (mask; passed on to keys made
 // later or not) is on HKEY_USERS\path.
 func HasKeyAudit(path string, mask uint32, inherit bool) (bool, error) {
 	k, err := openKeySecurity(path)
@@ -124,7 +124,7 @@ func HasKeyAudit(path string, mask uint32, inherit bool) (bool, error) {
 	return len(keyACEs(sacl, mask, inherit)) > 0, nil
 }
 
-// SetKeyAudit adds ABA's rule to HKEY_USERS\path, keeping its other audit
+// SetKeyAudit adds Decoyline's rule to HKEY_USERS\path, keeping its other audit
 // rules: successful uses of mask by anyone are logged. inherit: keys made
 // under it from now on get the rule too (keys already there don't).
 func SetKeyAudit(path string, mask uint32, inherit bool) error {
@@ -180,7 +180,7 @@ func setKeyAudit(path string, mask uint32, inherit bool, flags uint32) error {
 	return nil
 }
 
-// ClearKeyAudit takes ABA's rule off HKEY_USERS\path, and the copies keys
+// ClearKeyAudit takes Decoyline's rule off HKEY_USERS\path, and the copies keys
 // made under it since inherited (Windows passes the change on), and
 // nothing else. A key that's gone is fine.
 func ClearKeyAudit(path string, mask uint32, inherit bool) error {
@@ -226,9 +226,9 @@ func withoutACEs(acl *windows.ACL, idx []uint32) (*windows.ACL, error) {
 	return out, nil
 }
 
-// StripInheritedKeyAudit takes the copy of ABA's rule (mask) that
+// StripInheritedKeyAudit takes the copy of Decoyline's rule (mask) that
 // HKEY_USERS\path inherited off it, and off the keys below it, leaving
-// every other rule as it is: a key made under one where ABA's rule is
+// every other rule as it is: a key made under one where Decoyline's rule is
 // passed on, that has nothing to do with what that rule is for. The key
 // stops taking rules from the key above it (its other inherited rules
 // stay, as its own), and Windows passes that on to the keys below it:
@@ -280,7 +280,7 @@ func ownACEs(acl *windows.ACL) {
 // UnprotectKeyAudits puts back how the keys right under HKEY_USERS\path
 // took audit rules from it before StripInheritedKeyAudit: each one it
 // stopped taking them that has none of its own (a protected, empty audit
-// list) takes them from path again. Run once ABA's rule is off path, so
+// list) takes them from path again. Run once Decoyline's rule is off path, so
 // there is nothing left there for them to take. It says how many keys it
 // changed. A key that's gone is fine.
 func UnprotectKeyAudits(path string) (int, error) {
@@ -334,7 +334,7 @@ func unprotectKeyAudit(path string) (bool, error) {
 		return false, err
 	}
 	if sacl != nil && aclAceCount(sacl) > 0 {
-		return false, nil // rules of its own: not one ABA left
+		return false, nil // rules of its own: not one Decoyline left
 	}
 	err = windows.SetNamedSecurityInfo(`USERS\`+path, windows.SE_REGISTRY_KEY,
 		windows.SACL_SECURITY_INFORMATION|windows.UNPROTECTED_SACL_SECURITY_INFORMATION, nil, nil, nil, EmptyACL())

@@ -8,7 +8,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/wintest"
+	"decoyline/internal/wintest"
 )
 
 // A settings file an administrator writes is the Administrators group's,

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/machmem"
+	"decoyline/internal/machmem"
 )
 
 // StartedAt says when a process started.

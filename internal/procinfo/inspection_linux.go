@@ -33,7 +33,7 @@ func bootTime() time.Time {
 	return btime
 }
 
-// userHZ is the unit of /proc's clock ticks: 100 on every Linux ABA runs on.
+// userHZ is the unit of /proc's clock ticks: 100 on every Linux Decoyline runs on.
 const userHZ = 100
 
 // StartFromTicks turns a start time in clock ticks after boot (Stat.StartTime)

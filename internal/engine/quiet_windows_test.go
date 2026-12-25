@@ -4,13 +4,13 @@ import (
 	"os"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // Edge reads the password list on the Desktop by itself after every start.
-// ABA rates that "looks legitimate" (info): it's noted, in the history, but
+// Decoyline rates that "looks legitimate" (info): it's noted, in the history, but
 // nobody is interrupted for it, the first time or any time after.
 func TestLegitimateReadIsNotedQuietly(t *testing.T) {
 	e, f := setup("balanced")
@@ -66,7 +66,7 @@ func TestQuietReadThatTurnsDestructiveIsTold(t *testing.T) {
 // Everything else is told as before: suspicious, critical, a decoy being
 // retired, a test.
 func TestOnlyLegitimateReadsAreQuiet(t *testing.T) {
-	// Suspicious: a signed app in your own folders (of no kind ABA knows:
+	// Suspicious: a signed app in your own folders (of no kind Decoyline knows:
 	// VS Code and your password list would be a text editor's note).
 	e, f := setup("balanced")
 	code := `C:\Users\bob\AppData\Local\Programs\SyncTool\sync.exe`

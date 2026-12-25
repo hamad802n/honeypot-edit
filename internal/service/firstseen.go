@@ -1,6 +1,6 @@
 package service
 
-// ABA's record of what it saw run (package firstseen): the floor under a
+// Decoyline's record of what it saw run (package firstseen): the floor under a
 // program's own file times for the rules that are gentle with a program
 // for having been where it is a while (classify's floor.go).
 
@@ -9,12 +9,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/firstseen"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/classify"
+	"decoyline/internal/firstseen"
+	"decoyline/internal/paths"
 )
 
-// firstSeenFile is the record, in ABA's data folder.
+// firstSeenFile is the record, in Decoyline's data folder.
 func firstSeenFile() string { return filepath.Join(paths.DataDir(), "first-seen.json") }
 
 // firstSeenStart reads the record, hands it to the rules, and keeps it

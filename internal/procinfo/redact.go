@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Hidden stands in for a password ABA took out of a command line.
+// Hidden stands in for a password Decoyline took out of a command line.
 const Hidden = "‹hidden›"
 
 // Some commands carry a password on their command line: a macOS stealer
@@ -13,7 +13,7 @@ const Hidden = "‹hidden›"
 // `dscl . -authonly <you> <password>` and unlocks your keychain with
 // `security unlock-keychain -p <password>`, and a stealer's own shell line
 // (`sh -c "dscl . authonly …"`, `echo <password> | sudo -S …`) holds it too.
-// ABA keeps command lines for its alerts, its log and its reports: never
+// Decoyline keeps command lines for its alerts, its log and its reports: never
 // with the password in them. RedactSecrets takes it out of each place it
 // can be, word by word (dscl's own arguments) and inside a longer line (a
 // shell's -c).

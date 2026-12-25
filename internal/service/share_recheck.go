@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/loopback"
+	"decoyline/internal/loopback"
 )
 
 // A successful server close never proves that a client can no longer read.

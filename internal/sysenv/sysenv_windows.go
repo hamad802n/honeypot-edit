@@ -18,7 +18,7 @@ import (
 // locks before main runs) it never returns.
 //
 // In tests (only), ProgramData, ProgramW6432/ProgramFiles and
-// ProgramFiles(x86) from the environment win, so tests can point ABA at a
+// ProgramFiles(x86) from the environment win, so tests can point Decoyline at a
 // folder of their own.
 func Machine() Values {
 	v := machine()
@@ -39,7 +39,7 @@ func Machine() Values {
 }
 
 // Installed is Machine without the tests' environment override: where this
-// PC's folders really are (where an installed ABA keeps its data).
+// PC's folders really are (where an installed Decoyline keeps its data).
 func Installed() Values { return machine() }
 
 var machine = sync.OnceValue(readMachine)
@@ -226,7 +226,7 @@ func ciValue(name string) (uint64, bool) {
 }
 
 // SmartAppControl is the state of Windows 11's Smart App Control: "on" (it
-// blocks programs that aren't signed or known to Microsoft, as ABA's aren't
+// blocks programs that aren't signed or known to Microsoft, as Decoyline's aren't
 // yet), "evaluating" (Windows is still deciding whether to switch it on),
 // "off", or "" (this Windows has none).
 func SmartAppControl() string {

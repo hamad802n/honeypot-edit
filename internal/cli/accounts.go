@@ -5,8 +5,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
 )
 
 func accountsCmd() *cobra.Command {

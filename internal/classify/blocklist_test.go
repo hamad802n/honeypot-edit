@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // The blocklist ("Not mine") is checked before everything else: your
@@ -33,7 +33,7 @@ func TestBlocklistComesFirst(t *testing.T) {
 			t.Fatalf("blocked file let through: %+v", v)
 		}
 		// (plain words, when and on what: never the alert's number)
-		if v.Reasons[0] != "on ABA's blocklist since you pressed Not mine on NitroGen on Dec 6 at 11:00" || strings.Contains(v.Reasons[0], "aaaa") {
+		if v.Reasons[0] != "on Decoyline's blocklist since you pressed Not mine on NitroGen on Dec 6 at 11:00" || strings.Contains(v.Reasons[0], "aaaa") {
 			t.Errorf("reason %q", v.Reasons[0])
 		}
 		if m := v.Dispute; m == nil || m.On != "NitroGen" || !m.At.Equal(since) || !m.Until.IsZero() {

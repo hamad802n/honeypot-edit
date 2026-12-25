@@ -10,10 +10,10 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/sysenv"
+	"decoyline/internal/winsec"
 )
 
 func current() (config.UserInfo, error) {

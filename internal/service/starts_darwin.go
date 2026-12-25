@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/eswatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/classify"
+	"decoyline/internal/eswatch"
+	"decoyline/internal/netrec"
+	"decoyline/internal/procinfo"
 )
 
 func (s *server) startRecord() *netrec.Record {
@@ -119,7 +119,7 @@ func (s *server) startsAdd(p eswatch.Process, fork bool) {
 // the fork wasn't heard), and that it now runs this program, not the one
 // it was forked from; and the command line a script host was started with
 // (python3, node, bash: what it runs is what it does), so one that read
-// your keys and ended before ABA looked is still judged by its script.
+// your keys and ended before Decoyline looked is still judged by its script.
 func (s *server) startsExec(x eswatch.Exec) {
 	p := x.Proc
 	s.startsAdd(p, false)

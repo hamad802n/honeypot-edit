@@ -23,7 +23,7 @@ package classify
 // So it's a person's only where what started the server is: the client
 // typed at a terminal, past the server's own forks (the chain gets above
 // the system that took the server over from the record: takenOver).
-// A server whose start ABA didn't see (it was running before ABA was
+// A server whose start Decoyline didn't see (it was running before Decoyline was
 // installed) counts as nobody's until it's started again.
 
 // multiplexers are the terminal multiplexers, by program name.

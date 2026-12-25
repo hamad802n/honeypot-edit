@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // A chain of processes, child -> parent, with the account each runs as.
@@ -82,7 +82,7 @@ func TestFillOwnersAndPlanter(t *testing.T) {
 	f := func(u config.UserInfo, name string) []config.BaitFile {
 		return []config.BaitFile{{Path: filepath.Join(u.Profile, "Desktop", name)}}
 	}
-	// An older ABA, set up for Alex, then run again by Sam: the settings say
+	// An older Decoyline, set up for Alex, then run again by Sam: the settings say
 	// Sam, the baits are Alex's (and one planted since in Sam's folders).
 	st := &config.State{Baits: map[string]*config.BaitState{
 		"passwords": {ID: "passwords", Files: f(alex, "passwords.txt"), CreatedAt: t0},

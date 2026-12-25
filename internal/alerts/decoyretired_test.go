@@ -3,8 +3,8 @@ package alerts
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
 )
 
 func TestADecoyRetiredNoticeWaitsForNothing(t *testing.T) {

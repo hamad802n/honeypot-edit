@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/loopback"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/loopback"
+	"decoyline/internal/platform"
 )
 
 // A bait kept open after a catch (docs/test-runs/2026-12-10-realdata-fast.md,
@@ -19,21 +19,21 @@ import (
 // that read it through a share (\\localhost\C$): while anything has the
 // bait open, its instant guard can't be put back, and a second reader is
 // only heard through the event log, seconds later (Windows logs no read
-// through a share at all). So ABA takes the bait back: it closes the frozen
+// through a share at all). So Decoyline takes the bait back: it closes the frozen
 // program's own handles to that bait, and the file server's opens of it.
-// Only ever a bait's, and only a program ABA froze for that bait, or the
+// Only ever a bait's, and only a program Decoyline froze for that bait, or the
 // server's list for that bait's path: nothing else of anything is touched.
 
-// heldBy is one program that keeps a bait open: frozen says ABA froze it
+// heldBy is one program that keeps a bait open: frozen says Decoyline froze it
 // for this bait (the frozen record's alert is about it).
 type heldBy struct {
 	pid    uint32
 	frozen bool
 }
 
-// takeBack is which of the programs keeping a bait open ABA closes the bait
+// takeBack is which of the programs keeping a bait open Decoyline closes the bait
 // in: those it froze for that bait, never another program (a real app's own
-// open of its own file; one ABA froze for something else).
+// open of its own file; one Decoyline froze for something else).
 func takeBack(holders []heldBy) []uint32 {
 	var out []uint32
 	for _, h := range holders {
@@ -45,7 +45,7 @@ func takeBack(holders []heldBy) []uint32 {
 }
 
 // frozenFor says, from the frozen list, whether pid (started at ct) is a
-// program ABA froze for an alert about the bait at path (alertBaits: an
+// program Decoyline froze for an alert about the bait at path (alertBaits: an
 // alert's bait paths), and which alert.
 func frozenFor(st *config.State, pid uint32, ct int64, path string, alertBaits func(id string) []string, same func(a, b string) bool) (string, bool) {
 	if st == nil || ct == 0 {
@@ -64,7 +64,7 @@ func frozenFor(st *config.State, pid uint32, ct int64, path string, alertBaits f
 	return "", false
 }
 
-// shareCall is what ABA does about the file server's opens of a bait.
+// shareCall is what Decoyline does about the file server's opens of a bait.
 type shareCall struct {
 	close []uint32 // the server's opens to close
 	fold  string   // every one is from this PC, and the read was caught: that catch's alert (a line in the log, no second alert)
@@ -73,7 +73,7 @@ type shareCall struct {
 }
 
 // decideShare: every open of the bait the server has is closed. They fold
-// into the catch when they're all from this PC and ABA caught a read of
+// into the catch when they're all from this PC and Decoyline caught a read of
 // that bait (caught: its alert); anything else (another computer on the
 // network, or a program here no guard caught) is an alert that says whose
 // they were.
@@ -178,17 +178,17 @@ func shareSummary(c shareCall, hs []loopback.Holder, check shareCheck) string {
 	if remote {
 		s += "Fake secrets read from another computer mean someone there is going through this " + platform.PC + ": if you don't know that computer or account, unplug this " + platform.PC + " from the network and change that account's password. "
 	} else {
-		s += "A program on this " + platform.PC + " read it through the " + platform.PC + "'s own share (\\\\localhost), and ABA couldn't tell which program. "
+		s += "A program on this " + platform.PC + " read it through the " + platform.PC + "'s own share (\\\\localhost), and Decoyline couldn't tell which program. "
 	}
 	switch shareRecovery(c, check) {
 	case alerts.ShareOpen:
-		return s + "Windows couldn't close every shared copy. ABA will keep trying to guard the bait."
+		return s + "Windows couldn't close every shared copy. Decoyline will keep trying to guard the bait."
 	case alerts.ShareUnlisted:
-		return s + "Windows no longer lists a shared copy. ABA will check that it can guard the bait again."
+		return s + "Windows no longer lists a shared copy. Decoyline will check that it can guard the bait again."
 	case alerts.ShareClosed:
-		return s + "Windows closed the shared file. ABA will check that it can guard the bait again."
+		return s + "Windows closed the shared file. Decoyline will check that it can guard the bait again."
 	default:
-		return s + "Windows couldn't confirm the shared file stayed closed. ABA will keep trying to guard the bait."
+		return s + "Windows couldn't confirm the shared file stayed closed. Decoyline will keep trying to guard the bait."
 	}
 }
 
@@ -213,7 +213,7 @@ func isBaitHandle(name, hid, path, id string, idOK bool, local func(string) (str
 }
 
 // blockedHolder is a program that keeps a bait open after it was read,
-// as onBlocked sees it: frozen by ABA; windows: one of Windows' own signed
+// as onBlocked sees it: frozen by Decoyline; windows: one of Windows' own signed
 // programs where Windows keeps them that doesn't run what it's given
 // (engine.WindowsFront: the search indexer, Defender's scan).
 type blockedHolder struct {
@@ -223,7 +223,7 @@ type blockedHolder struct {
 }
 
 // sortBlocked sorts the programs keeping a bait from being guarded:
-// who (named in the "held open" alert), stuck (frozen by ABA, and couldn't
+// who (named in the "held open" alert), stuck (frozen by Decoyline, and couldn't
 // be taken back: their own alert), quiet (Windows' own programs doing
 // their job: the search indexer reads every new file, and holds it a
 // while; a log line, never an alert: test beta.22, SearchProtocolHost

@@ -4,7 +4,7 @@ package provenance
 //
 // A signature is read and checked with codesign, which looks at a file by
 // its name, twice. Whatever is at that name between (or during) the looks,
-// ABA opens the file once and reads the code's fingerprints (its CDHashes)
+// Decoyline opens the file once and reads the code's fingerprints (its CDHashes)
 // from that open file: a check counts for the file only when what codesign
 // checked carries one of them (see check).
 

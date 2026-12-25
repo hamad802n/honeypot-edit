@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/safefile"
 )
 
 var (
@@ -41,7 +41,7 @@ func (s *server) isSelf(image string) bool {
 	})
 	// A file of another size is never read (a program padded to gigabytes
 	// would cost seconds before its freeze). A file that doesn't answer in
-	// time (on a share that stopped answering) isn't ABA's: the check gives
+	// time (on a share that stopped answering) isn't Decoyline's: the check gives
 	// up, as a failed one does, rather than hold the bait event's handling
 	// (round 7).
 	look := selfLook
@@ -52,7 +52,7 @@ func (s *server) isSelf(image string) bool {
 // selfLookWait: how long isSelf waits for a file to answer.
 var selfLookWait = 20 * time.Second
 
-// selfLook: image's SHA-256 when it has the size of ABA's own programs
+// selfLook: image's SHA-256 when it has the size of Decoyline's own programs
 // ("" otherwise). A variable for tests.
 var selfLook = func(s *server, image string) string {
 	if fi, err := os.Stat(image); err != nil || (fi.Size() != selfSize && fi.Size() != cliSize) {

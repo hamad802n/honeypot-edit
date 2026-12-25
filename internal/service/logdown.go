@@ -6,26 +6,26 @@ import (
 	"time"
 )
 
-// logDown is the state of the system log ABA watches with: down since when,
+// logDown is the state of the system log Decoyline watches with: down since when,
 // and what's down, in a few words.
 type logDown struct {
 	mu    sync.Mutex
 	since time.Time
 	what  string
-	// seenUp: ABA has seen it running this run. Not yet (Windows still
+	// seenUp: Decoyline has seen it running this run. Not yet (Windows still
 	// starting its services), a stopped log is started, never told as
 	// something having stopped it.
 	seenUp bool
 }
 
-// up notes that ABA has seen it running.
+// up notes that Decoyline has seen it running.
 func (d *logDown) up() {
 	d.mu.Lock()
 	d.seenUp = true
 	d.mu.Unlock()
 }
 
-// wasUp reports whether ABA has seen it running this run.
+// wasUp reports whether Decoyline has seen it running this run.
 func (d *logDown) wasUp() bool {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -63,7 +63,7 @@ func (d *logDown) get() (time.Time, string) {
 }
 
 // logTools are the programs that come with Windows that stop or clear its
-// Event Log when told to on their command line; ABA's record of program
+// Event Log when told to on their command line; Decoyline's record of program
 // starts keeps their command lines (netrec's commandLineOf), so the one
 // that did it can be named after it has exited (they exit at once).
 var logTools = map[string]bool{"sc.exe": true, "net.exe": true, "net1.exe": true, "taskkill.exe": true,

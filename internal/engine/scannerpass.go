@@ -6,11 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
 // A scan's pass ("This is my scanner": config.IgnoreRule.Scanner).
@@ -29,7 +29,7 @@ import (
 //     watch looks at it; a scanner that asks the internet loses its pass
 //     for that run (strict, on purpose: a test-machine question);
 //   - someone is connected remotely while it reads (steered from outside);
-//   - something that started it is a catch ABA froze or is holding.
+//   - something that started it is a catch Decoyline froze or is holding.
 //
 // When a run's pass ends, the bait reads it made under it are judged as
 // what they were together, a sweep: one catch listing them, with the

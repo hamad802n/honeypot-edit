@@ -3,11 +3,11 @@ package cli
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // pageMarkCmd is `aba page-mark <name> <value>`: the app saves what its
-// pages remember the person saw or reviewed (config.PageMarks) in ABA's
+// pages remember the person saw or reviewed (config.PageMarks) in Decoyline's
 // admin-only data folder, not in the page's own storage. For the app
 // (its page-mark action); not listed in help.
 func pageMarkCmd() *cobra.Command {

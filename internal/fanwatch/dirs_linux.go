@@ -187,7 +187,7 @@ func (d *Dirs) Run() {
 				continue
 			}
 			if pid == self {
-				continue // ABA repairing or removing its own baits
+				continue // Decoyline repairing or removing its own baits
 			}
 			dir, name, h, ok := d.parse(ev[metaLen:])
 			if !ok {

@@ -11,7 +11,7 @@ package engine
 // every 10 seconds), the same open is someone at the remote end going
 // through the person's files: a critical catch.
 //
-// What ABA does about it (unless "Cut a remote session that opens a bait"
+// What Decoyline does about it (unless "Cut a remote session that opens a bait"
 // is off: config.NoRemoteCut): it cuts the session at once, before it asks
 // anything, because a question on the screen could be answered by the
 // person at the other end. A remote tool's own program is frozen and its
@@ -31,14 +31,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
+	"decoyline/internal/cmdline"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/remotelive"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/remotelive"
 )
 
 // RemoteSession is someone connected in from outside, as the watch saw it.
@@ -110,8 +110,8 @@ type RemoteHooks struct {
 	Mine func() []config.RemoteMine
 	// StartupEntries (optional): the start-up entries (a launch item, a
 	// scheduled task, an autostart entry) that run program image, with when
-	// ABA first saw each: a program set to start later, from within a
-	// session, counts as started in it (round 5; round 6: by ABA's own
+	// Decoyline first saw each: a program set to start later, from within a
+	// session, counts as started in it (round 5; round 6: by Decoyline's own
 	// sighting, never by a date the entry's writer can set).
 	StartupEntries func(image string) []StartupEntry
 	// ImageChanged (optional): when a program's file was last changed, by
@@ -120,7 +120,7 @@ type RemoteHooks struct {
 	// started in it (round 6).
 	ImageChanged func(image string) time.Time
 	// SessionBegan (optional): a session with the keyboard at the remote
-	// end began: ABA looks at the start-up entries now and says when (zero:
+	// end began: Decoyline looks at the start-up entries now and says when (zero:
 	// it couldn't), so that one written in the session is one it first sees
 	// after that look (round 6). Called with no lock held; it's quick.
 	SessionBegan func() time.Time
@@ -129,7 +129,7 @@ type RemoteHooks struct {
 // StartupEntry is one start-up entry that runs a program (RemoteHooks.
 // StartupEntries).
 type StartupEntry struct {
-	// FirstSeen: when ABA first saw it (zero: ABA keeps no record of it).
+	// FirstSeen: when Decoyline first saw it (zero: Decoyline keeps no record of it).
 	FirstSeen time.Time
 	// Claimed: when it says it was written (its file's last change): its
 	// writer can set that, so it only ever counts against the entry.
@@ -137,10 +137,10 @@ type StartupEntry struct {
 }
 
 // startupIn reports whether start-up entry x was written in the session
-// from since to until (zero: still live), as far as ABA can tell. looked:
-// ABA's look at the start-up entries as the session began (zero: none).
+// from since to until (zero: still live), as far as Decoyline can tell. looked:
+// Decoyline's look at the start-up entries as the session began (zero: none).
 //   - The date it claims is in the session.
-//   - Or ABA first saw it after that look, and either while the session
+//   - Or Decoyline first saw it after that look, and either while the session
 //     lasted, or later with a date older than the session: it wasn't there
 //     as the session began, so that date was set back (round 6).
 func startupIn(x StartupEntry, since, until, looked time.Time) bool {
@@ -151,7 +151,7 @@ func startupIn(x StartupEntry, since, until, looked time.Time) bool {
 		return true
 	}
 	if looked.IsZero() || x.FirstSeen.IsZero() || !x.FirstSeen.After(looked) {
-		return false // (there as the session began, or ABA can't say)
+		return false // (there as the session began, or Decoyline can't say)
 	}
 	return until.IsZero() || !x.FirstSeen.After(until) || !x.Claimed.IsZero() && x.Claimed.Before(since)
 }
@@ -178,7 +178,7 @@ type remoteWatch struct {
 	past    []pastSession          // sessions with the keyboard at the remote end that ended, kept PastFor
 	pastSig string                 // what PastSessions last gave (to say a change)
 	since   map[string]time.Time   // when each tool's session (with its short drops) began
-	looked  map[string]time.Time   // ABA's look at the start-up entries as it began (RemoteHooks.SessionBegan)
+	looked  map[string]time.Time   // Decoyline's look at the start-up entries as it began (RemoteHooks.SessionBegan)
 	gone    map[string]time.Time   // when each tool's session was last seen to drop
 }
 
@@ -205,13 +205,13 @@ const pastMax = 256
 
 // PastSession is a session with the keyboard at the remote end that ended
 // (or, held, will end: see remoteHold), as kept on disk across restarts of
-// ABA and of the computer (round 6: "now restart your computer" forgot
+// Decoyline and of the computer (round 6: "now restart your computer" forgot
 // it).
 type PastSession struct {
 	Session RemoteSession `json:"session"`
 	From    time.Time     `json:"from"`
 	To      time.Time     `json:"to"`
-	Looked  time.Time     `json:"looked,omitzero"` // ABA's look at the start-up entries as it began
+	Looked  time.Time     `json:"looked,omitzero"` // Decoyline's look at the start-up entries as it began
 }
 
 // PastSessions are the ended sessions to keep (the held ones too, as ended
@@ -531,11 +531,11 @@ func (e *Engine) remoteVerdict(cls *classify.Classifier, v classify.Verdict, ima
 		who += " from " + s.From
 	}
 	if out.Remote.Unsure {
-		// (A sign-in ABA can't read: an alert that says so, the session
+		// (A sign-in Decoyline can't read: an alert that says so, the session
 		// left as it is.)
 		out.Tier = config.TierWarn
 		out.NoStop = true
-		out.Reasons = append([]string{"it was opened while " + s.Tool + " had a connection (" + who + "), and ABA couldn't tell whether anyone had signed in"}, v.Reasons...)
+		out.Reasons = append([]string{"it was opened while " + s.Tool + " had a connection (" + who + "), and Decoyline couldn't tell whether anyone had signed in"}, v.Reasons...)
 		return out, &remotePlan{session: s, off: off, reader: pid}
 	}
 	plan := &remotePlan{session: s, off: off || unsure, reader: pid}
@@ -562,7 +562,7 @@ func (e *Engine) remoteVerdict(cls *classify.Classifier, v classify.Verdict, ima
 		// frozen, cut off or isolated: an isolated computer would lose the
 		// session it's being used through, and can only be let go at it.
 		// (Security review 2026-12-14, U04 round 2.) The same for a
-		// session ABA can't be sure of (RemoteSession.Unsure, round 3).
+		// session Decoyline can't be sure of (RemoteSession.Unsure, round 3).
 		out.NoStop = true
 	}
 	return out, plan
@@ -770,7 +770,7 @@ func desktopShell(image string) bool {
 	return false
 }
 
-// lookedAt: ABA's look at the start-up entries as the live session that
+// lookedAt: Decoyline's look at the start-up entries as the live session that
 // began at since began (zero: none).
 func (e *Engine) lookedAt(since time.Time) time.Time {
 	e.mu.Lock()
@@ -818,7 +818,7 @@ func (e *Engine) RemoteKeysLive() bool {
 		return false
 	}
 	for _, s := range live {
-		// (A session ABA can't be sure of counts too: Screen Sharing whose
+		// (A session Decoyline can't be sure of counts too: Screen Sharing whose
 		// sign-in can't be read, and an always-on agent while it shows as
 		// one; remotelive.Counts, the same rule as respond's liveOf.)
 		if remoteKeyboard(s) && !e.saidMine(s.Tool, since[strings.ToLower(s.Tool)]) {
@@ -885,7 +885,7 @@ func sameCut(o, s RemoteSession) bool {
 func (e *Engine) cutSession(a *alerts.Alert, h *RemoteHooks, s RemoteSession, reader uint32) (frozen []uint32, blocked []string, cut bool, why string) {
 	if s.Hosted {
 		if h.Disconnect == nil {
-			return nil, nil, false, "ABA can't disconnect " + s.Tool + " sessions on this system"
+			return nil, nil, false, "Decoyline can't disconnect " + s.Tool + " sessions on this system"
 		}
 		var cutErr error
 		note := "" // (how it was cut, when wider than asked: round 7)
@@ -920,7 +920,7 @@ func (e *Engine) cutSession(a *alerts.Alert, h *RemoteHooks, s RemoteSession, re
 		procs = h.ToolProcs(s)
 	}
 	spare := func(pid uint32, image string) bool {
-		return pid == reader || !e.touchable(pid, image) || e.ownPID(pid) // (ABA by its process: part E)
+		return pid == reader || !e.touchable(pid, image) || e.ownPID(pid) // (Decoyline by its process: part E)
 	}
 	var names []string
 	images := map[string]bool{}
@@ -939,7 +939,7 @@ func (e *Engine) cutSession(a *alerts.Alert, h *RemoteHooks, s RemoteSession, re
 		}
 	}
 	if len(frozen) == 0 {
-		return nil, nil, false, "ABA couldn't find " + s.Tool + "'s program running"
+		return nil, nil, false, "Decoyline couldn't find " + s.Tool + "'s program running"
 	}
 	a.AddAction(config.ActionFreeze, nil, config.RemoteFrozen+strings.Join(names, ", ")+"; "+config.Processes(len(frozen))+" frozen, the program that opened the bait keeps running")
 	cutNet, err := e.Ops.CutProcesses(frozen)
@@ -969,7 +969,7 @@ func (e *Engine) cutRemote(a *alerts.Alert, p *remotePlan) (frozen []uint32, blo
 			who += " from " + s.From
 		}
 		a.Summary = strings.TrimRight(a.Summary, ". ") + ". It was started while " + who +
-			". The SSH session was left as it is (it's a command line of its own, not your screen: ABA stops what was started in it, not the session). If it wasn't you, end it yourself."
+			". The SSH session was left as it is (it's a command line of its own, not your screen: Decoyline stops what was started in it, not the session). If it wasn't you, end it yourself."
 		return nil, nil
 	}
 	if p.outright {
@@ -988,14 +988,14 @@ func (e *Engine) cutRemote(a *alerts.Alert, p *remotePlan) (frozen []uint32, blo
 	case m.Unsure:
 		// (left as it is: someone still at the sign-in, or one who failed, is no session)
 		if p.outright {
-			m.Why = "ABA couldn't tell whether anyone had signed in"
+			m.Why = "Decoyline couldn't tell whether anyone had signed in"
 		}
 	case unsure:
-		m.Why = s.Tool + " runs all day, and ABA can't tell someone watching from its own traffic, so it only alerts"
+		m.Why = s.Tool + " runs all day, and Decoyline can't tell someone watching from its own traffic, so it only alerts"
 	case p.off:
 		m.Why = "your settings say to alert only"
 	case h == nil:
-		m.Why = "ABA can't act on remote sessions here"
+		m.Why = "Decoyline can't act on remote sessions here"
 	default:
 		var why string
 		var more []uint32
@@ -1031,11 +1031,11 @@ func (e *Engine) cutRemote(a *alerts.Alert, p *remotePlan) (frozen []uint32, blo
 		a.Summary = strings.TrimRight(a.Summary, ". ") + ". It was started " + when + ". "
 		switch {
 		case m.Cut:
-			a.Summary += "ABA cut the remote session too." + noteSentence(cutNote)
+			a.Summary += "Decoyline cut the remote session too." + noteSentence(cutNote)
 		case p.off && !unsure && !m.Unsure:
 			a.Summary += "The remote session was left as it is (your settings say to alert only)."
 		default:
-			a.Summary += "ABA couldn't cut the remote session (" + m.Why + "): end it yourself."
+			a.Summary += "Decoyline couldn't cut the remote session (" + m.Why + "): end it yourself."
 		}
 		return frozen, blocked
 	}
@@ -1052,14 +1052,14 @@ func (e *Engine) cutRemote(a *alerts.Alert, p *remotePlan) (frozen []uint32, blo
 	switch {
 	case m.Unsure:
 		a.Title = "Opened while " + s.Tool + " was connected: " + what
-		a.Summary = what + " was opened while " + s.Tool + " had a connection, and ABA couldn't tell whether anyone had signed in. The session was left as it is: if it wasn't you, end it yourself."
+		a.Summary = what + " was opened while " + s.Tool + " had a connection, and Decoyline couldn't tell whether anyone had signed in. The session was left as it is: if it wasn't you, end it yourself."
 		a.Summary = strings.ToUpper(a.Summary[:1]) + a.Summary[1:]
 	case m.Cut:
-		a.Summary = who + did + ". ABA cut the remote session." + noteSentence(cutNote)
+		a.Summary = who + did + ". Decoyline cut the remote session." + noteSentence(cutNote)
 	case p.off && !unsure:
 		a.Summary = who + did + ". The remote session was left as it is (your settings say to alert only)."
 	default:
-		a.Summary = who + did + ". ABA couldn't cut the remote session (" + m.Why + "): end it yourself."
+		a.Summary = who + did + ". Decoyline couldn't cut the remote session (" + m.Why + "): end it yourself."
 	}
 	return frozen, blocked
 }

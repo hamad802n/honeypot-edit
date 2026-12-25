@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 func open(pid uint32, access uint32) (windows.Handle, error) {
@@ -44,7 +44,7 @@ func ImagePath(pid uint32) (string, error) {
 		return "", err
 	}
 	// (started by an 8.3 short name, C:\Users\bob\DOWNLO~1\x.exe, it's named so here:
-	// the long name, as every folder ABA compares it with is kept)
+	// the long name, as every folder Decoyline compares it with is kept)
 	return paths.LongName(windows.UTF16ToString(buf[:n])), nil
 }
 

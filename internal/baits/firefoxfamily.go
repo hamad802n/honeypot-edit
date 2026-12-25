@@ -5,7 +5,7 @@ package baits
 // wallet add-ons the same way: profiles listed in profiles.ini, each with
 // logins.json, key4.db, cookies.sqlite and its add-ons' storage.
 //
-//   - A browser ABA plants no fake profile in is a real store of its own
+//   - A browser Decoyline plants no fake profile in is a real store of its own
 //     in the places file ("store librewolf"), with the browser's owner
 //     rule written there too (owner, signer, host, installed): its own
 //     program, installed where it installs, signed by its maker, is never
@@ -26,8 +26,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // profilesIniMax caps how much of a profiles.ini is read.

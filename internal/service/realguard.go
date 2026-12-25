@@ -9,11 +9,11 @@ package service
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
+	"decoyline/internal/baits"
+	"decoyline/internal/detect"
+	"decoyline/internal/engine"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/recorder"
 )
 
 // noteStore notes an open of a real store's file (recorder.Note), and

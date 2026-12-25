@@ -1,19 +1,19 @@
 package engine
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // A signed program in your own folders, as a download that installs per user
 // is.
 const quickApp = `C:\Users\bob\AppData\Local\Programs\quickgrab\quickgrab.exe`
 
-// firstSeenAt makes ABA's record say the program was first seen run seenAgo
+// firstSeenAt makes Decoyline's record say the program was first seen run seenAgo
 // ago, in a record begun begunAgo ago.
 func firstSeenAt(t *testing.T, seenAgo, begunAgo time.Duration) {
 	t.Helper()
@@ -27,7 +27,7 @@ func firstSeenAt(t *testing.T, seenAgo, begunAgo time.Duration) {
 
 // Security review 2026-12-14: a signed program reading ~/.aws was let
 // through as an SDK's standard lookup wherever it ran from. Now one that
-// runs from Downloads (or another place stealers run from), or that ABA
+// runs from Downloads (or another place stealers run from), or that Decoyline
 // first saw run this week, is judged as for any bait; a signed tool used for
 // longer, per user (an npm-installed CLI: TestSignedSDKReadOfAWSIsNotAnAlert)
 // or for everyone, still isn't an alert.

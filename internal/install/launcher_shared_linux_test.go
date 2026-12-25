@@ -8,7 +8,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// The service writes ABA's launcher entry, icon and polkit action after an
+// The service writes Decoyline's launcher entry, icon and polkit action after an
 // update under its umask 077: they must still come out readable by everyone
 // (the desktop draws the icon as the person, polkitd reads the action as its
 // own user), and a copy an earlier version left root's only is put right.

@@ -9,10 +9,10 @@ package engine
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/origin"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/origin"
+	"decoyline/internal/safefile"
 )
 
 // maxNames: a folder's names read, at most, looking for an archive.

@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
+	"decoyline/internal/hosted"
 )
 
 // codeHosts are Windows' own script hosts; the runtimes (python.exe,

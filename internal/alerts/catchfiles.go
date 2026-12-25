@@ -3,9 +3,9 @@ package alerts
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/reputation"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/reputation"
 )
 
 // The parts a file can play in a catch.
@@ -116,7 +116,7 @@ func (a *Alert) CatchFile(sha256 string) (CatchFile, bool) {
 	return CatchFile{}, false
 }
 
-// Caught reports whether a is a catch whose files ABA looks up by itself:
+// Caught reports whether a is a catch whose files Decoyline looks up by itself:
 // an alert about a program that you were told about (not noted quietly,
 // not the safe test), warning or worse.
 func (a *Alert) Caught() bool {

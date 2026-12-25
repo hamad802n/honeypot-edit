@@ -5,16 +5,16 @@ import (
 
 	"github.com/charmbracelet/huh"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/respond"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/alerts"
+	"decoyline/internal/respond"
+	"decoyline/internal/trust"
+	"decoyline/internal/ui"
 )
 
 // ScannerWarning is what "This is my scanner" says before it is saved:
-// ABA can't tell a scan from a stealer reading everything by the reads
+// Decoyline can't tell a scan from a stealer reading everything by the reads
 // alone (see trust's scanner.go), so the answer is only as safe as this.
-const ScannerWarning = "Only say yes if you installed this scanner yourself and started this scan. A stealer reading everything looks the same to ABA until it changes a bait or connects to the internet."
+const ScannerWarning = "Only say yes if you installed this scanner yourself and started this scan. A stealer reading everything looks the same to Decoyline until it changes a bait or connects to the internet."
 
 // trustScanner is `aba trust --scanner <alert-id>`: "This is my scanner"
 // (trust.ScannerRule). The rule is saved first, then the program runs

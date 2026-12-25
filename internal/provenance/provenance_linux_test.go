@@ -108,7 +108,7 @@ func TestUserFoldersAreNotRootOnly(t *testing.T) {
 }
 
 // The system's own shell: root-only, and (on a system with a package manager
-// ABA knows) owned by a package.
+// Decoyline knows) owned by a package.
 func TestSystemShell(t *testing.T) {
 	sh, err := filepath.EvalSymlinks("/bin/sh")
 	if err != nil {
@@ -158,8 +158,8 @@ func TestRootOnlyForgetsAFolderThatWasMissing(t *testing.T) {
 	}
 }
 
-// ABA's own app, copied by `aba install` (or ABA's signed updates) into
-// ABA's program folder, where no package lists it: vouched for by ABA's
+// Decoyline's own app, copied by `aba install` (or Decoyline's signed updates) into
+// Decoyline's program folder, where no package lists it: vouched for by Decoyline's
 // package, only at that very path and only while both files are root's alone.
 func TestABAsOwnAppIsVouchedForByItsPackage(t *testing.T) {
 	app, packaged := "/usr/local/lib/file-access-monitor/aba-app", "/usr/lib/a-better-antivirus/aba-app"
@@ -172,17 +172,17 @@ func TestABAsOwnAppIsVouchedForByItsPackage(t *testing.T) {
 	}
 	good := fs(map[string]bool{app: true, packaged: true}, map[string]string{packaged: "a-better-antivirus"})
 	if r, ok := abaApp(app, good); !ok || !r.Valid || r.Signer != "a-better-antivirus" {
-		t.Fatalf("ABA's installed app: %+v %v", r, ok)
+		t.Fatalf("Decoyline's installed app: %+v %v", r, ok)
 	}
 	for name, c := range map[string]struct {
 		path string
 		fs   files
 	}{
-		"a copy anywhere else, named the same":     {"/home/u/.local/bin/aba-app", good},
-		"a copy in another root folder":            {"/opt/x/aba-app", good},
-		"ABA's app where others can write":         {app, fs(map[string]bool{packaged: true}, map[string]string{packaged: "a-better-antivirus"})},
-		"no package of ABA's (installed by hand)":  {app, fs(map[string]bool{app: true, packaged: true}, nil)},
-		"the package's app where others can write": {app, fs(map[string]bool{app: true}, map[string]string{packaged: "a-better-antivirus"})},
+		"a copy anywhere else, named the same":          {"/home/u/.local/bin/aba-app", good},
+		"a copy in another root folder":                 {"/opt/x/aba-app", good},
+		"Decoyline's app where others can write":        {app, fs(map[string]bool{packaged: true}, map[string]string{packaged: "a-better-antivirus"})},
+		"no package of Decoyline's (installed by hand)": {app, fs(map[string]bool{app: true, packaged: true}, nil)},
+		"the package's app where others can write":      {app, fs(map[string]bool{app: true}, map[string]string{packaged: "a-better-antivirus"})},
 	} {
 		if r, ok := abaApp(c.path, c.fs); ok || r.Valid {
 			t.Errorf("vouched for %s", name)

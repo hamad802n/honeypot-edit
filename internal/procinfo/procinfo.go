@@ -10,9 +10,9 @@ package procinfo
 
 import (
 	"crypto/sha256"
+	"decoyline/internal/paths"
 	"encoding/hex"
 	"fmt"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 	"io"
 	"os"
 	"sort"
@@ -223,7 +223,7 @@ type Ancestor struct {
 	PID        uint32
 	Image      string
 	CreateTime int64
-	// Exited: it has exited (known from ABA's record of what started what,
+	// Exited: it has exited (known from Decoyline's record of what started what,
 	// not from the running processes). Its PID may be someone else's by
 	// now: nothing is done to it by PID, only its file is looked at.
 	Exited bool
@@ -236,17 +236,17 @@ type Ancestor struct {
 	// Windows any program may, to look started by Explorer or a terminal.
 	// "" when the one below was started by its named parent.
 	Claimed string
-	// Unconfirmed: it's only the parent the one below it named, and ABA
-	// didn't see that start (it was running before ABA's record of
+	// Unconfirmed: it's only the parent the one below it named, and Decoyline
+	// didn't see that start (it was running before Decoyline's record of
 	// process starts began): Windows (see Claimed). It earns nothing a
 	// rule gives for being started by it.
 	Unconfirmed bool
-	// Recorded: it's known as a starter only from ABA's record of process
+	// Recorded: it's known as a starter only from Decoyline's record of process
 	// starts (the chain beyond what runs now as Windows has it: one that
 	// had exited, or what the record says started one that had). With
 	// Unconfirmed, only the record's start reports say it (ReportOnly).
 	Recorded bool
-	// Unseen: it ran a program ABA couldn't see (it had ended before ABA
+	// Unseen: it ran a program Decoyline couldn't see (it had ended before Decoyline
 	// looked, and no file it ran named it: netrec.Record.ExecUnseen).
 	// Image is then "", never what it ran before; Comm is the short name
 	// it gave itself, a hint only (any program can call itself anything).
@@ -255,7 +255,7 @@ type Ancestor struct {
 }
 
 // ReportOnly reports whether a's place in the chain is only the word of
-// ABA's record's start reports, which any program can write to (Windows):
+// Decoyline's record's start reports, which any program can write to (Windows):
 // the kernel's own record of process starts doesn't confirm it, or wasn't
 // running. Such a link is named only: never judged, frozen, cut off,
 // blamed or trusted on that word.

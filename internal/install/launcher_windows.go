@@ -15,21 +15,22 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/pehash"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/appsec"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/pehash"
+	"decoyline/internal/procinfo"
 )
 
-// AppShortcutName is the app's Start menu entry.
-const AppShortcutName = "ABA"
+// AppShortcutName is the app's Start menu entry. It must differ from AppName
+// (the terminal dashboard's entry): the two shortcuts replace each other.
+const AppShortcutName = "Decoyline App"
 
 // AppShortcutArgs is what it passes the app.
 const AppShortcutArgs = "--elevate"
 
-// appMade is set on the Installed apps entry once ABA has made the app's
+// appMade is set on the Installed apps entry once Decoyline has made the app's
 // shortcut, so an update doesn't put it back after you deleted it.
 const appMade = "ABAAppShortcut"
 
@@ -40,7 +41,7 @@ func (e appEntry) addAppShortcut() error {
 	// one UAC prompt, before any window; declined, it shows its locked
 	// view). Not the shortcut's "run as administrator" flag: declined, that
 	// opens nothing at all.
-	if err := createShortcut(e.appShortcut(), e.app, AppShortcutArgs, e.dir, "Open ABA: whether you're protected, and anything it caught"); err != nil {
+	if err := createShortcut(e.appShortcut(), e.app, AppShortcutArgs, e.dir, "Open Decoyline: whether you're protected, and anything it caught"); err != nil {
 		return err
 	}
 	k, err := registry.OpenKey(e.root, e.keyPath, registry.SET_VALUE)
@@ -51,9 +52,9 @@ func (e appEntry) addAppShortcut() error {
 	return k.SetDWordValue(appMade, 1)
 }
 
-// appShortcutOnce makes the app's shortcut if ABA never made it before, and
+// appShortcutOnce makes the app's shortcut if Decoyline never made it before, and
 // takes away the two entries from before the app (an install that had them
-// gets the one "ABA" instead). Not listed in Installed apps yet (a first
+// gets the one "Decoyline" instead). Not listed in Installed apps yet (a first
 // install, mid-way): nothing to do, the listing makes it.
 func (e appEntry) appShortcutOnce() error {
 	if !fileExists(e.app) {
@@ -99,7 +100,7 @@ func (e appEntry) forgetAppShortcut() error {
 func AppWanted() bool { return !fileExists(paths.AppOffFile()) }
 
 // InstallApp puts the app at src in place (a copy that's open is moved
-// aside, see CopyFile) and adds its Start menu entry if ABA never made one.
+// aside, see CopyFile) and adds its Start menu entry if Decoyline never made one.
 // Whoever calls it has checked src: its hash is in a release's signed
 // checksum list (package update).
 func InstallApp(src string) error {
@@ -139,7 +140,7 @@ func expectedApp(arch string) string {
 
 // ExpectedApp is the digest (pehash) of this release's aba-app.exe for the
 // running architecture, "" in a build of one's own: the service checks the
-// installed app against it before it counts as ABA's own (service's
+// installed app against it before it counts as Decoyline's own (service's
 // OwnAppFile).
 func ExpectedApp() string { return expectedApp(goruntime.GOARCH) }
 
@@ -175,14 +176,14 @@ func checkedApp(src, version string) ([]byte, error) {
 		return nil, err
 	}
 	if len(data) > maxApp {
-		return nil, fmt.Errorf("%s is too big to be the ABA app", src)
+		return nil, fmt.Errorf("%s is too big to be the Decoyline app", src)
 	}
 	if want == "" {
 		return data, nil
 	}
 	got, err := pehash.Digest(data)
 	if err != nil {
-		return nil, fmt.Errorf("%s isn't the ABA app: %w", src, err)
+		return nil, fmt.Errorf("%s isn't the Decoyline app: %w", src, err)
 	}
 	if got != want {
 		return nil, fmt.Errorf("%s isn't the app that came with this aba.exe (its hash doesn't match), so it wasn't installed", src)
@@ -209,7 +210,7 @@ func installApp(self, version string) (string, error) {
 			if fileExists(paths.InstalledApp()) {
 				return "", fmt.Errorf("%w (kept the app already installed)", err)
 			}
-			return "", fmt.Errorf("%w (ABA fetches its own from the release in a few minutes)", err)
+			return "", fmt.Errorf("%w (Decoyline fetches its own from the release in a few minutes)", err)
 		}
 		if err := os.MkdirAll(paths.InstallDir(), 0o755); err != nil {
 			return "", err
@@ -237,7 +238,7 @@ func leaveAppOut() error {
 	if err := os.MkdirAll(paths.InstallDir(), 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(paths.AppOffFile(), []byte("The ABA app was disabled during installation: updates don't install it. Delete this file, or run ABA-Setup.exe, to get it back.\r\n"), 0o644); err != nil {
+	if err := os.WriteFile(paths.AppOffFile(), []byte("The Decoyline app was disabled during installation: updates don't install it. Delete this file, or run Decoyline-Setup.exe, to get it back.\r\n"), 0o644); err != nil {
 		return err
 	}
 	closeApp()
@@ -329,7 +330,7 @@ func QuitIcons() {
 	}
 }
 
-// EndOldIcons ends ABA's icons still running from a copy of the app an
+// EndOldIcons ends Decoyline's icons still running from a copy of the app an
 // update moved aside (aba-app.exe.old-<time>), and says how many. An icon
 // from before the quit event (v0.12.3's) doesn't hear QuitIcons: it stayed,
 // holding the taskbar's corner, so each new icon the service started saw it
@@ -366,7 +367,7 @@ func movedAsideApp(img string) bool {
 		strings.HasPrefix(strings.ToLower(filepath.Base(img)), strings.ToLower(paths.AppExe)+".old-")
 }
 
-const iconQuitName = "ABA.Tray.Quit"
+const iconQuitName = "Decoyline.Tray.Quit"
 
 // sparedApp is the app that runs this uninstall (0: none), and the account
 // it runs as (its WebView2 profile is the one left to it).
@@ -452,7 +453,7 @@ func removeAppData() (string, error) {
 	return msg, errors.Join(errs...)
 }
 
-// removeWebViewProfile deletes <u.LocalAppData>\ABA\webview, and ABA's folder
+// removeWebViewProfile deletes <u.LocalAppData>\Decoyline\webview, and Decoyline's folder
 // there once it's empty. That folder belongs to the person, who can put a
 // junction or link anywhere in it (or on the way to it): an administrator
 // deleting through one would delete whatever it points at. So it goes

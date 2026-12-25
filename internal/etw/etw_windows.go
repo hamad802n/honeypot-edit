@@ -1,4 +1,4 @@
-// Package etw is the little of Event Tracing for Windows ABA needs: a
+// Package etw is the little of Event Tracing for Windows Decoyline needs: a
 // private real-time session with a few providers enabled (only the events
 // asked for, filtered by Windows before they're written), read as they come.
 //
@@ -392,9 +392,9 @@ const (
 
 // ownName is the name a session really gets. In tests (only) it's one of
 // the test program's own: sessions are machine-wide, and starting one stops
-// any running under its name, so a test run on a PC with ABA installed
+// any running under its name, so a test run on a PC with Decoyline installed
 // stopped the installed service's own (the test, 2026-12-10: the fast watch
-// test stopped the service's "ABA Real Data Watch").
+// test stopped the service's "Decoyline Real Data Watch").
 func ownName(name string) string {
 	if testing.Testing() {
 		return fmt.Sprintf("%s (test %d)", name, os.Getpid())
@@ -450,7 +450,7 @@ func StartWith(name string, providers []Provider, o Options) (*Session, error) {
 }
 
 // Enable enables p in the running session again with what p says now (its
-// events, level and keywords replace what it had): how a part of ABA asks
+// events, level and keywords replace what it had): how a part of Decoyline asks
 // for more of a provider's events, or fewer, without a new session.
 func (s *Session) Enable(p Provider) error { return s.enable(p) }
 

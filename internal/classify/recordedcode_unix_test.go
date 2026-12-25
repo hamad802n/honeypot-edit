@@ -6,12 +6,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // An ended shell or interpreter in the chain, or the reader itself, is
-// judged by what ABA's record kept of its command (recordedCode): the
+// judged by what Decoyline's record kept of its command (recordedCode): the
 // script it ran, named only by its full path; code fed through its input
 // is where the commands came from, unless it was a terminal's own shell.
 // With the record's command line left out, each case is what it was before

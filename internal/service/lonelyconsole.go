@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // A console window's host (Windows' conhost.exe) is frozen with the console
@@ -18,7 +18,7 @@ import (
 // "Not mine" and "aba kill"). So a frozen console host on record whose
 // console program has exited is let go: it then closes by itself, or keeps
 // serving another program still attached to it (which, if frozen, stays
-// frozen). A frozen program nobody can answer is the one outcome ABA must
+// frozen). A frozen program nobody can answer is the one outcome Decoyline must
 // never leave behind.
 
 // consoleHost reports whether image is a console window's host.
@@ -48,7 +48,7 @@ func consoleOwnerGone(pid uint32) bool { return len(procinfo.Ancestors(pid, 1)) 
 var errNothingLonely = errors.New("no lonely console host")
 
 // letGoLonelyConsoles lets go of frozen console hosts whose console program
-// is gone (see above), whoever ended that program (ABA, or anything else:
+// is gone (see above), whoever ended that program (Decoyline, or anything else:
 // the service's one-minute beat looks too). Reports whether it let go of
 // any.
 func (s *server) letGoLonelyConsoles() bool {

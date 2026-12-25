@@ -63,7 +63,7 @@ func TestCloudFolders(t *testing.T) {
 		t.Fatal(err)
 	}
 	rootW, _ := windows.UTF16PtrFromString(root)
-	name, _ := windows.UTF16PtrFromString("ABA test")
+	name, _ := windows.UTF16PtrFromString("Decoyline test")
 	ver, _ := windows.UTF16PtrFromString("1")
 	ident := []byte("aba")
 	reg := cfSyncRegistration{StructSize: uint32(unsafe.Sizeof(cfSyncRegistration{})), ProviderName: name, ProviderVersion: ver,

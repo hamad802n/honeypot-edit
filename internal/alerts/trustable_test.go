@@ -3,7 +3,7 @@ package alerts
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
+	"decoyline/internal/classify"
 )
 
 // "It's mine" is for a program of its own, never a host program, a browser

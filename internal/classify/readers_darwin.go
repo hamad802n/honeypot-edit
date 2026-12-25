@@ -1,6 +1,6 @@
 package classify
 
-// Which macOS apps are of a kind ABA knows (see readers.go), and how it
+// Which macOS apps are of a kind Decoyline knows (see readers.go), and how it
 // tells you most likely opened a bait yourself.
 //
 // An app counts only as the genuine one: its name, a valid signature from
@@ -15,7 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // Signers: "(TEAMID)", the developer's team, or "^Legal Name (", the
@@ -118,7 +118,7 @@ func ownInstall(image string, dirs []string) bool {
 // download folder, a disk image, a translocated copy, a temporary folder).
 // The caller still judges the chain: a read made critical by what started
 // it is never let go for this. The owner, 2026-12-15: a warning a day per
-// app for what every Mac app does is what ABA must not do.
+// app for what every Mac app does is what Decoyline must not do.
 func (c *Classifier) KeychainClient(image string, pid uint32, sig provenance.Result) string {
 	if image == "" || !sig.Valid {
 		return ""
@@ -155,7 +155,7 @@ var keychainNever = set("Script Editor", "Automator", "automator", "Automator Ap
 	"git", "git-remote-http", "git-remote-https", "swift-frontend", "swiftc", "clang", "ld", "lldb-rpc-server",
 	"osascript", "osacompile", "applet")
 
-// knownAppName reports whether app is the name of an app ABA knows by its
+// knownAppName reports whether app is the name of an app Decoyline knows by its
 // maker (readerSpecs).
 func knownAppName(app string) bool {
 	for _, r := range readerSpecs {
@@ -190,7 +190,7 @@ func (c *Classifier) readerOf(image string, pid uint32, sig *provenance.Result) 
 
 // openedByYou: on macOS a file you open in Finder (or by dropping it on an
 // app in the Dock) goes to the app in a message, not on its command line,
-// and the app is started by launchd for whoever asked. So all ABA can see
+// and the app is started by launchd for whoever asked. So all Decoyline can see
 // is an app the system started, as it starts the apps you open, with
 // nothing on its command line: most likely you, never sure. (A program
 // that starts the app itself is its parent; one that has launchd start it
@@ -304,7 +304,7 @@ func agentAppPart(image string, sig provenance.Result, agent string) (part strin
 			}
 		}
 	}
-	return "?", true // (its code, but not a part ABA can name: never the pass)
+	return "?", true // (its code, but not a part Decoyline can name: never the pass)
 }
 
 // helperByPlace is the part a helper sharing its app's one helper

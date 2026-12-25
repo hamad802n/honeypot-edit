@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // Profile is discovered locally. Only a profile without a reason can be

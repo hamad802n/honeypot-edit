@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// Every place ABA's app and service talk to the system bus goes through
+// Every place Decoyline's app and service talk to the system bus goes through
 // SystemBus: godbus's own ways read DBUS_SYSTEM_BUS_ADDRESS, which whoever
 // starts a program can point at a bus of their own.
 func TestNoSystemBusFromTheEnvironment(t *testing.T) {

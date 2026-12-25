@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // installedCase is one reader judged by the installed-software rule on
@@ -82,7 +82,7 @@ func runInstalled(t *testing.T, cases []installedCase, base func() map[uint32]pr
 	}
 }
 
-// runInstalledFloor judges each case with ABA's record of what it saw run:
+// runInstalledFloor judges each case with Decoyline's record of what it saw run:
 // seen[i] says how long ago it first saw each file run (absent: never; a
 // nil map: no record at all, as before it).
 func runInstalledFloor(t *testing.T, cases []installedCase, seen []map[string]time.Duration, base func() map[uint32]proc) {

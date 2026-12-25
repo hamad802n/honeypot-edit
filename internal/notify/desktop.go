@@ -9,12 +9,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"decoyline/internal/platform"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/trust"
 )
 
 // Envelope is what the service hands the popup process on its standard input
@@ -118,7 +118,7 @@ func Details(a *alerts.Alert) string {
 		fmt.Fprintln(&b, l)
 	}
 	if len(a.Actions) > 0 {
-		fmt.Fprintln(&b, "\nWhat ABA did:")
+		fmt.Fprintln(&b, "\nWhat Decoyline did:")
 		for _, r := range a.Actions {
 			if r.OK {
 				fmt.Fprintf(&b, "✓ %s\n", config.Action(r.Action).Done(r.Detail))
@@ -180,7 +180,7 @@ func sharePopup(a *alerts.Alert, lang string) (string, string) {
 	for _, h := range a.Baits {
 		lines = append(lines, baitWords(h))
 	}
-	return "ABA: " + say(lang, "share.title"), strings.Join(lines, "\n")
+	return "Decoyline: " + say(lang, "share.title"), strings.Join(lines, "\n")
 }
 
 // ShowPopup displays the alert and acts on the user's choice. cli is the
@@ -196,7 +196,7 @@ func ShowPopupIn(a *alerts.Alert, cli, lang string) {
 		messageBox(title, body, mbOK|mbIconError)
 		return
 	}
-	title := "ABA: " + a.Title
+	title := "Decoyline: " + a.Title
 	body := Details(a)
 	frozen := a.Did(config.ActionFreeze) && !a.Did(config.ActionKill)
 	isolated := a.Did(config.ActionIsolate) || a.Did(config.ActionDisableAdapters)
@@ -306,7 +306,7 @@ func ShowPopupIn(a *alerts.Alert, cli, lang string) {
 		// Hidden remote control: someone could drive the hidden app with
 		// the person's logins. Killing ends it and what it ran there.
 		oneClick := trust.OneClick(a)
-		text := body + "\nABA froze a suspicious program. If you didn't expect this launch, your accounts could be at risk.\n\n" +
+		text := body + "\nDecoyline froze a suspicious program. If you didn't expect this launch, your accounts could be at risk.\n\n" +
 			"Kill it?\n" +
 			"Yes = Kill it (recommended)\n"
 		if oneClick {
@@ -410,7 +410,7 @@ func ShowPopupIn(a *alerts.Alert, cli, lang string) {
 			}
 		}
 	case a.Kind == alerts.KindDesktop:
-		// Told, not stopped (a signed tool ABA doesn't know): was it yours?
+		// Told, not stopped (a signed tool Decoyline doesn't know): was it yours?
 		icon := uint32(mbIconWarning)
 		if a.Tier == config.TierCritical {
 			icon = mbIconError
@@ -481,14 +481,14 @@ func browserPopup(a *alerts.Alert, body string) (text string, flags uint32, yes,
 		return text, mbYesNoCancel | mbIconError, []string{"kill", a.ID}, []string{"resume", a.ID}
 	case a.Verdict.KeepRunning && frozen && len(inj) > 0:
 		// (The summary, at the top, says it was left running and cut off.)
-		text = body + "\nABA froze " + strings.Join(inj, ", ") + ": it holds a way into " + b + "'s memory, so it's the program that put its code there, and it would have sent on what that code took.\n" + check + "\n\n" +
+		text = body + "\nDecoyline froze " + strings.Join(inj, ", ") + ": it holds a way into " + b + "'s memory, so it's the program that put its code there, and it would have sent on what that code took.\n" + check + "\n\n" +
 			"Kill it?\n" +
 			"Yes = Kill it (recommended). Then close " + b + " and open it again; it stays cut off until you give it its internet back from the alert\n" +
 			"No = Unfreeze it and give " + b + " its internet back (this time only: nothing gets trusted)\n" +
 			"Cancel = Decide later (it stays frozen, " + b + " stays cut off)" + isoNote
 		return text, mbYesNoCancel | mbIconError, []string{"kill", a.ID}, []string{"resume", a.ID}
 	case frozen:
-		text = body + "\nABA froze that " + b + ", all of it, and what started it: something ran its own code inside it.\n\n" +
+		text = body + "\nDecoyline froze that " + b + ", all of it, and what started it: something ran its own code inside it.\n\n" +
 			"Kill them?\n" +
 			"Yes = Kill them (recommended)\n" +
 			"No = Unfreeze them (this time only: nothing gets trusted)\n" +
@@ -506,7 +506,7 @@ func browserPopup(a *alerts.Alert, body string) (text string, flags uint32, yes,
 		text = body + "\n" + check + isoNote
 		return text, mbOK | mbIconError, nil, nil
 	}
-	// Gone before ABA could look, or nothing was configured to stop it.
+	// Gone before Decoyline could look, or nothing was configured to stop it.
 	what := "Your settings don't freeze programs, so that " + b + " (it isn't the one you're using) is still running."
 	if a.Process != nil && a.Process.Exited {
 		what = "Nothing of that " + b + " is left to stop now."
@@ -527,7 +527,7 @@ func frozenWhy(a *alerts.Alert) string {
 }
 
 func isolationAdvice() string {
-	return "\n\nYour " + platform.PC + " was isolated from the network. Open Home in ABA to review reconnecting. " +
+	return "\n\nYour " + platform.PC + " was isolated from the network. Open Home in Decoyline to review reconnecting. " +
 		"From a terminal, run `aba reconnect <alert-id>` as administrator to preview what will change. Program restrictions stay in place."
 }
 
@@ -571,9 +571,9 @@ func accessVerb(access string) string {
 	case "inject":
 		return "wrote its code into"
 	case "inject-load":
-		return "made this load a file ABA doesn't know"
+		return "made this load a file Decoyline doesn't know"
 	case "inject-hide":
-		return "wrote into this, then hid it from ABA"
+		return "wrote into this, then hid it from Decoyline"
 	case "elevate":
 		return "tried to get administrator rights without asking you, through"
 	}
@@ -581,7 +581,7 @@ func accessVerb(access string) string {
 }
 
 // readerName is who the question asks about: the program that read, also
-// when it had ended and ABA held the one it ran from in its place ("Should
+// when it had ended and Decoyline held the one it ran from in its place ("Should
 // clamscan, run from zsh, be reading…", never "Should zsh be reading…").
 func readerName(a *alerts.Alert) string {
 	if p := a.Process; p != nil && p.Opener != "" && !strings.EqualFold(p.Opener, p.Image) {

@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // sysSSH is the system's own ssh on this system ("" when there's none to
@@ -46,7 +46,7 @@ func TestSSHReadsItsOwnKeyQuietly(t *testing.T) {
 			t.Fatalf("ssh reading its key, read %d: frozen=%v %s", i+1, ops.frozen(pid), alertWords(ops.alerts()))
 		}
 	}
-	// Nothing ABA can see above it (a scheduled job, a terminal nobody
+	// Nothing Decoyline can see above it (a scheduled job, a terminal nobody
 	// typed in): not quiet, but never taken for a sender either: a look.
 	const lone = 777109
 	ops.images[lone] = ssh

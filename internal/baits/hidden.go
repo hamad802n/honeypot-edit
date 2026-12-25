@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Hiding a bait.
@@ -27,7 +27,7 @@ import (
 // edit: the audit rule on Windows covers reading, writing and deleting (not
 // attributes), the macOS and Linux watchers look at opens, renames and
 // deletes (not flags), and neither the size nor the modification time
-// changes, which is all Check and Replantable go by. Only files ABA made are
+// changes, which is all Check and Replantable go by. Only files Decoyline made are
 // ever hidden or shown again, never a file of yours.
 //
 // The choice is the person's (config.BaitConfig.Hidden, via Spec.Hide), so
@@ -36,8 +36,8 @@ import (
 // health check puts the flag back if anything clears it (KeepHidden). The
 // CLI only saves the choice; the service changes the flag on a planted bait.
 
-// KeepHidden makes the files ABA made for bs hidden or shown, as s says
-// (s.Hide). A bait ABA never hid and isn't to hide is left as it is: whoever
+// KeepHidden makes the files Decoyline made for bs hidden or shown, as s says
+// (s.Hide). A bait Decoyline never hid and isn't to hide is left as it is: whoever
 // never chose this has nothing changed. It reports whether bs changed (its
 // Hidden mark, saved with the state).
 func KeepHidden(bs *config.BaitState, s Spec, u config.UserInfo) (changed bool, err error) {
@@ -46,7 +46,7 @@ func KeepHidden(bs *config.BaitState, s Spec, u config.UserInfo) (changed bool, 
 	}
 	for _, f := range bs.Files {
 		if !f.Created {
-			continue // a file of yours: never ABA's to hide
+			continue // a file of yours: never Decoyline's to hide
 		}
 		is, e := IsHidden(f.Path)
 		if errors.Is(e, os.ErrNotExist) {
@@ -72,7 +72,7 @@ func KeepHidden(bs *config.BaitState, s Spec, u config.UserInfo) (changed bool, 
 	return changed, err
 }
 
-// HiddenAll reports whether every file ABA made for bs is hidden now (false
+// HiddenAll reports whether every file Decoyline made for bs is hidden now (false
 // if one is missing or can't be looked at). From the files' metadata (or,
 // on Linux, the folder's ".hidden" list) only: never opened.
 func HiddenAll(bs *config.BaitState) bool {
@@ -89,7 +89,7 @@ func HiddenAll(bs *config.BaitState) bool {
 	return n > 0
 }
 
-// ShownAll reports whether none of the files ABA made for bs is hidden (a
+// ShownAll reports whether none of the files Decoyline made for bs is hidden (a
 // missing one counts as shown: it comes back shown).
 func ShownAll(bs *config.BaitState) bool {
 	for _, f := range bs.Files {
@@ -109,7 +109,7 @@ func ShownAll(bs *config.BaitState) bool {
 // nothing trimmed. Kept here (not in hidden_linux.go) so every system's
 // tests run it.
 
-// maxHiddenList is the most of a ".hidden" file ABA reads or rewrites. A
+// maxHiddenList is the most of a ".hidden" file Decoyline reads or rewrites. A
 // bigger one isn't a list anybody wrote by hand: left alone.
 const maxHiddenList = 256 << 10
 

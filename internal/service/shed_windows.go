@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/instant"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/instant"
+	"decoyline/internal/procinfo"
 )
 
 // The instant guards pausing on a slow PC (instant's wave.go, security
@@ -17,9 +17,9 @@ import (
 // and a program that was among the busiest at two pauses is named, and
 // marked, so its own bait read is judged as strictly.
 
-const shedWhy = "the PC was too slow for ABA to answer in time, so bait opens were let go at once and judged from the event log a moment later"
+const shedWhy = "the PC was too slow for Decoyline to answer in time, so bait opens were let go at once and judged from the event log a moment later"
 
-const capWhy = "ABA got too little processor time to judge a bait's opener within its hold limit, so the open was let go and its read is judged from the event log a moment later"
+const capWhy = "Decoyline got too little processor time to judge a bait's opener within its hold limit, so the open was let go and its read is judged from the event log a moment later"
 
 // onCapped: the hold cap let an opener go before its guard had judged it
 // (U01 round 2): said on Home's Instant freeze line for a while, logged with
@@ -31,13 +31,13 @@ func (s *server) onCapped(path string, at time.Time, held time.Duration, pids []
 	for _, p := range pids {
 		who = append(who, busyName(instant.Busy{PID: p}))
 	}
-	s.log.Printf("instant: %s: opener let go at the hold limit after %d ms, before ABA had judged it (who woke then: %s): the read is judged strictly from the event log", path, held.Milliseconds(), orNone(strings.Join(who, ", ")))
+	s.log.Printf("instant: %s: opener let go at the hold limit after %d ms, before Decoyline had judged it (who woke then: %s): the read is judged strictly from the event log", path, held.Milliseconds(), orNone(strings.Join(who, ", ")))
 	now := time.Now()
 	from := at
 	if from.IsZero() || now.Sub(from) > held+time.Minute {
 		from = now.Add(-held)
 	}
-	s.eng.NoteGuardsDegraded(from.Add(-time.Second), now.Add(30*time.Second), "ABA's instant freeze let an open go at its hold limit")
+	s.eng.NoteGuardsDegraded(from.Add(-time.Second), now.Add(30*time.Second), "Decoyline's instant freeze let an open go at its hold limit")
 	s.degr.begin(from, capWhy, strings.Join(who, ", "))
 	s.checkSoon(0)
 	// (Over once no other open was let go for a minute.)
@@ -63,11 +63,11 @@ func (s *server) initShedWatch() {
 	s.wave.OnShed = func(ev instant.ShedEvent) {
 		who := busyNames(ev.Look.Busy)
 		s.degr.begin(ev.At, shedWhy, who)
-		s.eng.NoteGuardsDegraded(ev.At, ev.At.Add(ev.For), "ABA's instant freeze was paused on a slow PC")
+		s.eng.NoteGuardsDegraded(ev.At, ev.At.Add(ev.For), "Decoyline's instant freeze was paused on a slow PC")
 		for _, b := range ev.Repeat {
 			name := busyName(b)
 			s.log.Printf("instant: %s was among the busiest programs at two pauses of instant freeze: named, and its bait reads are judged strictly", name)
-			s.eng.NoteFlood(b.PID, "it kept the PC so busy that ABA's instant freeze paused, more than once while it ran")
+			s.eng.NoteFlood(b.PID, "it kept the PC so busy that Decoyline's instant freeze paused, more than once while it ran")
 		}
 		s.checkSoon(0)
 		// (The wave notices the end at the next open; with none, here.)

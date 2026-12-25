@@ -1,6 +1,6 @@
 package engine
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+import "decoyline/internal/procinfo"
 
 // (What the kernel said of the process as it started, kept a while after
 // it ends: the same process only when it started at ct.)

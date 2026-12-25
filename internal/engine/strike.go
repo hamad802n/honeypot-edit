@@ -7,19 +7,19 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
 )
 
 // The second strike.
 //
 // Some programs that open a bait are only told about, not frozen: a
 // command typed at a terminal, a signed program, a trusted coding agent's
-// command, a program ABA judged to be the person's own. That's right most
+// command, a program Decoyline judged to be the person's own. That's right most
 // of the time. But a program that opens a bait and then, minutes later at
 // most, talks to the kind of place stealers send what they take to
 // (Telegram's bot interface, Discord's servers, an anonymous file-drop
@@ -37,7 +37,7 @@ import (
 // left alone); a genuine web browser, or the genuine app of the place
 // (Discord's own app to Discord), checked by signature, never by name; the
 // coding agent's own process or the terminal's shell (only the command
-// they ran was warned about); ABA itself.
+// they ran was warned about); Decoyline itself.
 //
 // A connection straight to an internet address (no name looked up for
 // it) on a port that isn't one of the usual ones is a weaker sign: some
@@ -356,7 +356,7 @@ func (e *Engine) strikeVerdict(v classify.Verdict, s *detect.Strike) classify.Ve
 		Reasons: append([]string{strikeWhy(mark)}, v.Reasons...)}
 }
 
-// strikeWhy says a second strike in ABA's own words (the app says it in
+// strikeWhy says a second strike in Decoyline's own words (the app says it in
 // the person's language, from the mark).
 func strikeWhy(m *classify.StrikeMark) string {
 	who := "a moment later"

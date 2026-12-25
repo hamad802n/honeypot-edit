@@ -5,7 +5,7 @@ package service
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // (Windows keeps its record in the network record: see Lineage, StartOf.)

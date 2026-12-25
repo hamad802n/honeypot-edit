@@ -24,7 +24,7 @@ func replacePrivateFile(tmp, dest string) error {
 // ownedByAdministrators gives a file an administrator made the
 // Administrators group as its owner (as one SYSTEM or a default-policy
 // administrator makes is): with the policy "default owner: object creator",
-// it would be the administrator's own account's, and ABA's checks of its
+// it would be the administrator's own account's, and Decoyline's checks of its
 // data folder (CheckAdminOnly) keep only what SYSTEM, the Administrators
 // group or Windows' installer owns. A program without administrator rights
 // can't, and needn't: nothing is changed then.

@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 const (
@@ -73,7 +73,7 @@ func TestWindowsReaderKinds(t *testing.T) {
 		{"Microsoft's notepad.exe copied to Downloads", `C:\Users\bob\Downloads\notepad.exe`, ms, []config.Tier{W, W, W, W, W, W}, make([]bool, 6), ""},
 		{"a chrome.exe signed by someone else", chromePF, someoneSi, []config.Tier{I, I, I, I, I, I}, make([]bool, 6), ""},
 		{"a Discord.exe signed by someone else", discordUser, someoneSi, []config.Tier{W, W, W, W, W, W}, make([]bool, 6), ""},
-		{"a program of no kind ABA knows", `C:\Program Files\Foo\foo.exe`, someoneSi, []config.Tier{I, I, I, I, I, I}, make([]bool, 6), ""},
+		{"a program of no kind Decoyline knows", `C:\Program Files\Foo\foo.exe`, someoneSi, []config.Tier{I, I, I, I, I, I}, make([]bool, 6), ""},
 	}
 	for _, tc := range cases {
 		for i, secret := range order {
@@ -132,12 +132,12 @@ func TestWindowsOpenedByYou(t *testing.T) {
 	}{
 		{"Notepad from Explorer (unquoted, as Windows 10 starts it)", notepad10, ms, `C:\Windows\system32\NOTEPAD.EXE C:\Users\bob\Desktop\my passwords.txt`,
 			[]procinfo.Ancestor{explorer}, SecretFiles, config.TierInfo, true,
-			"You opened my passwords.txt in Notepad yourself (from File Explorer). That's fine: it's a fake file ABA keeps as a trap"},
+			"You opened my passwords.txt in Notepad yourself (from File Explorer). That's fine: it's a fake file Decoyline keeps as a trap"},
 		{"the Notepad app through Windows' stand-in", notepad11, ms, `"` + notepad11 + `" "C:\Users\bob\Desktop\my passwords.txt"`,
 			[]procinfo.Ancestor{stub, explorer}, SecretFiles, config.TierInfo, true, "You opened my passwords.txt in Notepad yourself"},
 		{"Notepad++ through Open with", notepadPP, npp, `"` + notepadPP + `" "C:\Users\bob\Desktop\my passwords.txt"`,
 			[]procinfo.Ancestor{openWith, explorer}, SecretFiles, config.TierInfo, true, "in Notepad++ yourself"},
-		{"a signed viewer of no kind ABA knows, in your folders", `C:\Users\bob\AppData\Local\Programs\Viewer\viewer.exe`, someoneSi,
+		{"a signed viewer of no kind Decoyline knows, in your folders", `C:\Users\bob\AppData\Local\Programs\Viewer\viewer.exe`, someoneSi,
 			`viewer.exe "C:\Users\bob\Desktop\my passwords.txt"`, []procinfo.Ancestor{explorer}, SecretFiles, config.TierInfo, true, "in viewer.exe yourself"},
 		{"Notepad started by a program in Downloads", notepad10, ms, `notepad.exe C:\Users\bob\Desktop\my passwords.txt`,
 			[]procinfo.Ancestor{stealer, explorer}, SecretFiles, config.TierInfo, false, "Notepad is a text editor"},
@@ -145,7 +145,7 @@ func TestWindowsOpenedByYou(t *testing.T) {
 			[]procinfo.Ancestor{explorer}, SecretFiles, config.TierInfo, false, "Notepad is a text editor"},
 		{"Notepad from Explorer, a wallet on its command line", notepad11, ms, `"` + notepad11 + `" C:\Users\bob\AppData\Roaming\Exodus\exodus.wallet\seed.seco`,
 			[]procinfo.Ancestor{explorer}, SecretWallet, config.TierWarn, false,
-			"it looks like you opened seed.seco yourself, in Notepad (from File Explorer): if you did, that's fine, it's one of ABA's fakes. But Notepad has no reason to open a crypto wallet"},
+			"it looks like you opened seed.seco yourself, in Notepad (from File Explorer): if you did, that's fine, it's one of Decoyline's fakes. But Notepad has no reason to open a crypto wallet"},
 		{"an unsigned program from Explorer stays critical", `C:\Users\bob\Downloads\viewer.exe`, unsigned, `viewer.exe C:\Users\bob\Desktop\my passwords.txt`,
 			[]procinfo.Ancestor{explorer}, SecretFiles, config.TierCritical, false, "unsigned program"},
 		{"VS Code from Explorer with its debugger opened (final Windows run, line 8)", vscodeUser, ms,
@@ -219,7 +219,7 @@ func TestWindowsSweepCountsAndExempt(t *testing.T) {
 
 // The classifier side of the backup and cloud-drive rule (re-check 4: the
 // engine's half had a test, this one none): only a cloud drive or a backup
-// ABA knows, the genuine one, marks a read ReaderKeeps (its files are one
+// Decoyline knows, the genuine one, marks a read ReaderKeeps (its files are one
 // unit to the budget); an editor, a browser, a look-alike never do.
 func TestWindowsOnlySyncAndBackupKeep(t *testing.T) {
 	c := &Classifier{Env: env, UserSession: func(uint32) bool { return true }}

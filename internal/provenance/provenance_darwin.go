@@ -249,7 +249,6 @@ func parseCodesign(out string) codesignInfo {
 	return ci
 }
 
-
 // What a signature must be to count, by the kind its first certificate's
 // name says it is: the names are only text (anyone can make a certificate
 // with any name), so the check requires the chain Apple issues for that

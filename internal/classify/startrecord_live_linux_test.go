@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // Live (root, as in the container): what a running shell or interpreter is
-// judged to run, against what ABA's record of process starts saw (rec, as
+// judged to run, against what Decoyline's record of process starts saw (rec, as
 // the record would have it; nil: no record).
 
 // rootScript writes a root-only file at p for the test's length.

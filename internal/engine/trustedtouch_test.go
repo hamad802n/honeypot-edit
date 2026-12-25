@@ -6,11 +6,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trusted"
+	"decoyline/internal/detect"
+	"decoyline/internal/trusted"
 )
 
-// A touch by a program ABA trusts outright (here "This is my scanner") makes
+// A touch by a program Decoyline trusts outright (here "This is my scanner") makes
 // no alert and is counted quietly; Trusted is told who it was, why and which
 // bait, once per touch as the count is (Windows logs a read twice). The
 // same without the counts: the record doesn't hang on them.

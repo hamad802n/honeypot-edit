@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/sysenv"
 )
 
 const (
@@ -58,7 +58,7 @@ func (e *Engine) trickedImage(cls *classify.Classifier, pid uint32, image string
 
 // withCommandLines fills in the command lines that say what a process up
 // a chain was started for, while it still runs (one that has exited has it
-// from ABA's record of process starts, if at all): a COM surrogate's,
+// from Decoyline's record of process starts, if at all): a COM surrogate's,
 // which says which part of Windows it hosts (classify.Surrogate), and
 // what a service started (Task Scheduler's tasks: their command line is
 // what ties them to the task, see classify's byTask, and what Windows'
@@ -85,7 +85,7 @@ func (e *Engine) withCommandLines(chain []procinfo.Ancestor) []procinfo.Ancestor
 // TaskMadeBy judges the program that made a scheduled task (pid, created
 // at createTime, running image: what Windows' report of the new task
 // names), for the task's record: see classify's TaskCreator. Where it has
-// exited, ABA's record of process starts says what it was and what
+// exited, Decoyline's record of process starts says what it was and what
 // started it.
 func (e *Engine) TaskMadeBy(pid uint32, createTime int64, image string, highest bool) (why string, bad bool) {
 	e.mu.Lock()
@@ -102,14 +102,14 @@ func (e *Engine) TaskMadeBy(pid uint32, createTime int64, image string, highest 
 	if c, u := reportSure(chain); u != nil {
 		why := "the system's own record of program starts doesn't confirm it"
 		if e.startsUnchecked() {
-			why = "the system's own record of program starts wasn't running, so ABA couldn't check it"
+			why = "the system's own record of program starts wasn't running, so Decoyline couldn't check it"
 		}
-		e.Ops.Logf("task maker: ABA's record of program starts names %s (pid %d) behind %s, but %s: not judged", filepath.Base(u.Image), u.PID, filepath.Base(image), why)
+		e.Ops.Logf("task maker: Decoyline's record of program starts names %s (pid %d) behind %s, but %s: not judged", filepath.Base(u.Image), u.PID, filepath.Base(image), why)
 		chain = c
 	}
 	for _, a := range chain {
 		if e.isOwn(a.PID, a.CreateTime) {
-			return "", false // ABA's own task (its "check" task), made by ABA (own.go)
+			return "", false // Decoyline's own task (its "check" task), made by Decoyline (own.go)
 		}
 	}
 	return cls.TaskCreator(chain, highest)
@@ -132,7 +132,7 @@ func (e *Engine) WindowsFront(image string) bool {
 
 // Chain is the process pid (created at createTime, running image) and what
 // started it, running or not: see ancestors. One that has exited is known
-// from ABA's record of process starts (createTime says which it was), as
+// from Decoyline's record of process starts (createTime says which it was), as
 // far as that goes; without createTime, only itself.
 func (e *Engine) Chain(pid uint32, createTime int64, image string) []procinfo.Ancestor {
 	self := procinfo.Ancestor{PID: pid, Image: image, CreateTime: createTime}
@@ -158,7 +158,7 @@ func elevateVerdict(el *detect.Elevate) classify.Verdict {
 	}
 	var reasons []string
 	if el.Point == detect.MockFolder {
-		reasons = append(reasons, "it tried to write in "+el.Where+" (\"Windows\" with a space after it): a look-alike of the Windows folder that tricks Windows into running a program as administrator without asking you. Only malware does that. ABA keeps that folder, locked, so the trick can't work")
+		reasons = append(reasons, "it tried to write in "+el.Where+" (\"Windows\" with a space after it): a look-alike of the Windows folder that tricks Windows into running a program as administrator without asking you. Only malware does that. Decoyline keeps that folder, locked, so the trick can't work")
 		if el.Data != "" && !strings.EqualFold(strings.TrimRight(el.Data, `\`), strings.TrimRight(el.Where, `\`)) {
 			reasons = append(reasons, "what it went for: "+el.Data)
 		}
@@ -189,7 +189,7 @@ func elevateVerdict(el *detect.Elevate) classify.Verdict {
 		reasons = append(reasons, "it did it through "+el.Writer)
 	}
 	if el.Removed {
-		reasons = append(reasons, "ABA took it out again")
+		reasons = append(reasons, "Decoyline took it out again")
 	}
 	if el.Warn {
 		return classify.Verdict{Tier: config.TierWarn, Reasons: reasons}

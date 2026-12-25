@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/evtlog"
+	"decoyline/internal/detect"
+	"decoyline/internal/evtlog"
 )
 
 // unshadow maps a snapshot path back to a watched store directory.

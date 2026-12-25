@@ -2,7 +2,7 @@
 
 package classify
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+import "decoyline/internal/procinfo"
 
 // The ways around the administrator prompt are Windows' (see
 // elevation_windows.go). macOS and Linux ask for a password, which no

@@ -36,7 +36,7 @@ type KernelStarts struct {
 	// haven't stopped, or were never read): from then until they're read
 	// again, nothing is known, and that time is a gap (see Began).
 	off time.Time
-	// onStop is told of each stop while ABA ran (see OnStop).
+	// onStop is told of each stop while Decoyline ran (see OnStop).
 	onStop func(KernelStop)
 	// unchecked: whether the running record still gets the kernel's
 	// process events can't be checked (see flagCheck).
@@ -54,9 +54,9 @@ type KernelStarts struct {
 }
 
 // KernelStop is the kernel's record of process starts stopped by
-// something other than ABA while ABA ran (Why, At), and what came of
-// ABA's starting it again: Back (it runs again), or Failed (why it
-// couldn't, while ABA keeps trying).
+// something other than Decoyline while Decoyline ran (Why, At), and what came of
+// Decoyline's starting it again: Back (it runs again), or Failed (why it
+// couldn't, while Decoyline keeps trying).
 type KernelStop struct {
 	Why    string
 	At     time.Time
@@ -67,8 +67,8 @@ type KernelStop struct {
 	Count int
 }
 
-// OnStop has f told of each such stop, once: when ABA has started the
-// record again, or its first try to failed. Never for ABA's own stop (its
+// OnStop has f told of each such stop, once: when Decoyline has started the
+// record again, or its first try to failed. Never for Decoyline's own stop (its
 // update, restart or shutdown), nor where it never started.
 func (k *KernelStarts) OnStop(f func(KernelStop)) {
 	k.mu.Lock()
@@ -77,7 +77,7 @@ func (k *KernelStarts) OnStop(f func(KernelStop)) {
 }
 
 // stoppedBySomething and stoppedItself are why the kernel's record stopped
-// while it ran (not ABA's doing: its own stop is "the service stopped").
+// while it ran (not Decoyline's doing: its own stop is "the service stopped").
 const (
 	stoppedBySomething = "something stopped it"
 	stoppedItself      = "it stopped"
@@ -123,7 +123,7 @@ type stopTeller struct {
 
 // ended: a run of the record ended (or its start failed) for why, at at.
 // quick: it was stopped while it ran: start it again at once (a program
-// stopping it again and again must not make ABA wait longer each time).
+// stopping it again and again must not make Decoyline wait longer each time).
 func (t *stopTeller) ended(k *KernelStarts, why string, at time.Time) (quick bool) {
 	ran := t.ran
 	t.ran = false

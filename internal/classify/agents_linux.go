@@ -1,7 +1,7 @@
 package classify
 
-// Which coding agents ABA knows on Linux (see agents.go). Linux has no code
-// signatures, so "vouched for" means what it means everywhere else in ABA
+// Which coding agents Decoyline knows on Linux (see agents.go). Linux has no code
+// signatures, so "vouched for" means what it means everywhere else in Decoyline
 // on Linux (see package provenance): a package installed the program, in
 // folders only root can write to. An agent is known by the package that owns
 // its program and the program's name. The package names and programs are

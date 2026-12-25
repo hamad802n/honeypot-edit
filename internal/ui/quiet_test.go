@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // The list line for the browser you're using, left running and cut off:
@@ -85,7 +85,7 @@ func TestAlertListSaysEachThingOnce(t *testing.T) {
 // say it's kept offline (they said "looks legitimate", Linux VM 12-10).
 func TestOfflineNoticeIsNotLegitimate(t *testing.T) {
 	a := &alerts.Alert{ID: "20261210-092004-8225", Time: time.Now(), Kind: alerts.KindOffline, Tier: config.TierInfo, Status: alerts.StatusNoted,
-		Title:   "ABA is keeping GameLauncher offline",
+		Title:   "Decoyline is keeping GameLauncher offline",
 		Offline: &alerts.Offline{Program: "/home/sam/Downloads/Game/GameLauncher", Folder: "/home/sam/Downloads/Game"},
 		Process: &alerts.Process{PID: 4000, Image: "/home/sam/Downloads/Game/GameLauncher"}}
 	plain := func(s string) string { return regexp.MustCompile("\x1b\\[[0-9;]*m").ReplaceAllString(s, "") }

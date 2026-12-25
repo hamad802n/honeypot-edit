@@ -33,7 +33,7 @@ func TestSpec(t *testing.T) {
 	if got := spec("/opt/a.b"); got != `/opt/a\.b(/.*)?` {
 		t.Errorf("spec = %q", got)
 	}
-	if got := spec("/opt/ABA(1)[x]"); got != `/opt/ABA\(1\)\[x\](/.*)?` {
+	if got := spec("/opt/Decoyline(1)[x]"); got != `/opt/Decoyline\(1\)\[x\](/.*)?` {
 		t.Errorf("literal folder pattern = %q", got)
 	}
 }

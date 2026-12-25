@@ -3,7 +3,7 @@ package baits
 import (
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // PackagedPlaces is where the .deb and .rpm put the bait places, next to

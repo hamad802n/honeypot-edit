@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // A tool launchd took over from a starter that has exited is judged by
-// that starter, from ABA's record of process starts (recorded_unix.go): a
+// that starter, from Decoyline's record of process starts (recorded_unix.go): a
 // downloaded program that starts cat on a bait and quits at once is caught
 // as if it still ran. What the system started itself, a command left
 // running after its terminal closed, an installed app's helper, and what
@@ -95,7 +95,7 @@ func TestDarwinStarterOnRecord(t *testing.T) {
 
 // Mac night 2026-12-10: an unsigned program in /tmp started
 // `sh -c 'sleep 1; cat <bait>'` and quit at once; cat and its shell were
-// both done before ABA heard of the read. The shell's last word on its
+// both done before Decoyline heard of the read. The shell's last word on its
 // parent was launchd (macOS's /bin/sh starts bash again, after its starter
 // had quit), so the chain ended at "started in the background (by bash)": a
 // warning. The record still knows the shell by when it started.
@@ -144,10 +144,10 @@ func TestEndedCodeOnRecordDarwin(t *testing.T) {
 	checkEnded(t, procs, "/bin/cat", []endedCase{
 		{name: "an ended script in Downloads, by its full path",
 			record: []procinfo.Ancestor{py("python3 " + dl + "x/grab.py"), typed},
-			tier:   config.TierCritical, reason: dl + "x/grab.py (run by python3), a script nobody vouches for in a folder you can write to, and had finished before ABA looked"},
+			tier:   config.TierCritical, reason: dl + "x/grab.py (run by python3), a script nobody vouches for in a folder you can write to, and had finished before Decoyline looked"},
 		{name: "an ended script given relative to its folder: no name, no guess",
 			record: []procinfo.Ancestor{py("python3 grab.py"), typed},
-			tier:   config.TierCritical, reason: "a script ABA can't name (run by python3"},
+			tier:   config.TierCritical, reason: "a script Decoyline can't name (run by python3"},
 		{name: "a shell fed through a pipe by the typed one, both gone (echo … | base64 -d | sh)",
 			record: []procinfo.Ancestor{{PID: 31, Image: "/bin/sh", Exited: true, CmdLine: "sh"}, typed},
 			tier:   config.TierCritical, reason: "sh running commands fed to it through its input"},

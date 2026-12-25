@@ -15,7 +15,7 @@ func FileName(p string) string {
 }
 
 // IsBaitMark reports whether what (FileSeen.What, an archive entry's What)
-// marks a file as one of ABA's baits.
+// marks a file as one of Decoyline's baits.
 func IsBaitMark(what string) bool {
 	return strings.HasPrefix(what, "a bait") || strings.Contains(what, "(a bait")
 }

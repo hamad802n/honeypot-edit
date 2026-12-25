@@ -12,13 +12,13 @@ type AddressSwap struct {
 func (s AddressSwap) Summary() string {
 	switch s.Restoration {
 	case "confirmed":
-		return "ABA put the copied address back and checked it at that moment. Check the address again before sending."
+		return "Decoyline put the copied address back and checked it at that moment. Check the address again before sending."
 	case "attempted":
-		return "ABA tried to put the copied address back but could not confirm it. Check the address before sending."
+		return "Decoyline tried to put the copied address back but could not confirm it. Check the address before sending."
 	case "skipped-newer-copy":
-		return "The clipboard changed again. ABA skipped restoration to leave the newer copy alone."
+		return "The clipboard changed again. Decoyline skipped restoration to leave the newer copy alone."
 	case "gave-up":
-		return "The address kept changing. ABA stopped trying to put it back. Check every address before sending."
+		return "The address kept changing. Decoyline stopped trying to put it back. Check every address before sending."
 	}
 	return ""
 }

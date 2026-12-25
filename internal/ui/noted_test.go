@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"decoyline/internal/alerts"
 )
 
-// "It looks legitimate" is said only of a program ABA judged that way: a
+// "It looks legitimate" is said only of a program Decoyline judged that way: a
 // program the blocklist ended as it started (you said it wasn't yours)
 // says so instead (Windows test 2026-12-10), and a line about something put
 // back or a privacy heads-up adds nothing.

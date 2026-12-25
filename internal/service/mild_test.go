@@ -3,8 +3,8 @@ package service
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
 )
 
 // desktop-round-9: a command typed at a terminal that opened a bait (a

@@ -45,13 +45,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // The numbers, in one place.
@@ -167,7 +167,7 @@ type budgetUnit struct {
 }
 
 // budgetBook is the lineages' reads (its own lock: looked at under e.mu).
-// Kept on disk in ABA's data folder, administrators only (KeepBudget): a
+// Kept on disk in Decoyline's data folder, administrators only (KeepBudget): a
 // restart of the service must not give every lineage a new look.
 type budgetBook struct {
 	mu    sync.Mutex
@@ -523,7 +523,7 @@ func writeBudgetFile(file string, data []byte) error {
 	return err
 }
 
-// KeepBudget keeps the lineages' counts and allowances in file (in ABA's
+// KeepBudget keeps the lineages' counts and allowances in file (in Decoyline's
 // data folder, administrators only) and reads what's there: the service
 // calls it once at its start.
 func (e *Engine) KeepBudget(file string) error { return e.budget.keep(file, time.Now()) }
@@ -782,7 +782,7 @@ func (e *Engine) lineageOf(cls *classify.Classifier, v classify.Verdict, pid uin
 	up, _ = reportSure(up) // (candidate 4's starter rule, step 11: never keyed on a link only the start reports name)
 	chain = append(chain[:1], up...)
 	// (A program nothing vouches for whose chain is cut (its starter went
-	// away and ABA's record didn't see it start): every such read of the
+	// away and Decoyline's record didn't see it start): every such read of the
 	// account is one stranger's. Re-check 5.)
 	if e.stranger(cls, chain[0]) {
 		for _, a := range chain[1:] {
@@ -842,7 +842,7 @@ func (e *Engine) lineageOf(cls *classify.Classifier, v classify.Verdict, pid uin
 		who, whoSig, system = image, sig, true
 	}
 	if who == "" {
-		// Only the system's own tools and script hosts, as far as ABA can
+		// Only the system's own tools and script hosts, as far as Decoyline can
 		// see: counted together, per user (a helper per read adds up).
 		return budgetLine{key: "system:" + user, who: "the system's own tools (" + baseName(image) + ")"}
 	}
@@ -888,7 +888,7 @@ func budgetStoreUnit(r *detect.RealStore, at time.Time) budgetUnit {
 // sends what it reads elsewhere gets no look.
 func (e *Engine) budgetBait(cls *classify.Classifier, v classify.Verdict, pid uint32, ct int64, image string, sig provenance.Result, user, baitID, path string, now time.Time) classify.Verdict {
 	if !budgetMild(v) || baitID == "" || (cls != nil && cls.BudgetExempt(image, pid, &sig)) {
-		return v // (a backup, sync or security tool ABA knows, or one you said was yours: as before)
+		return v // (a backup, sync or security tool Decoyline knows, or one you said was yours: as before)
 	}
 	if v.AgentSearch != nil {
 		// (A coding agent's own search that reached a trap file: ended and
@@ -909,7 +909,7 @@ func (e *Engine) budgetBait(cls *classify.Classifier, v classify.Verdict, pid ui
 		name += " in " + baseName(parentDir(path))
 	}
 	if v.ReaderKeeps {
-		path = "" // (a backup or a cloud drive ABA knows, OneDrive syncing your folders: your files are one)
+		path = "" // (a backup or a cloud drive Decoyline knows, OneDrive syncing your folders: your files are one)
 	}
 	u := budgetUnit{key: budgetBaitUnit(baitID, path), name: name, at: now}
 	prog := e.progID(pid, image)
@@ -938,7 +938,7 @@ func budgetBaitUnit(baitID, path string) string {
 }
 
 // budgetPath is the path a bait read counts by (budgetBaitUnit): none for
-// a backup or a cloud drive ABA knows (v.ReaderKeeps).
+// a backup or a cloud drive Decoyline knows (v.ReaderKeeps).
 func budgetPath(v classify.Verdict, path string) string {
 	if v.ReaderKeeps {
 		return ""
@@ -962,11 +962,11 @@ func budgetHeld(v classify.Verdict, line budgetLine, before []budgetUnit, u budg
 		why = fmt.Sprintf("Was this you? %s (%s) read %s, and it %s. Your secrets carried off in one go is what a stealer does, so it gets no free look", line.who, baseName(image), name,
 			map[string]string{toolPacks: "packs what it reads into an archive", toolCopies: "copies what it reads elsewhere"}[tool])
 	default:
-		why = fmt.Sprintf("Was this you? %s read %s %s, then %s (%s). ABA lets one look go, whoever asks; a second secret in a day, or a third in a week, is held. If it was you, unfreeze it once: it finishes, and these may read for the rest of the day",
+		why = fmt.Sprintf("Was this you? %s read %s %s, then %s (%s). Decoyline lets one look go, whoever asks; a second secret in a day, or a third in a week, is held. If it was you, unfreeze it once: it finishes, and these may read for the rest of the day",
 			line.who, strings.Join(names, ", "), budgetWhen(before, u.at), name, baseName(image))
 	}
 	if v.Typed {
-		why += ". (This looks like something typed in your terminal; ABA can't tell typing from a program that types.)"
+		why += ". (This looks like something typed in your terminal; Decoyline can't tell typing from a program that types.)"
 	}
 	mark := &classify.BudgetMark{Lineage: line.key, Who: line.who, Read: append(names, name), Tool: tool, Program: baseName(image), Typed: v.Typed,
 		Image: image, Prog: prog, Units: append(units, u.key), Week: budgetWhen(before, u.at) != "today"}
@@ -991,7 +991,7 @@ func budgetHeld(v classify.Verdict, line budgetLine, before []budgetUnit, u budg
 // them, which is acted on at once. Past the look, a second unit is held.
 func (e *Engine) budgetReal(cls *classify.Classifier, v classify.Verdict, oa *detect.Access, image string, sig provenance.Result) string {
 	if v.Ignored || v.Builtin || v.ByRule || v.DecoyOwner || v.Host || v.Yours || (cls != nil && cls.BudgetExempt(image, oa.PID, &sig)) || !e.realSweepable(oa) {
-		return "" // (as before: see budgetMild; a backup, sync or security tool ABA knows)
+		return "" // (as before: see budgetMild; a backup, sync or security tool Decoyline knows)
 	}
 	if v.AgentSearch != nil {
 		return "" // (a coding agent's own search: agentsearch.go counts it, never the budget; combine-e)
@@ -1087,7 +1087,7 @@ func (e *Engine) budgetReal(cls *classify.Classifier, v classify.Verdict, oa *de
 // what started the key's own tool), wherever it runs: a scheduled job of
 // theirs run whether they're signed in or not runs in Windows' session 0,
 // or with full rights, and its question was decided, then never shown
-// (Windows run 2026-12-15, line 4). Never ABA's own test.
+// (Windows run 2026-12-15, line 4). Never Decoyline's own test.
 func (e *Engine) realSweepable(oa *detect.Access) bool {
 	if e.sweepable(oa.PID) {
 		return true
@@ -1136,7 +1136,7 @@ func budgetRealVerdict(v classify.Verdict, oa *detect.Access, image string) clas
 		why = r.Budget + ". A program nothing vouches for reading your real logins is how a stealer works: kill it, and if you don't know it, change the passwords of what it read, from another device"
 	}
 	if v.Typed {
-		why += ". (This looks like something typed in your terminal; ABA can't tell typing from a program that types.)"
+		why += ". (This looks like something typed in your terminal; Decoyline can't tell typing from a program that types.)"
 	}
 	read := r.BudgetRead
 	if len(read) == 0 {

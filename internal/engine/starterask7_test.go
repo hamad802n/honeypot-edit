@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // noQuestion fails if any alert is a question (a stranger's reads are
@@ -72,7 +72,7 @@ func TestAProgramBelowATypedCommandIsJudgedAsItself(t *testing.T) {
 
 // userApp is an app installed just for you, by system: its program, its
 // verified maker and the system's program that starts apps (nil: Linux,
-// where ABA verifies no maker).
+// where Decoyline verifies no maker).
 func userApp(t *testing.T, dir string) (procinfo.Ancestor, provenance.Result, procinfo.Ancestor) {
 	t.Helper()
 	switch runtime.GOOS {
@@ -85,7 +85,7 @@ func userApp(t *testing.T, dir string) (procinfo.Ancestor, provenance.Result, pr
 			provenance.Result{Valid: true, Signed: true, Signer: "Developer ID Application: Microsoft Corporation (UBF8T346G9)", ID: "com.microsoft.VSCode"},
 			procinfo.Ancestor{PID: 1, Image: "/sbin/launchd", CreateTime: 10}
 	}
-	t.Skip("Linux: no maker ABA can verify on a program in your folders (the question of a typed command or a job instead)")
+	t.Skip("Linux: no maker Decoyline can verify on a program in your folders (the question of a typed command or a job instead)")
 	return procinfo.Ancestor{}, provenance.Result{}, procinfo.Ancestor{}
 }
 

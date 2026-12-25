@@ -6,13 +6,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trusted"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/trusted"
 )
 
 // Runs you answered.
@@ -28,11 +28,11 @@ import (
 // Something of another kind is new, and alerts once, saying so ("You let
 // this run a moment ago; it is now sending to Discord"): changing or
 // deleting baits, reading your real data, sending to a place stealers send
-// to, or a program ABA hadn't seen (unsigned, not the answered one's own
+// to, or a program Decoyline hadn't seen (unsigned, not the answered one's own
 // file) that the run started reading a bait.
 //
 // The answer is on record (config.State.LetRun) before the run is let go
-// (respond.Resume): ABA reads it from there the moment the run does
+// (respond.Resume): Decoyline reads it from there the moment the run does
 // anything with a bait, so the run's very next step is already covered.
 
 // answer is one run you answered (under e.mu).
@@ -50,7 +50,7 @@ type answeredRun struct {
 	alert   string
 	root    strikeKey // the run you answered
 	self    bool      // the process is that run (false: a program it started)
-	// joined: a program the run started that ABA hadn't seen (not the
+	// joined: a program the run started that Decoyline hadn't seen (not the
 	// run's own file, not a system or signed program): not what you
 	// answered.
 	joined bool
@@ -158,7 +158,7 @@ func (e *Engine) answeredAlert(k strikeKey) *alerts.Alert {
 
 // answerFor is the run you answered that pid (started at ct, running
 // image) is, or is part of, for its read at "at": nil if none. cls judges
-// whether a program the run started is one ABA hadn't seen (nil: never).
+// whether a program the run started is one Decoyline hadn't seen (nil: never).
 // The shell window a caught command was typed into is never the run you
 // answered, even when the catch was put down to it (see windowOnly).
 func (e *Engine) answerFor(cls *classify.Classifier, pid uint32, ct int64, image string, at time.Time) *answeredRun {
@@ -195,7 +195,7 @@ func (e *Engine) answerFor(cls *classify.Classifier, pid uint32, ct int64, image
 	}
 	// A program the run started, for the same job or not. (One that has
 	// exited by now, a copy tool its script ran: what started it, from
-	// ABA's record.)
+	// Decoyline's record.)
 	chain := e.ancestors(pid)
 	if e.Ops.CreateTime(pid) != ct {
 		chain = e.exitedAncestors(pid, ct)
@@ -272,7 +272,7 @@ func (e *Engine) answeredBefore(id string, at time.Time) bool {
 var startedAt = procinfo.CreateTimeAt // (a test sets its own)
 
 // joinedRun reports whether image, started by the run you answered (rk,
-// running rootImage), is a program ABA hadn't seen: not the run's own file,
+// running rootImage), is a program Decoyline hadn't seen: not the run's own file,
 // not a system program, not signed.
 func (e *Engine) joinedRun(cls *classify.Classifier, rk strikeKey, rootImage, image string, pid uint32, ct int64) bool {
 	if cls == nil || image == "" {
@@ -284,7 +284,7 @@ func (e *Engine) joinedRun(cls *classify.Classifier, rk strikeKey, rootImage, im
 	if rootImage != "" && paths.Same(rootImage, image) {
 		return false
 	}
-	// (ABA's own by its process, never by a file like ABA's: own.go.)
+	// (Decoyline's own by its process, never by a file like Decoyline's: own.go.)
 	if cls.SystemBinary(image) || e.isOwn(pid, ct) {
 		return false
 	}

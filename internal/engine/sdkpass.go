@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/provenance"
 )
 
 // noSDKPass: a validly signed program reading cloud credentials (~/.aws)
@@ -17,7 +17,7 @@ import (
 // nothing at all for a stealer signed with a bought certificate (security
 // review 2026-12-14). Not for one that runs from where stealers come from
 // (devFrom: Downloads, a temporary folder, an unpacked archive, a folder
-// marked untrusted, a downloaded file) or that ABA first saw run this week
+// marked untrusted, a downloaded file) or that Decoyline first saw run this week
 // (newlyArrived): those are judged as for any bait. A coding CLI or SDK
 // tool installed earlier, per user or for everyone, keeps it.
 //
@@ -33,21 +33,21 @@ func (e *Engine) noSDKPass(cls *classify.Classifier, oa *detect.Access, image st
 }
 
 const (
-	// newlyFor: first seen run by ABA this recently. A week covers a
+	// newlyFor: first seen run by Decoyline this recently. A week covers a
 	// stealer that waits a few days before it starts; software used
 	// longer than that keeps the pass.
 	newlyFor = 7 * 24 * time.Hour
-	// recordGrace: ABA's record must have been running this long before
-	// the program's first sight, or the program was there before ABA (in
+	// recordGrace: Decoyline's record must have been running this long before
+	// the program's first sight, or the program was there before Decoyline (in
 	// its first day everything is "new" to it).
 	recordGrace = 24 * time.Hour
 )
 
-// firstSeen asks ABA's record of what it saw run (tests replace it).
+// firstSeen asks Decoyline's record of what it saw run (tests replace it).
 var firstSeen = classify.FirstSeen
 
-// newlyArrived reports whether image, signed by sig, is a program ABA first
-// saw run within newlyFor, well after its record began. From ABA's own
+// newlyArrived reports whether image, signed by sig, is a program Decoyline first
+// saw run within newlyFor, well after its record began. From Decoyline's own
 // record only (an update by the same signer keeps the old date), never the
 // file's times.
 func newlyArrived(image string, sig provenance.Result, now time.Time) bool {

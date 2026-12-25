@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/wintest"
+	"decoyline/internal/wintest"
 )
 
 // Short names are expanded only for plain paths on a local drive: an

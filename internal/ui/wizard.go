@@ -5,14 +5,14 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"decoyline/internal/platform"
 
 	"github.com/charmbracelet/huh"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/paths"
 )
 
 // WizardInput is what the wizard knows before asking.
@@ -173,7 +173,7 @@ func newWizard(in WizardInput) *wizard {
 	var modeSel *huh.Select[string]
 	if ex == nil {
 		intro = huh.NewNote().Title("Let's set up your tripwires").Description(noteText(
-			"ABA plants fake passwords, wallets and app data around your " + platform.PC + ". Nothing legitimate ever reads them, so when something does, ABA freezes it, cuts its internet and tells you, before your real data leaves.\n\n" +
+			"Decoyline plants fake passwords, wallets and app data around your " + platform.PC + ". Nothing legitimate ever reads them, so when something does, Decoyline freezes it, cuts its internet and tells you, before your real data leaves.\n\n" +
 				Dim.Render("Protecting ") + Plain.Render(in.User.Name) + Dim.Render("  ·  "+in.User.Profile)))
 		modeSel = huh.NewSelect[string]().Title("How would you like to set it up?").Options(
 			huh.NewOption("Recommended  "+Fainter.Render(fmt.Sprintf("%d baits · Balanced response · a few quick questions", len(o.Baits))), modeRecommended),
@@ -181,7 +181,7 @@ func newWizard(in WizardInput) *wizard {
 		).Value(&mode)
 	} else {
 		intro = huh.NewNote().Title("Change your setup").Description(noteText(
-			"A Better Antivirus is already installed for " + Plain.Render(in.User.Name) + ".\n" +
+			"Decoyline is already installed for " + Plain.Render(in.User.Name) + ".\n" +
 				Dim.Render("Your alerts, trusted programs and planted baits are kept either way.")))
 		modeSel = huh.NewSelect[string]().Title("What would you like to do?").Options(
 			huh.NewOption("Keep my settings  "+Fainter.Render("repair or upgrade the install, change nothing"), modeKeep),
@@ -198,7 +198,7 @@ func newWizard(in WizardInput) *wizard {
 		).WithHideFunc(func() bool { return mode != modeRecommended || syncNote == "" }),
 
 		huh.NewGroup(
-			huh.NewMultiSelect[string]().Title("Which baits should ABA plant?").Description(baitsDesc).
+			huh.NewMultiSelect[string]().Title("Which baits should Decoyline plant?").Description(baitsDesc).
 				Options(opts...).Height(min(len(opts)+2, 14)).Value(&o.Baits).
 				Validate(func(v []string) error {
 					if len(v) == 0 {
@@ -221,13 +221,13 @@ func newWizard(in WizardInput) *wizard {
 
 		huh.NewGroup(
 			huh.NewConfirm().Title("Keep baits out of your Recent files?").
-				Description("If you open a bait yourself, Windows lists it under Recent files, and apps like Copilot then read it. ABA removes those shortcuts automatically.").
+				Description("If you open a bait yourself, Windows lists it under Recent files, and apps like Copilot then read it. Decoyline removes those shortcuts automatically.").
 				Affirmative("Yes").Negative("No").Value(&cleanRecent),
 		).WithHideFunc(func() bool { return !custom() }),
 
 		huh.NewGroup(
-			huh.NewConfirm().Title("Keep A Better Antivirus up to date automatically?").
-				Description("Once a day it checks ABA's update site and installs a new version, but only if the release is signed with ABA's release key and the download matches its signed checksum.").
+			huh.NewConfirm().Title("Keep Decoyline up to date automatically?").
+				Description("Once a day it checks Decoyline's update site and installs a new version, but only if the release is signed with Decoyline's release key and the download matches its signed checksum.").
 				Affirmative("Yes, automatically").Negative("No, I'll update myself").Value(&autoUpdate),
 		).WithHideFunc(func() bool { return mode == modeKeep && !updateUnasked }),
 
@@ -235,7 +235,7 @@ func newWizard(in WizardInput) *wizard {
 			huh.NewNote().Title("Ready").DescriptionFunc(func() string {
 				return noteText(reviewSummary(mode, len(o.Baits)+len(o.CustomBaits), o.Preset, autoUpdate))
 			}, []any{&mode, &o.Baits, &o.Preset, &autoUpdate, &warnActs}),
-			huh.NewConfirm().Title(map[bool]string{true: "Go ahead?", false: "Install A Better Antivirus?"}[ex != nil]).
+			huh.NewConfirm().Title(map[bool]string{true: "Go ahead?", false: "Install Decoyline?"}[ex != nil]).
 				Affirmative(map[bool]string{true: "Apply", false: "Install"}[ex != nil]).Negative("Cancel").Value(&confirm),
 		),
 	).WithTheme(Theme()).WithKeyMap(KeyMap()).WithShowHelp(true).WithWidth(formW)
@@ -275,7 +275,7 @@ func newWizard(in WizardInput) *wizard {
 func presetDetail(id string) string {
 	switch id {
 	case "alert":
-		return "Tell you, and nothing else. ABA never touches a process or the network."
+		return "Tell you, and nothing else. Decoyline never touches a process or the network."
 	case "balanced":
 		return "A critical reader (an unsigned program from Temp or Downloads, a script host, anything going through several apps' data) is frozen and cut off from the internet; the rest of your " + platform.PC + " stays online. Merely suspicious readers just alert you."
 	case "strict":
@@ -288,7 +288,7 @@ func presetDetail(id string) string {
 
 func reviewSummary(mode string, nBaits int, preset string, autoUpdate bool) string {
 	if mode == modeKeep {
-		s := "ABA will be reinstalled in place with your current settings:\n" +
+		s := "Decoyline will be reinstalled in place with your current settings:\n" +
 			Fainter.Render("program files, the background service, Windows auditing and your baits are checked and repaired.")
 		return s
 	}

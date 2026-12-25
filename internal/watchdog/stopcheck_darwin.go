@@ -4,13 +4,13 @@ import (
 	"os"
 	"os/exec"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // The stop check (package offwatch) is a launchd daemon: root's launchd
 // runs `aba stop-check` when the Mac starts and every minute, so it may
-// read the service state. It runs ABA's program through its link named
-// "ABA" (how Login Items names it), once install made the link.
+// read the service state. It runs Decoyline's program through its link named
+// "Decoyline" (how Login Items names it), once install made the link.
 const stopCheckLabel = paths.BundleID + ".stopcheck"
 
 func stopCheckFile() string { return "/Library/LaunchDaemons/" + stopCheckLabel + ".plist" }

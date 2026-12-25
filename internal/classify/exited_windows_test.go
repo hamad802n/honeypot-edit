@@ -4,14 +4,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // Commands an AI agent runs through Git for Windows' bash last
 // milliseconds: by the time Windows' event log reports the read, the bash
-// that did it has exited. Its chain then comes from ABA's record of process
+// that did it has exited. Its chain then comes from Decoyline's record of process
 // starts (Classifier.Exited and Ancestors, as the engine sets them), and
 // Git's bash and tools, unsigned in Program Files, count as Git's own. The
 // owner's case (v0.12.3): T3 Code had Git's bash search the home folder,
@@ -58,7 +58,7 @@ func TestExitedReadersAndGitTools(t *testing.T) {
 	cases := []struct {
 		name    string
 		chain   []proc // the reader first, then what started it
-		lineage bool   // what started an exited reader is in ABA's record (else it can't be seen)
+		lineage bool   // what started an exited reader is in Decoyline's record (else it can't be seen)
 		tier    config.Tier
 		noStop  bool
 		agent   string
@@ -178,7 +178,7 @@ func TestExitedReadersAndGitTools(t *testing.T) {
 			if tc.why != "" && (len(v.Reasons) == 0 || !strings.Contains(v.Reasons[0], tc.why)) {
 				t.Errorf("reason %q doesn't say %q", v.Reasons, tc.why)
 			}
-			if reader.exited && tc.lineage && tc.noStop && !strings.Contains(strings.Join(v.Reasons, " "), "had finished before ABA looked") {
+			if reader.exited && tc.lineage && tc.noStop && !strings.Contains(strings.Join(v.Reasons, " "), "had finished before Decoyline looked") {
 				t.Errorf("doesn't say it had exited: %q", v.Reasons)
 			}
 		})

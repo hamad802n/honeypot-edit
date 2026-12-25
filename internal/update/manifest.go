@@ -38,7 +38,7 @@ package update
 // the price of a site that isn't trusted; a signed manifest can't be made
 // to expire without the release key signing new ones on a schedule.
 //
-// Newer versions of ABA may add fields to the manifest (older ones ignore
+// Newer versions of Decoyline may add fields to the manifest (older ones ignore
 // them); "schema" changes only for a manifest older versions must refuse.
 
 import (
@@ -53,7 +53,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/plainerr"
+	"decoyline/internal/plainerr"
 )
 
 const (
@@ -109,7 +109,7 @@ func NewManifest(m Manifest) ([]byte, error) {
 
 // WrapManifest makes the file to publish from the manifest's bytes and the
 // signature (base64, as scripts/sign writes it). It checks the signature
-// first: a manifest that ABA would refuse is never written.
+// first: a manifest that Decoyline would refuse is never written.
 func WrapManifest(manifest, sig []byte) ([]byte, error) {
 	if err := VerifySignature(manifest, sig); err != nil {
 		return nil, err

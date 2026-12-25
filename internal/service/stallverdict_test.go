@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 func TestStallVerdict(t *testing.T) {
@@ -39,7 +39,7 @@ func TestStallVerdict(t *testing.T) {
 			t.Errorf("%s: %q", c.name, s)
 		}
 	}
-	if s := verdictSay(config.StallComputer, "x", 50); !strings.HasPrefix(s, "the whole PC (or virtual machine) was paused for about 50 s, not only ABA") {
+	if s := verdictSay(config.StallComputer, "x", 50); !strings.HasPrefix(s, "the whole PC (or virtual machine) was paused for about 50 s, not only Decoyline") {
 		t.Errorf("%q", s)
 	}
 }

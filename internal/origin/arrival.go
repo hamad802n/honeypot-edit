@@ -4,14 +4,14 @@ package origin
 // honestly say: its own download stamp; else the archive it came out of
 // (only when the link is solid) and that archive's stamp; else the stamp
 // of the downloaded program that started it. Every step names only what
-// a file or ABA's own record says. Nothing here goes on the internet.
+// a file or Decoyline's own record says. Nothing here goes on the internet.
 
 import (
 	"regexp"
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
+	"decoyline/internal/cmdline"
 )
 
 // Arrival is how a file got here. Every field is a fact read from this
@@ -27,7 +27,7 @@ type Arrival struct {
 	Mark *Origin `json:"mark,omitempty"`
 	From string  `json:"from,omitempty"` // self | archive | starter
 	// Archive is the archive it came out of (a path, or a name alone when
-	// only its name is known), Link how ABA knows (see the Link* values),
+	// only its name is known), Link how Decoyline knows (see the Link* values),
 	// Unpacker the program that unpacked it, when known (a file name).
 	Archive  string `json:"archive,omitempty"`
 	Link     string `json:"link,omitempty"`
@@ -39,7 +39,7 @@ type Arrival struct {
 	Why string `json:"why,omitempty"`
 }
 
-// How ABA knows it came out of the archive.
+// How Decoyline knows it came out of the archive.
 const (
 	LinkStamp  = "stamp"  // its own stamp names the archive (File Explorer)
 	LinkListed = "listed" // the archive next to it lists a file of its name and size
@@ -53,7 +53,7 @@ const (
 	WhyNone   = "none"   // the file has no download stamp
 	WhyLocal  = "local"  // Windows: its stamp says this PC, the local network or a trusted site
 	WhySystem = "system" // it's part of the operating system
-	WhyUnread = "unread" // ABA couldn't look at the file (gone, too slow)
+	WhyUnread = "unread" // Decoyline couldn't look at the file (gone, too slow)
 )
 
 // Looker reads what Trace needs from the computer. The engine's reads

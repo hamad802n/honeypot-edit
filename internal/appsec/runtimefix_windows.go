@@ -14,8 +14,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/paths"
+	"decoyline/internal/provenance"
 )
 
 // RepairRuntime puts the normal Windows permissions back on the WebView2
@@ -203,10 +203,10 @@ func WriteRepairResult(r RepairResult) error {
 	return os.Rename(tmp, resultFile())
 }
 
-// ErrNoService: ABA's service couldn't be asked, or didn't answer.
-var ErrNoService = errors.New("ABA's service didn't answer")
+// ErrNoService: Decoyline's service couldn't be asked, or didn't answer.
+var ErrNoService = errors.New("Decoyline's service didn't answer")
 
-// AskService asks ABA's service for the repair (ask sends it the request:
+// AskService asks Decoyline's service for the repair (ask sends it the request:
 // svcctl's) and waits up to wait for its answer. An administrator's call:
 // the answer is in the app's admin-only folder.
 func AskService(ask func() error, wait time.Duration) (RepairResult, error) {
@@ -261,7 +261,7 @@ func withRepairPrivileges(f func(tok windows.Token) error) error {
 			return fmt.Errorf("AdjustTokenPrivileges: %w", e)
 		}
 		if errors.Is(e, windows.ERROR_NOT_ALL_ASSIGNED) {
-			return fmt.Errorf("%s isn't held: this needs ABA's service or an administrator", name)
+			return fmt.Errorf("%s isn't held: this needs Decoyline's service or an administrator", name)
 		}
 	}
 	return f(tok)

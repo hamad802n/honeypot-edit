@@ -40,7 +40,7 @@ const FullEveryMinute = true
 // Task Scheduler's own bookkeeping): one look once they've settled.
 const watchSettle = 2 * time.Second
 
-// Watch tells changed, at once, whenever one of ABA's two tasks is
+// Watch tells changed, at once, whenever one of Decoyline's two tasks is
 // changed, switched off, deleted or made anew (Task Scheduler rewrites its
 // file each time), until ctx is done. Only those two files' names are
 // looked at; the rest of the folder's goings-on are ignored.
@@ -99,7 +99,7 @@ func Watch(ctx context.Context, changed func()) {
 }
 
 // ours: one of the changes in buf (FILE_NOTIFY_INFORMATION records) is to
-// one of ABA's two tasks.
+// one of Decoyline's two tasks.
 func ours(buf []byte) bool {
 	for off := 0; off+12 <= len(buf); {
 		next := int(*(*uint32)(unsafe.Pointer(&buf[off])))
@@ -119,7 +119,7 @@ func ours(buf []byte) bool {
 	return false
 }
 
-// isOurTask: name (as the folder lists it) is one of ABA's two tasks.
+// isOurTask: name (as the folder lists it) is one of Decoyline's two tasks.
 func isOurTask(name string) bool {
 	return strings.EqualFold(name, Name) || strings.EqualFold(name, StopCheckName)
 }

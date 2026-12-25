@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
-// Replant writes over a bait's files only when every one is ABA's and still
-// exactly as ABA left it; decided from metadata alone.
+// Replant writes over a bait's files only when every one is Decoyline's and still
+// exactly as Decoyline left it; decided from metadata alone.
 func TestReplantable(t *testing.T) {
 	dir := t.TempDir()
 	mk := func(name, text string) config.BaitFile {
@@ -24,7 +24,7 @@ func TestReplantable(t *testing.T) {
 	}
 	ok := &config.BaitState{ID: "a", Status: "ok", Files: []config.BaitFile{mk("a.txt", "fake"), mk("b.txt", "fake too")}}
 	if why := Replantable(ok); why != "" {
-		t.Fatalf("ABA's own files, as ABA left them: %s", why)
+		t.Fatalf("Decoyline's own files, as Decoyline left them: %s", why)
 	}
 	// One of them gone: planted again (that's what replant is for).
 	gone := *ok
@@ -38,7 +38,7 @@ func TestReplantable(t *testing.T) {
 	f := mk("c.txt", "fake")
 	os.WriteFile(f.Path, []byte("someone else's now"), 0o600)
 	changed.Files = []config.BaitFile{f}
-	if why := Replantable(&changed); !strings.Contains(why, "changed after ABA made it") {
+	if why := Replantable(&changed); !strings.Contains(why, "changed after Decoyline made it") {
 		t.Fatalf("changed: %q", why)
 	}
 	// Same size, touched later: also changed.

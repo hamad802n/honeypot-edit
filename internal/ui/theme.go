@@ -1,4 +1,4 @@
-// Package ui holds ABA's terminal look: colours, layout helpers, the
+// Package ui holds Decoyline's terminal look: colours, layout helpers, the
 // install wizard, the live status dashboard and the step runner.
 //
 // One palette everywhere: green for "protected / yes / go", red for danger,
@@ -18,7 +18,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"golang.org/x/term"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 var (
@@ -79,7 +79,7 @@ func Width() int {
 
 // ---- logo ----
 
-// The wordmark: "ABA" in half-block letters, two rows tall.
+// The wordmark: "Decoyline" in half-block letters, two rows tall.
 var logoRows = [2]string{"▄▀█ █▄▄ ▄▀█", "█▀█ █▄█ █▀█"}
 
 // Logo renders the wordmark with a soft green gradient.
@@ -112,7 +112,7 @@ func lerp(a, b, t float64) int { return int(a + (b-a)*t + 0.5) }
 // the name, and what this screen is.
 func Banner(subtitle string) string {
 	logo := Logo()
-	name := Bold.Render("A Better Antivirus")
+	name := Bold.Render("Decoyline")
 	return " " + logo[0] + "   " + name + "\n" + " " + logo[1] + "   " + Dim.Render(subtitle)
 }
 
@@ -334,7 +334,7 @@ const Tagline = "it's not an antivirus. it's a better one."
 
 // ---- forms ----
 
-// Theme is the look of every question ABA asks (huh forms), in ABA's palette.
+// Theme is the look of every question Decoyline asks (huh forms), in Decoyline's palette.
 func Theme() *huh.Theme {
 	t := huh.ThemeBase()
 	button := lipgloss.NewStyle().Padding(0, 2).MarginRight(1)

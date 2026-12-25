@@ -7,11 +7,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/doctor"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/config"
+	"decoyline/internal/doctor"
+	"decoyline/internal/install"
+	"decoyline/internal/trust"
+	"decoyline/internal/ui"
 )
 
 // ---- recent ----
@@ -21,7 +21,7 @@ func recentCmd() *cobra.Command {
 		Use:   "recent [on|off]",
 		Short: "Keep baits out of your Recent files",
 		Long: "If you open a bait yourself, Windows lists it under Recent files, and apps like Copilot then read it.\n" +
-			"With this on (the default), ABA removes those shortcuts.",
+			"With this on (the default), Decoyline removes those shortcuts.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {

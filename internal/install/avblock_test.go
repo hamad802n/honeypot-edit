@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// A file an antivirus takes away (or empties) right after ABA wrote it is
+// A file an antivirus takes away (or empties) right after Decoyline wrote it is
 // told apart from other failures, on every system.
 func TestAVBlockedFileGoneOrEmptied(t *testing.T) {
 	dir := t.TempDir()

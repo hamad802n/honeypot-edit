@@ -3,21 +3,21 @@ package baits
 // Where the baits go, and where the real apps keep the secrets they stand in
 // for: the bait places, read from a plain data file, bait-places.txt.
 //
-// ABA has to know where browsers, wallets, chat apps, SSH and cloud tools
+// Decoyline has to know where browsers, wallets, chat apps, SSH and cloud tools
 // keep their passwords and sessions on each system: to plant its fakes
 // there, and to watch the real ones (stores.go). A program that carries
 // that list is what antivirus engines take for a password stealer
-// (Kaspersky called ABA for macOS one: HEUR:Trojan-PSW.OSX.Agent.b), so the
+// (Kaspersky called Decoyline for macOS one: HEUR:Trojan-PSW.OSX.Agent.b), so the
 // program does not carry it. The list is data, next to the program.
 //
-//   - every installer puts bait-places.txt next to ABA (PlacesFile), and
+//   - every installer puts bait-places.txt next to Decoyline (PlacesFile), and
 //     every release lists it in its signed checksum lists, so updates bring
 //     it and check it like the program itself;
-//   - ABA only uses the copy its own version ships: the file's SHA-256 is
+//   - Decoyline only uses the copy its own version ships: the file's SHA-256 is
 //     in the program (PlacesSHA256), and a file that doesn't match it, or
 //     can't be read, is refused, whoever changed it. A list of someone
-//     else's making could move the baits, or blind ABA to a real store;
-//   - without it (a build from source, a broken install), ABA still runs and
+//     else's making could move the baits, or blind Decoyline to a real store;
+//   - without it (a build from source, a broken install), Decoyline still runs and
 //     says so (PlacesErr, `aba doctor`, the status): what's already planted
 //     is still watched, from the record of what was planted, and nothing is
 //     planted, moved or taken away until the list is back. The service
@@ -42,11 +42,11 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // PlacesFileName is the bait places' file, in the source (this folder) and
-// where ABA is installed (PlacesFile).
+// where Decoyline is installed (PlacesFile).
 const PlacesFileName = "bait-places.txt"
 
 // maxPlaces is the most a bait places file may weigh: it's about 40 KB.
@@ -63,8 +63,8 @@ var (
 )
 
 // ErrNotOurPlaces: a bait places file that isn't the one this version of
-// ABA ships.
-var ErrNotOurPlaces = errors.New("isn't the one this version of ABA ships (it was changed, or belongs to another version)")
+// Decoyline ships.
+var ErrNotOurPlaces = errors.New("isn't the one this version of Decoyline ships (it was changed, or belongs to another version)")
 
 // PlacesErr is why there's no list of bait places in use, or nil. Without
 // one, nothing is planted or taken away, and the flight recorder doesn't
@@ -100,7 +100,7 @@ func LoadPlaces() error {
 	return err
 }
 
-// placesCandidates are where LoadPlaces looks: where ABA installs the file,
+// placesCandidates are where LoadPlaces looks: where Decoyline installs the file,
 // next to the running program, then where a package put it
 // (PackagedPlaces).
 func placesCandidates() []string {
@@ -159,7 +159,7 @@ func readPlaces(path string) ([]byte, error) {
 	return b, nil
 }
 
-// CheckPlaces checks that b is the bait places file this version of ABA
+// CheckPlaces checks that b is the bait places file this version of Decoyline
 // ships (its SHA-256 is PlacesSHA256) and reads it. It's how a file is
 // checked before it's installed and before it's used.
 func CheckPlaces(b []byte) (*places, error) {
@@ -303,7 +303,7 @@ type baitPlace struct {
 	registry                     []regPlace
 }
 
-// regPlace is one "registry" line of a bait (Windows): a value ABA sets in
+// regPlace is one "registry" line of a bait (Windows): a value Decoyline sets in
 // the person's part of the registry while the bait is planted, pointing at
 // the bait's folder, the way the real app's installer leaves one for
 // programs to find it by.
@@ -696,7 +696,7 @@ func (sys *systemPlaces) checkBait(b *baitPlace, before map[string]bool) error {
 	case b.within != "" && (b.experimental == "" || b.def || len(b.files) != 1 || !b.files[0].audit):
 		return errors.New("within: an experimental bait, not chosen by default, of one watched file")
 	case b.within != "" && b.experimental != "" && !innerSwitches[b.experimental]:
-		return fmt.Errorf("experimental: %q isn't a switch ABA knows", b.experimental)
+		return fmt.Errorf("experimental: %q isn't a switch Decoyline knows", b.experimental)
 	case b.first && (b.inside == "" || b.profiles != "" || len(sys.pools[firstPool]) == 0):
 		return errors.New("first: only for a fake profile inside a Chromium browser, with a first-profile pool")
 	}
@@ -815,7 +815,7 @@ func checkPath(p string, inner func(tok string) error) error {
 					return err
 				}
 			default:
-				return fmt.Errorf("%q doesn't start with a folder ABA knows", p)
+				return fmt.Errorf("%q doesn't start with a folder Decoyline knows", p)
 			}
 			continue
 		}

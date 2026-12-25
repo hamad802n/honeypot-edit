@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
-// What ABA knows is worth more to a stealer than to anyone else: state.json
+// What Decoyline knows is worth more to a stealer than to anyone else: state.json
 // lists every bait, config.json says which programs you trusted with which
 // bait, the alerts and the log name baits too. Anything running as you could
 // once read all of it, and simply walk around every tripwire.
@@ -21,7 +21,7 @@ import (
 // something frozen) goes in a separate file anyone may read: Public.
 
 // Public is what the dashboard shows without admin rights. No paths, no bait
-// names, no program names, no alert contents. And not how ABA is set to
+// names, no program names, no alert contents. And not how Decoyline is set to
 // respond: "alerts only" tells a stealer it can read
 // what it likes and will only be reported, not stopped.
 type Public struct {
@@ -51,7 +51,7 @@ type Public struct {
 	// (alerts.Answers; a test waits for nothing). Absent before v0.11.
 	Waiting *int `json:"waiting,omitempty"`
 	// Latest is the newest alert that wasn't only noted (a catch, a
-	// warning, ABA's safe test): when, whether it was the test, whether it's
+	// warning, Decoyline's safe test): when, whether it was the test, whether it's
 	// still open. Only that: no name, path or ID. For the icon in the
 	// taskbar's corner (the notification area). Absent: none, or a service from
 	// before it.
@@ -201,7 +201,7 @@ func LockDataDir() error {
 // claimDir, Windows): <data folder><movedAsideMark><when>.
 const movedAsideMark = ".moved-aside-"
 
-// MovedAside lists the data folders ABA moved aside on this computer,
+// MovedAside lists the data folders Decoyline moved aside on this computer,
 // because someone other than an administrator had made them (Windows).
 func MovedAside() []string {
 	m, _ := filepath.Glob(paths.DataDir() + movedAsideMark + "*")

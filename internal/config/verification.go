@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // ProtectionTest keeps the last outcome separately from evidence of a pass.

@@ -1,6 +1,6 @@
 package config
 
-// Stalls: the times ABA's service didn't get to run (package service,
+// Stalls: the times Decoyline's service didn't get to run (package service,
 // stall.go), with what paused, kept for a week, so that a tester can say "no
 // stalls" or "2, both whole-computer pauses" without reading the log
 // (`aba doctor`, the status).
@@ -13,8 +13,8 @@ import (
 
 // What paused, in a stall.
 const (
-	StallComputer = "computer" // the whole computer paused (not ABA)
-	StallService  = "service"  // ABA's service paused while the computer kept running
+	StallComputer = "computer" // the whole computer paused (not Decoyline)
+	StallService  = "service"  // Decoyline's service paused while the computer kept running
 	StallUnknown  = "unknown"  // can't tell
 )
 
@@ -57,7 +57,7 @@ const catchUpSlack = 2 * time.Second
 // stall it woke late because of, and says which (nil: none, so it's a late
 // wake of its own: AddLateWake). That is a stall that began before the
 // guard woke and hadn't ended (within catchUpSlack) when the open came: the
-// whole computer, or ABA's service, stopped between the open and the
+// whole computer, or Decoyline's service, stopped between the open and the
 // guard's wake, and the guard caught up when it ran again.
 func (st *State) AddCatchUp(at time.Time, late time.Duration) *Stall {
 	open := at.Add(-late)
@@ -127,7 +127,7 @@ func (st *State) StallSummary(now time.Time) string {
 		var parts []string
 		for _, k := range []struct{ key, one, many string }{
 			{StallComputer, "whole-computer pause", "whole-computer pauses"},
-			{StallService, "pause of ABA's service alone", "pauses of ABA's service alone"},
+			{StallService, "pause of Decoyline's service alone", "pauses of Decoyline's service alone"},
 			{StallUnknown, "can't tell what paused", "can't tell what paused"},
 		} {
 			switch c[k.key] {

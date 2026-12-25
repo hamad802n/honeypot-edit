@@ -7,9 +7,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/stallwatch"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/stallwatch"
 )
 
 // diagnoseCmd: switches for finding out what went wrong, for testers

@@ -25,7 +25,7 @@ func TestSavedPreferences(t *testing.T) {
 	}
 }
 
-// ABA's icon in the taskbar's corner is on, and opening ABA at sign-in off,
+// Decoyline's icon in the taskbar's corner is on, and opening Decoyline at sign-in off,
 // for a new config and for one from before either setting existed (an
 // upgrade): neither field is in the file then. Each one reads back as set.
 func TestIconDefaults(t *testing.T) {

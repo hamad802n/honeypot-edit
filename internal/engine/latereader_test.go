@@ -7,15 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/provenance"
+	"decoyline/internal/safefile"
 )
 
 // The final Mac run (check 5b): a scanner run's reads were quiet, but the
-// event for one more read reached ABA after the run had ended, and the
-// Mac put it down to the shell that started it. Here: what ABA recorded
+// event for one more read reached Decoyline after the run had ended, and the
+// Mac put it down to the shell that started it. Here: what Decoyline recorded
 // while the reader lived decides about its late read (KnownReader, which
 // the Mac asks before it puts anything down to the starter).
 
@@ -79,7 +79,7 @@ func TestLateWriteOfYourScannersRunEndsThePass(t *testing.T) {
 	}
 }
 
-// A run of the scanner that read nothing while ABA watched has no pass on
+// A run of the scanner that read nothing while Decoyline watched has no pass on
 // record: its late read is not known by the pass (what the program is
 // decides, as for any reader).
 func TestLateReadNeedsThePassOnRecord(t *testing.T) {
@@ -122,7 +122,7 @@ func TestLateReadOfAVouchedProgramIsKnown(t *testing.T) {
 	}
 }
 
-// A program ABA knows nothing good of (the fast read-and-exit stealer)
+// A program Decoyline knows nothing good of (the fast read-and-exit stealer)
 // is not known: it stays caught, and the alert is about it by name, never
 // about something else reading.
 func TestLateReadOfAnUnknownProgramStaysCaught(t *testing.T) {

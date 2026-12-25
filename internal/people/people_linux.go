@@ -9,9 +9,9 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
+	"decoyline/internal/baits"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // order: the session's login UID (which su and sudo keep: the person who
@@ -71,7 +71,7 @@ func folders(home, uid string) config.UserInfo {
 // the user's own, so what it says is only taken when it's a place of
 // theirs: inside their home folder, or a folder that belongs to them, after
 // following links (see theirs). Anything else (/etc/cron.d, $HOME/../..)
-// falls back to the usual name. ABA then plants and writes there with that
+// falls back to the usual name. Decoyline then plants and writes there with that
 // user's rights only (see baits.asPerson).
 func xdgUserDirs(home, cfgHome, uid string) map[string]string {
 	out := map[string]string{"DESKTOP": filepath.Join(home, "Desktop"), "DOCUMENTS": filepath.Join(home, "Documents"), "DOWNLOAD": filepath.Join(home, "Downloads")}

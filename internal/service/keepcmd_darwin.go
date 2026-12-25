@@ -1,14 +1,14 @@
 package service
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/eswatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/classify"
+	"decoyline/internal/eswatch"
+	"decoyline/internal/procinfo"
 )
 
 // commandSeen keeps the command line a copy or archive tool (ditto, rsync,
 // cp, tar, zip) or a script host (bash, python3, osascript) was started
-// with on the start record, from its exec event: one that quits before ABA
+// with on the start record, from its exec event: one that quits before Decoyline
 // looks at its read still has its exact command, the sources and the
 // destination, or the script, a backup you said was yours is told by
 // (RecordedCommandLine). Only for those: the record keeps few.

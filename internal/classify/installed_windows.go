@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // posedNames are the names of Windows' own programs that stealers give
@@ -82,7 +82,7 @@ func (c *Classifier) installFacts(image string, pid uint32) installFacts {
 	dir := filepath.Dir(image)
 	f := installFacts{Folder: dir, Posed: c.posedAs(image)}
 	if c.Born != nil {
-		// (No later than ABA first saw this very file run: floor.go.)
+		// (No later than Decoyline first saw this very file run: floor.go.)
 		f.Born = Arrival(image, provenance.Result{}, c.Born(image))
 	} else {
 		f.Ageless = true

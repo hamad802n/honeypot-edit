@@ -1,6 +1,6 @@
 package appsec
 
-// Putting ABA's own data folder (C:\ProgramData\FileAccessMonitor) back to
+// Putting Decoyline's own data folder (C:\ProgramData\FileAccessMonitor) back to
 // administrators only, after it was opened up to someone else.
 //
 // The case that prompted it: a person opened the folder in File Explorer,
@@ -8,12 +8,12 @@ package appsec
 // they pressed Continue, and Windows (as an administrator, on their behalf)
 // gave their account full control of the folder and everything that
 // inherits from it. From then on any program running as them could change
-// ABA's settings, so the elevated app rightly refused to open
+// Decoyline's settings, so the elevated app rightly refused to open
 // (CheckAdminOnly). The repair here only ever TAKES AWAY: from every file
 // and folder in the data folder it removes the access entries that let
 // someone other than SYSTEM, Administrators or TrustedInstaller change it,
 // gives anything owned by someone else to Administrators, and takes out
-// links and second names (ABA never makes either there). It never adds a
+// links and second names (Decoyline never makes either there). It never adds a
 // right, never follows a link, works on the one fixed folder
 // (paths.DataDir, from the machine's settings: it takes no path), and goes
 // one name at a time through open handles, so nothing swapped meanwhile can
@@ -34,7 +34,7 @@ import (
 // an administrator (someone made it, or took it over). The repair doesn't
 // adopt it: Setup moves such a folder aside and starts a new one
 // (config.claimDir).
-var ErrDataFolderForeign = errors.New("ABA's data folder belongs to someone other than an administrator")
+var ErrDataFolderForeign = errors.New("Decoyline's data folder belongs to someone other than an administrator")
 
 // DataRepairReport is what a repair of the data folder found and did.
 type DataRepairReport struct {
@@ -47,7 +47,7 @@ type DataRepairReport struct {
 	// the folder was open, most likely); now owned by Administrators.
 	Foreign []string `json:"foreign,omitempty"`
 	// Removed: links and second names of files elsewhere, taken out (only
-	// the entry in ABA's folder: never what it led to).
+	// the entry in Decoyline's folder: never what it led to).
 	Removed []string `json:"removed,omitempty"`
 }
 
@@ -169,7 +169,7 @@ func repairData(fsys dataFS, root string) (DataRepairReport, error) {
 				return fmt.Errorf("%s\\%s: %w", dir.Path(), name, err)
 			}
 			if c.Redirect() {
-				// Never ABA's: a link (or a second name of a file
+				// Never Decoyline's: a link (or a second name of a file
 				// elsewhere) put there while the folder was open. Only the
 				// entry goes; what it leads to is never touched.
 				fsys.Close(c)

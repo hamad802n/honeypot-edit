@@ -85,7 +85,7 @@ func walkTree(fsys repairFS, root string, deadline time.Time, visit func(obj, pa
 	count := 0
 	one := func(obj, parent repairObj) error {
 		if obj.Redirect() {
-			return &RuntimeError{Kind: KindLink, Path: obj.Path(), Err: fmt.Errorf("%s: %w: ABA doesn't follow it", obj.Path(), ErrLink)}
+			return &RuntimeError{Kind: KindLink, Path: obj.Path(), Err: fmt.Errorf("%s: %w: Decoyline doesn't follow it", obj.Path(), ErrLink)}
 		}
 		if !InsideRoot(root, obj.Path()) {
 			return fmt.Errorf("%s isn't inside %s", obj.Path(), root)

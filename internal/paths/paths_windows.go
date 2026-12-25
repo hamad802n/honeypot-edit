@@ -11,7 +11,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/sysenv"
 )
 
 const (
@@ -50,13 +50,13 @@ func DataDir() string {
 	return filepath.Join(sysenv.Machine().Defaults().ProgramData, dataDirName)
 }
 
-// InstalledDataDir is where an installed ABA keeps its data on this PC,
+// InstalledDataDir is where an installed Decoyline keeps its data on this PC,
 // whatever a test pointed DataDir at.
 func InstalledDataDir() string {
 	return filepath.Join(sysenv.Installed().Defaults().ProgramData, dataDirName)
 }
 
-// InstalledPrograms are the installed ABA's programs on this PC (service,
+// InstalledPrograms are the installed Decoyline's programs on this PC (service,
 // CLI, app), whatever a test pointed InstallDir at.
 func InstalledPrograms() []string {
 	d := filepath.Join(sysenv.Installed().Defaults().ProgramFiles, installDirName)
@@ -134,7 +134,7 @@ func Spellings(dir string) []string {
 }
 
 // RememberShort notes the short names along each path (files and folders
-// ABA watches), so that LongName knows them once they're gone.
+// Decoyline watches), so that LongName knows them once they're gone.
 func RememberShort(ps ...string) {
 	for _, p := range ps {
 		if l := Long(p); plainDrivePath(l) {
@@ -281,6 +281,6 @@ func AppWebViewRoot() string {
 	return filepath.Join(sysenv.Machine().Defaults().ProgramData, dataDirName+"-webview")
 }
 
-// ScreenReaderFile is Linux only (screen readers reach ABA's window here
+// ScreenReaderFile is Linux only (screen readers reach Decoyline's window here
 // as they do any app's): "".
 func ScreenReaderFile() string { return "" }

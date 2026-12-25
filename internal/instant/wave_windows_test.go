@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // walk is the helper's "walk": read each file in ABA_TEST_WALK (separated
@@ -102,7 +102,7 @@ func baitFiles(t *testing.T, n int) []string {
 	return files
 }
 
-// ABA's own look at a bait (its health check reads the tripwire), when
+// Decoyline's own look at a bait (its health check reads the tripwire), when
 // announced, is let go at once: no list of threads, no turn, no question to
 // Windows. Round 6: unannounced, each such look was held 1 s, then 44 s.
 func TestOwnLookIsLetGoAtOnce(t *testing.T) {
@@ -114,17 +114,17 @@ func TestOwnLookIsLetGoAtOnce(t *testing.T) {
 	}
 	done()
 	d := ww.waitDone(t, 1, 5*time.Second)[0]
-	if d.How != "ABA itself" || d.Find != 0 || d.Held > 300*time.Millisecond {
-		t.Fatalf("ABA's own look: %+v", d)
+	if d.How != "Decoyline itself" || d.Find != 0 || d.Held > 300*time.Millisecond {
+		t.Fatalf("Decoyline's own look: %+v", d)
 	}
 	ww.mu.Lock()
 	n := len(ww.opens)
 	ww.mu.Unlock()
 	if n != 0 {
-		t.Fatalf("ABA's own look was reported as an open: %+v", ww.opens)
+		t.Fatalf("Decoyline's own look was reported as an open: %+v", ww.opens)
 	}
 	if ww.w.owning(files[0]) {
-		t.Fatal("the mark outlived ABA's open")
+		t.Fatal("the mark outlived Decoyline's open")
 	}
 }
 
@@ -280,7 +280,7 @@ func TestSlowPassLookStillAnswers(t *testing.T) {
 	}
 }
 
-// Security review 2026-12-14, U01: answers slow because ABA waited for the
+// Security review 2026-12-14, U01: answers slow because Decoyline waited for the
 // processor (other programs kept it busy), not because its own look was
 // slow, never pause the guards: every open is still judged in full.
 func TestStarvedLookIsNotShed(t *testing.T) {
@@ -297,7 +297,7 @@ func TestStarvedLookIsNotShed(t *testing.T) {
 	for _, d := range ww.dones() {
 		t.Logf("%s: %s (%s), held %d ms", filepath.Base(d.Path), d.How, d.Mode, d.Held.Milliseconds())
 		if d.How == "shed" || d.Mode == Shed {
-			t.Fatalf("an open was let go unjudged while ABA was starved: %+v", d)
+			t.Fatalf("an open was let go unjudged while Decoyline was starved: %+v", d)
 		}
 	}
 	if !strings.Contains(ww.lg.String(), "other programs kept the processor busy") || strings.Contains(ww.lg.String(), "letting bait opens go at once") {

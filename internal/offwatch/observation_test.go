@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/svcctl"
 )
 
 func TestObservationKeepsDisabledUntilConfirmed(t *testing.T) {

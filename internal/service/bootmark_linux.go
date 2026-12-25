@@ -4,7 +4,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
+	"decoyline/internal/netrec"
 )
 
 // bootMark names this boot of the computer: the kernel's boot id ("" if it

@@ -2,7 +2,7 @@
 
 package baits
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/config"
+import "decoyline/internal/config"
 
 // asProbe runs a first-in-line probe in dir with the person's own file
 // rights (see asPerson), never root's.

@@ -17,13 +17,13 @@ import (
 	"github.com/google/nftables/expr"
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/svcctl"
 )
 
-// TableName is the nftables table ABA keeps its rules in (family inet).
+// TableName is the nftables table Decoyline keeps its rules in (family inet).
 const TableName = "file_access_monitor"
 
 const (
@@ -165,9 +165,9 @@ func lockRecord() (unlock func(), err error) {
 func errNoFirewall(err error) error {
 	why := "the kernel's firewall (nftables) isn't available here"
 	if errors.Is(err, unix.EPERM) {
-		why = "ABA isn't allowed to change this machine's firewall (inside a container?)"
+		why = "Decoyline isn't allowed to change this machine's firewall (inside a container?)"
 	}
-	return fmt.Errorf("%s, so ABA can't cut network access on this machine: %v", why, err)
+	return fmt.Errorf("%s, so Decoyline can't cut network access on this machine: %v", why, err)
 }
 
 func inetTable() *nftables.Table {
@@ -191,7 +191,7 @@ func conn() (*nftables.Conn, bool, error) {
 	return c, false, nil
 }
 
-// Available says whether ABA can cut network access on this machine, and if
+// Available says whether Decoyline can cut network access on this machine, and if
 // not, why.
 func Available() error {
 	_, _, err := conn()
@@ -460,10 +460,10 @@ func BlockProgram(path string) error {
 		return fmt.Errorf("no program to cut off (%q)", path)
 	}
 	if self, err := os.Executable(); err == nil && self == path {
-		return errors.New("refusing to cut ABA itself off")
+		return errors.New("refusing to cut Decoyline itself off")
 	}
 	if v := provenance.Verify(path); v.Valid {
-		return fmt.Errorf("not cut off as a whole: %s is the system's own (%s), and other programs use it too; what ABA froze of it stays frozen", path, v.Signer)
+		return fmt.Errorf("not cut off as a whole: %s is the system's own (%s), and other programs use it too; what Decoyline froze of it stays frozen", path, v.Signer)
 	}
 	id, _ := paths.FileID(path)
 	r, err := update(true, func(r *record) {
@@ -482,7 +482,7 @@ func BlockProgram(path string) error {
 		}
 	}
 	if err := closeOpen(pids); err != nil && !errors.Is(err, unix.ENOSYS) {
-		// (ENOSYS: a kernel before 5.6 can't hand ABA the sockets; what it
+		// (ENOSYS: a kernel before 5.6 can't hand Decoyline the sockets; what it
 		// had open stays open, the rest of the cut holds.)
 		errs = append(errs, err.Error())
 	}
@@ -575,7 +575,7 @@ func GetStatus() (Status, error) {
 	}
 	if !exists {
 		if !r.empty() {
-			return Status{}, errors.New("ABA's network rules are missing (removed by something else?); the service puts them back")
+			return Status{}, errors.New("Decoyline's network rules are missing (removed by something else?); the service puts them back")
 		}
 		return Status{}, nil
 	}
@@ -600,7 +600,7 @@ func GetStatus() (Status, error) {
 	return st, nil
 }
 
-// RemoveAll removes everything ABA ever put in place (uninstall): the table,
+// RemoveAll removes everything Decoyline ever put in place (uninstall): the table,
 // the cut-off group (its processes go back where they came from), the record.
 func RemoveAll() error {
 	procMu.Lock()
@@ -823,7 +823,7 @@ func (g *Guard) sync() {
 	if c, exists, err := conn(); err == nil {
 		switch {
 		case !r.empty() && !exists:
-			g.logf("network: ABA's firewall rules had been removed by something else; putting them back")
+			g.logf("network: Decoyline's firewall rules had been removed by something else; putting them back")
 			update(false, func(*record) {})
 		case r.empty() && exists:
 			c.DelTable(inetTable())

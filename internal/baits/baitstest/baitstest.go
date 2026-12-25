@@ -1,9 +1,9 @@
 // Package baitstest puts the source tree's bait places (internal/baits'
 // bait-places.txt) in use for the tests of a package that works with baits:
 //
-//	import _ "github.com/vulnix0x4/a-better-antivirus/internal/baits/baitstest"
+//	import _ "decoyline/internal/baits/baitstest"
 //
-// in one of its _test.go files. A program reads them from where ABA is
+// in one of its _test.go files. A program reads them from where Decoyline is
 // installed (baits.LoadPlaces); a test binary has none there. Only tests
 // import this package.
 package baitstest
@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
+	"decoyline/internal/baits"
 )
 
 func init() {

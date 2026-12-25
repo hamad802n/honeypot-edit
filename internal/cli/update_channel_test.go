@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/update"
+	"decoyline/internal/config"
+	"decoyline/internal/update"
 )
 
 // `aba update --check` without admin rights can't read the config: the

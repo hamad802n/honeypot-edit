@@ -7,14 +7,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"decoyline/internal/install"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/session"
 	"golang.org/x/sys/windows"
 )
 
-// iconLoop starts ABA's icon and window in the sessions people sign in to
+// iconLoop starts Decoyline's icon and window in the sessions people sign in to
 // (see tray.go), until ctx is done.
 func (s *server) iconLoop(ctx context.Context) {
 	k := newIconKeeper()
@@ -84,14 +84,14 @@ func (s *server) iconTick(k *iconKeeper, now time.Time) {
 			var run *session.IconRun
 			if run, iconErr = session.LaunchIconIn(st.logon.session, app); iconErr == nil {
 				k.started(st.logon, run, now)
-				s.log.Printf("tray: ABA's icon started in session %d", st.logon.session)
+				s.log.Printf("tray: Decoyline's icon started in session %d", st.logon.session)
 			}
 		}
 		if st.window {
 			// The usual way: the app asks Windows for administrator rights
 			// (declined: its locked view).
 			if windowErr = session.LaunchWithInputIn(st.logon.session, app, nil, "--elevate"); windowErr == nil {
-				s.log.Printf("tray: ABA's window opened in session %d as they signed in", st.logon.session)
+				s.log.Printf("tray: Decoyline's window opened in session %d as they signed in", st.logon.session)
 			}
 		}
 		if iconErr != nil || windowErr != nil {
@@ -103,7 +103,7 @@ func (s *server) iconTick(k *iconKeeper, now time.Time) {
 	}
 }
 
-// runningIcon finds ABA's icon (app --tray) running in a session, and keeps
+// runningIcon finds Decoyline's icon (app --tray) running in a session, and keeps
 // hold of it so the service can tell when it ends (nil: none there).
 func runningIcon(sess uint32, app string) *handleRun {
 	snap, err := procinfo.Snapshot()

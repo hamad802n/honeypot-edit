@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/pasted"
+	"decoyline/internal/pasted"
 )
 
 // The command a terminal's shell started, up a caught program's chain: what

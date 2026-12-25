@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // kindOps is only what the sweep of kinds looks at: which program each
@@ -189,7 +189,7 @@ func TestKindSweepLooksOnlyAtItsOwnProgram(t *testing.T) {
 // In one instant decision, what started the reader is looked up once,
 // however many rules ask (an agent behind it in the verdict, and again
 // for the sweep): each look goes through every running process, and
-// through ABA's record of process starts. What's handed out is a copy.
+// through Decoyline's record of process starts. What's handed out is a copy.
 func TestDecisionLooksUpTheChainOnce(t *testing.T) {
 	looks := 0
 	cls := &classify.Classifier{Ancestors: func(p uint32) []procinfo.Ancestor {

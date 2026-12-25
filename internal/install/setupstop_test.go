@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/svcctl"
 )
 
 // Setup stops a running service (the installer's own stop, no tamper

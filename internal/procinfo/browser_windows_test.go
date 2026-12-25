@@ -23,7 +23,7 @@ func firstThread(t *testing.T, pid uint32) SysThread {
 
 // A process created suspended that never ran counts as "created suspended";
 // once it runs it no longer does; and one suspended after it ran (the way
-// ABA freezes a program) never does. Harmless: a console that would ping
+// Decoyline freezes a program) never does. Harmless: a console that would ping
 // itself, started and ended by the test.
 func TestCreatedSuspended(t *testing.T) {
 	start := func(flags uint32) *exec.Cmd {
@@ -42,7 +42,7 @@ func TestCreatedSuspended(t *testing.T) {
 	// A thread created suspended is parked by the kernel only once it's first
 	// scheduled: until then it's "ready", not yet "waiting, suspended". On a
 	// busy machine (CI running other packages' tests alongside) that can take
-	// a moment; ABA only ever asks long after a process started.
+	// a moment; Decoyline only ever asks long after a process started.
 	for end := time.Now().Add(2 * time.Second); time.Now().Before(end) && firstThread(t, pid).State != ThreadWaiting; {
 		time.Sleep(10 * time.Millisecond)
 	}

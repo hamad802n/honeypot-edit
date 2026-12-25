@@ -14,7 +14,7 @@ import (
 )
 
 // workspaces: an agent session's start folder and the folders on its
-// command line, as ABA first saw them (keyed by the process and its start,
+// command line, as Decoyline first saw them (keyed by the process and its start,
 // so a PID used again is a new session). Bounded.
 var workspaces = struct {
 	sync.Mutex
@@ -57,7 +57,7 @@ func workspacesOf(pid uint32) []string {
 }
 
 // fixedWorkspace is where session pid started (withCwd) and the folders on
-// its command line, as ABA first saw them.
+// its command line, as Decoyline first saw them.
 func fixedWorkspace(pid uint32, withCwd bool) []string {
 	var start int64
 	if view.Started != nil {

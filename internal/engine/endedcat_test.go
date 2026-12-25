@@ -5,16 +5,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/trust"
 )
 
 // The final test phase on Fedora: `npm run` ran `cat` on a bait, which had
-// ended before its read was judged in full, and ABA's record of process
+// ended before its read was judged in full, and Decoyline's record of process
 // starts kept no command line for it (a start read late on a busy
-// machine). "It's mine" remembered nothing ("cat runs scripts and ABA
+// machine). "It's mine" remembered nothing ("cat runs scripts and Decoyline
 // couldn't see which one"). Its command, as seen while it was held in its
 // open, is the alert's now, and "It's mine" remembers that exact command.
 func TestAnEndedCatKeepsItsCommandForItsMine(t *testing.T) {

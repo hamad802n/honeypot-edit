@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // Security review 2026-12-14, U04 round 3 (a): a program caught outright
@@ -57,14 +57,14 @@ func TestOutrightCatchCutsTheSession(t *testing.T) {
 			if plan == nil {
 				return
 			}
-			a := &alerts.Alert{ID: "o1", Title: "invoice.exe read Passwords", Summary: "ABA froze invoice.exe.", Verdict: v}
+			a := &alerts.Alert{ID: "o1", Title: "invoice.exe read Passwords", Summary: "Decoyline froze invoice.exe.", Verdict: v}
 			e.cutRemote(a, plan)
 			cut := len(o.cut) > 0 || len(log.disconnected) > 0
 			if cut != c.cut {
 				t.Fatalf("cut %v (froze %v, disconnected %v), want %v", cut, o.suspended, log.disconnected, c.cut)
 			}
 			if c.live.Kind == "ssh" {
-				if cut || a.Verdict.SessionCut != nil || len(o.suspended) > 0 || a.Summary != "ABA froze invoice.exe. It was started while someone connected through sshd from 198.51.100.7. The SSH session was left as it is (it's a command line of its own, not your screen: ABA stops what was started in it, not the session). If it wasn't you, end it yourself." {
+				if cut || a.Verdict.SessionCut != nil || len(o.suspended) > 0 || a.Summary != "Decoyline froze invoice.exe. It was started while someone connected through sshd from 198.51.100.7. The SSH session was left as it is (it's a command line of its own, not your screen: Decoyline stops what was started in it, not the session). If it wasn't you, end it yourself." {
 					t.Fatalf("ssh: cut %v, mark %+v, froze %v, %q", cut, a.Verdict.SessionCut, o.suspended, a.Summary)
 				}
 				return
@@ -72,7 +72,7 @@ func TestOutrightCatchCutsTheSession(t *testing.T) {
 			if a.Verdict.SessionCut == nil || a.Verdict.SessionCut.Tool != c.live.Tool {
 				t.Fatalf("no session on the alert for its It was me: %+v", a.Verdict.SessionCut)
 			}
-			if a.Title != "invoice.exe read Passwords" || a.Verdict.Remote != nil || !strings.HasPrefix(a.Summary, "ABA froze invoice.exe. It was started while someone connected through "+c.live.Tool) {
+			if a.Title != "invoice.exe read Passwords" || a.Verdict.Remote != nil || !strings.HasPrefix(a.Summary, "Decoyline froze invoice.exe. It was started while someone connected through "+c.live.Tool) {
 				t.Fatalf("alert: %q %q %+v", a.Title, a.Summary, a.Verdict.Remote)
 			}
 			if c.off && !strings.Contains(a.Summary, "left as it is") || c.cut && !strings.Contains(a.Summary, "cut the remote session too") {
@@ -82,7 +82,7 @@ func TestOutrightCatchCutsTheSession(t *testing.T) {
 	}
 }
 
-// U04 round 3 (b): a session ABA can't be sure of (an always-on management
+// U04 round 3 (b): a session Decoyline can't be sure of (an always-on management
 // agent seen only by what it sends) is told about, never cut, whatever the
 // switch says; the alert says why.
 func TestUnsureSessionOnlyAlerts(t *testing.T) {
@@ -95,7 +95,7 @@ func TestUnsureSessionOnlyAlerts(t *testing.T) {
 	a := &alerts.Alert{ID: "u1", Verdict: v, Baits: []alerts.BaitHit{{Name: "Passwords"}}}
 	frozen, blocked := e.cutRemote(a, plan)
 	if len(frozen)+len(blocked)+len(o.suspended)+len(log.disconnected)+len(log.procsAsked) != 0 || a.Verdict.Remote.Cut {
-		t.Fatalf("cut a session ABA can't be sure of: %v %v %v", frozen, blocked, log.disconnected)
+		t.Fatalf("cut a session Decoyline can't be sure of: %v %v %v", frozen, blocked, log.disconnected)
 	}
 	if !strings.Contains(a.Verdict.Remote.Why, "runs all day") || !strings.Contains(a.Summary, "couldn't cut the remote session") {
 		t.Fatalf("why %q summary %q", a.Verdict.Remote.Why, a.Summary)
@@ -119,7 +119,7 @@ func TestOutrightGoneReaderCutsTheSession(t *testing.T) {
 	if p == nil {
 		t.Fatal("a gone reader started during the session: no cut")
 	}
-	a := &alerts.Alert{ID: "g1", Summary: "ABA blocked invoice.exe's file.", Verdict: crit}
+	a := &alerts.Alert{ID: "g1", Summary: "Decoyline blocked invoice.exe's file.", Verdict: crit}
 	e.cutRemote(a, p)
 	if len(o.cut) == 0 || !strings.Contains(a.Summary, "cut the remote session too") || slices.Contains(o.suspended, uint32(4321)) {
 		t.Fatalf("cut %v frozen %v summary %q", o.cut, o.suspended, a.Summary)
@@ -184,7 +184,7 @@ func TestOutrightCatchAfterTheSessionEndedSaysShortlyAfter(t *testing.T) {
 			if plan == nil {
 				t.Fatal("no plan")
 			}
-			a := &alerts.Alert{ID: "o2", Title: "invoice.exe read Passwords", Summary: "ABA froze invoice.exe.", Verdict: crit}
+			a := &alerts.Alert{ID: "o2", Title: "invoice.exe read Passwords", Summary: "Decoyline froze invoice.exe.", Verdict: crit}
 			e.cutRemote(a, plan)
 			if !strings.Contains(a.Summary, c.want) {
 				t.Fatalf("summary %q, want %q", a.Summary, c.want)

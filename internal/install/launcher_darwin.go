@@ -14,24 +14,24 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
-// appIcns is ABA.app's icon, made by installer/art/src/icons.mjs: Apple's
+// appIcns is Decoyline.app's icon, made by installer/art/src/icons.mjs: Apple's
 // squircle from 16 to 1024 pixels, each size drawn for itself.
 //
 //go:embed appicon.icns
 var appIcns []byte
 
 // appSources: an app program next to this aba (a test computer). The .pkg
-// puts the whole of ABA.app in /Applications itself.
+// puts the whole of Decoyline.app in /Applications itself.
 func appSources(self string) []string {
 	return []string{filepath.Join(filepath.Dir(self), paths.AppExe)}
 }
 
-func appWhere() string { return "in Applications as \"ABA\"" }
+func appWhere() string { return "in Applications as \"Decoyline\"" }
 
 // InfoPlist is the app bundle's Info.plist for version (the release's
 // .pkg carries the same: scripts/release-macos.sh writes it with this).
@@ -54,9 +54,9 @@ func InfoPlist(version string) string {
 	<key>CFBundleIdentifier</key>
 	<string>` + paths.AppBundleID + `</string>
 	<key>CFBundleName</key>
-	<string>ABA</string>
+	<string>Decoyline</string>
 	<key>CFBundleDisplayName</key>
-	<string>ABA</string>
+	<string>Decoyline</string>
 	<key>CFBundleExecutable</key>
 	<string>` + paths.AppExe + `</string>
 	<key>CFBundleIconFile</key>
@@ -97,7 +97,7 @@ func Releasable(v string) bool {
 // Icns is the app's icon in Apple's format.
 func Icns() []byte { return appIcns }
 
-// InstallApp puts the app program at src in place: a whole new ABA.app
+// InstallApp puts the app program at src in place: a whole new Decoyline.app
 // made beside the old one, then swapped in (a copy that's open keeps
 // running from the old one, now gone). Whoever calls it has checked src.
 func InstallApp(src string) error {
@@ -106,7 +106,7 @@ func InstallApp(src string) error {
 		return err
 	}
 	if len(data) > maxApp || len(data) < 4 {
-		return errors.New(src + " isn't the ABA app")
+		return errors.New(src + " isn't the Decoyline app")
 	}
 	if m := binary.LittleEndian.Uint32(data); m != 0xfeedfacf && m != 0xbebafeca { // 64-bit Mach-O, or a universal one
 		return errors.New(src + " isn't a Mac program")
@@ -120,7 +120,7 @@ func InstallApp(src string) error {
 		return err
 	}
 	stamp := fmt.Sprint(time.Now().UnixNano())
-	tmp := filepath.Join(stage, "ABA.app.new-"+stamp)
+	tmp := filepath.Join(stage, "Decoyline.app.new-"+stamp)
 	os.RemoveAll(tmp)
 	files := []struct {
 		rel  string
@@ -144,14 +144,14 @@ func InstallApp(src string) error {
 	}
 	signBundle(tmp)
 	// The modes the .pkg gives it, whatever the umask: the service's is
-	// 077, and an update made ABA.app root's alone ("damaged", 2026-12-16).
+	// 077, and an update made Decoyline.app root's alone ("damaged", 2026-12-16).
 	if err := publicTree(tmp, func(rel string) bool {
 		return strings.HasPrefix(rel, "Contents/MacOS/")
 	}); err != nil {
 		os.RemoveAll(tmp)
 		return err
 	}
-	// Made in ABA's own folder (root's alone), then swapped in whole: the
+	// Made in Decoyline's own folder (root's alone), then swapped in whole: the
 	// admin group may rename what's in /Applications, but nothing of the
 	// new bundle was ever there half-made, and the old one goes back to
 	// root's folder (in the new one's place) before it's deleted.
@@ -165,7 +165,7 @@ func InstallApp(src string) error {
 	}
 	if err := unix.RenamexNp(tmp, bundle, flag); err != nil {
 		os.RemoveAll(tmp)
-		return fmt.Errorf("putting ABA.app in place: %w", err)
+		return fmt.Errorf("putting Decoyline.app in place: %w", err)
 	}
 	os.RemoveAll(tmp) // the old one, now in root's folder (nothing if there was none)
 	return appInPlace()
@@ -202,7 +202,7 @@ func signBundle(bundle string) {
 	exec.Command("/usr/bin/codesign", "--force", "--sign", "-", bundle).Run()
 }
 
-// mineOrNone: nothing at the bundle's place, or ABA's own app.
+// mineOrNone: nothing at the bundle's place, or Decoyline's own app.
 func mineOrNone(bundle string) error {
 	fi, err := os.Lstat(bundle)
 	if errors.Is(err, os.ErrNotExist) {
@@ -222,7 +222,7 @@ func mineOrNone(bundle string) error {
 	defer r.Close()
 	b, err := r.ReadFile("Contents/Info.plist")
 	if err != nil || !bytes.Contains(b, []byte("<string>"+paths.AppBundleID+"</string>")) {
-		return fmt.Errorf("an app called %s is there already and isn't ABA's: ABA leaves it alone", filepath.Base(bundle))
+		return fmt.Errorf("an app called %s is there already and isn't Decoyline's: Decoyline leaves it alone", filepath.Base(bundle))
 	}
 	return nil
 }
@@ -234,7 +234,7 @@ func appInPlace() error {
 	return nil
 }
 
-// removeApp takes ABA.app away (only ABA's own), and what WebKit kept for
+// removeApp takes Decoyline.app away (only Decoyline's own), and what WebKit kept for
 // it in the protected person's Library.
 func removeApp() error {
 	closeApps()
@@ -260,19 +260,19 @@ func removeApp() error {
 
 // takeAway moves bundle into root's folder first (in /Applications the
 // admin group could swap what's under it while it's being deleted), checks
-// it's ABA's there, and deletes it there.
+// it's Decoyline's there, and deletes it there.
 func takeAway(bundle string) error {
 	stage, err := stagingDir()
 	if err != nil {
 		return err
 	}
 	exec.Command("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister", "-u", bundle).Run()
-	gone := filepath.Join(stage, fmt.Sprintf("ABA.app.old-%d", time.Now().UnixNano()))
+	gone := filepath.Join(stage, fmt.Sprintf("Decoyline.app.old-%d", time.Now().UnixNano()))
 	if err := unix.RenamexNp(bundle, gone, unix.RENAME_EXCL); err != nil {
 		return err
 	}
 	if fi, err := os.Lstat(gone); err != nil || !fi.IsDir() || mineOrNone(gone) != nil {
-		// Not ABA's after all (swapped meanwhile): put it back.
+		// Not Decoyline's after all (swapped meanwhile): put it back.
 		unix.RenamexNp(gone, bundle, unix.RENAME_EXCL)
 		return fmt.Errorf("%s changed while it was being removed", bundle)
 	}
@@ -301,6 +301,6 @@ func removeAppData(home string, rel ...string) error {
 }
 
 // isApp: process pid runs the installed app's own file, as the kernel
-// names it now (/Applications/ABA.app is root's: nobody else can put a
+// names it now (/Applications/Decoyline.app is root's: nobody else can put a
 // program there).
 func isApp(pid uint32) bool { return procinfo.RunsImage(pid, paths.InstalledApp()) }

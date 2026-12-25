@@ -54,7 +54,7 @@ type imagerFS struct {
 func (l imagerFS) ImageOf(mount string) string { return l.images[mount] }
 
 // A program run from a disk image Safari downloaded: the volume's image
-// file has the stamp, and names the site (mac-night 2026-12-10: "ABA can't
+// file has the stamp, and names the site (mac-night 2026-12-10: "Decoyline can't
 // tell where the disk image came from" with QuickPDF.dmg's stamp right there).
 func TestTraceDiskImageStamp(t *testing.T) {
 	dmg := "/Users/admin/Downloads/QuickPDF.dmg"

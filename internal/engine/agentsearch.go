@@ -7,19 +7,19 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
 )
 
 // A coding agent's own broad search that reached a trap file outside a
 // project (classify's agentsearch.go, round 3): the one search command is
 // ended, never the agent, and the person is warned. Where the system lets
-// ABA refuse an open before it's done (Linux's held opens; Windows' instant
+// Decoyline refuse an open before it's done (Linux's held opens; Windows' instant
 // guard, which holds the opener's thread until it's decided), the trap
 // file isn't read at all: the search is ended on the instant path, before
 // its paused open returns, and on Linux the open is refused as well (the
 // tool sees "permission denied"; the agent keeps running). On macOS, until
-// ABA's native watcher ships, the read has completed by the time ABA hears
+// Decoyline's native watcher ships, the read has completed by the time Decoyline hears
 // of it: the search is ended after it.
 //
 // Counted per agent session, for the session's life: a second search that
@@ -163,9 +163,9 @@ func (e *Engine) agentSearchCount(v classify.Verdict, pid uint32, ct int64, bait
 	}
 	switch {
 	case other:
-		return agentSearchAgainVerdict(v, "reached ABA's trap files again, after an earlier search of the same agent session that ABA stopped")
+		return agentSearchAgainVerdict(v, "reached Decoyline's trap files again, after an earlier search of the same agent session that Decoyline stopped")
 	case len(ss.baits) > agentTrapLimit:
-		return agentSearchAgainVerdict(v, fmt.Sprintf("made %s itself open more than %d of ABA's trap files", v.AgentSearch.Agent, agentTrapLimit))
+		return agentSearchAgainVerdict(v, fmt.Sprintf("made %s itself open more than %d of Decoyline's trap files", v.AgentSearch.Agent, agentTrapLimit))
 	}
 	return v
 }
@@ -244,7 +244,7 @@ func (e *Engine) endAgentSearch(v classify.Verdict, pid uint32) classify.Verdict
 	m.Refused = m.Refused || d.refused
 	v.AgentSearch = &m
 	if len(v.Reasons) > 0 {
-		// What ABA did, said as it is (see classify's AgentSearchWords).
+		// What Decoyline did, said as it is (see classify's AgentSearchWords).
 		v.Reasons = append([]string{classify.AgentSearchWords(m)}, v.Reasons[1:]...)
 	}
 	return v

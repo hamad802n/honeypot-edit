@@ -17,10 +17,10 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/sysenv"
 )
 
 // ScrubProcessEnv takes every WEBVIEW2_* variable out of this process's
@@ -105,7 +105,7 @@ func registeredRuntime() (string, []string, error) {
 }
 
 // perUserRuntime reports whether the person has a WebView2 runtime of
-// their own (in their AppData; ABA never uses it).
+// their own (in their AppData; Decoyline never uses it).
 func perUserRuntime() bool {
 	k, err := registry.OpenKey(registry.CURRENT_USER, EvergreenClientKey, registry.QUERY_VALUE)
 	if err != nil {
@@ -254,7 +254,7 @@ func readACEs(acl *windows.ACL) ([]ACE, error) {
 // folders).
 const adminOnlySDDL = "O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)"
 
-// PrepareAppDir creates the app's folder in ABA's data folder
+// PrepareAppDir creates the app's folder in Decoyline's data folder
 // (paths.AppDir) admin-only from the start if it's missing, and refuses one
 // someone else could have made or could change (a person can create
 // folders in ProgramData).
@@ -307,7 +307,7 @@ func WebViewDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	dir := filepath.Join(u.LocalAppData, "ABA", "webview")
+	dir := filepath.Join(u.LocalAppData, "Decoyline", "webview")
 	if err := baits.MakeDirFor(u, dir); err != nil {
 		return "", err
 	}
@@ -637,7 +637,7 @@ func RemoveFullViewDir(dir string) error {
 	return err
 }
 
-// RemoveWebViewDir deletes the locked view's WebView2 profile (WebViewDir) and ABA's
+// RemoveWebViewDir deletes the locked view's WebView2 profile (WebViewDir) and Decoyline's
 // folder there once it's empty: after uninstall the app does this itself as
 // it closes, since the uninstall can't while the app's browser processes
 // hold it. Through handles, never following a junction or link.
@@ -646,7 +646,7 @@ func RemoveWebViewDir() error {
 	if err != nil {
 		return err
 	}
-	aba := filepath.Join(u.LocalAppData, "ABA")
+	aba := filepath.Join(u.LocalAppData, "Decoyline")
 	var rerr error
 	for try := 0; try < 20; try++ { // the browser processes take a moment to end
 		if _, rerr = baits.RemoveTreeFor(u, filepath.Join(aba, "webview")); rerr == nil {
@@ -703,7 +703,7 @@ var (
 )
 
 // ErrAlreadyRunning: another elevated copy of the app has this session.
-var ErrAlreadyRunning = errors.New("ABA is already open")
+var ErrAlreadyRunning = errors.New("Decoyline is already open")
 
 // Instance holds the single-instance lock until Release.
 type Instance struct {
@@ -720,14 +720,14 @@ func (i *Instance) Release() {
 // private object namespace whose boundary is the Administrators group.
 // Only an elevated administrator can create or open that namespace, so a
 // program running as the person can neither take the name first (to keep
-// ABA from opening) nor pretend to be the open copy. Returns
+// Decoyline from opening) nor pretend to be the open copy. Returns
 // ErrAlreadyRunning when another copy holds it.
 func SingleInstance() (*Instance, error) {
 	admins, err := windows.CreateWellKnownSid(windows.WinBuiltinAdministratorsSid)
 	if err != nil {
 		return nil, err
 	}
-	bname, _ := windows.UTF16PtrFromString("ABA-app-boundary")
+	bname, _ := windows.UTF16PtrFromString("Decoyline-app-boundary")
 	bd, _, e := procCreateBoundaryDescriptorW.Call(uintptr(unsafe.Pointer(bname)), 0)
 	if bd == 0 {
 		return nil, fmt.Errorf("CreateBoundaryDescriptor: %w", e)

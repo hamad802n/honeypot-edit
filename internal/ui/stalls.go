@@ -3,7 +3,7 @@ package ui
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // StallLine is the status's line about stalls (the service not getting to

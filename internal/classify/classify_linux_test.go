@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // proc is one made-up process.
@@ -463,7 +463,7 @@ func TestFileChooserByItsPackageNotItsName(t *testing.T) {
 // is named by its own view until it restarts (procinfo, deletedHere). That
 // costs only leniency: it is judged like a program nobody vouches for when it
 // opens a bait, and the packaged name's "installed program" pass is gone.
-// (ABA acts on bait and trap events only: a program it can't vouch for that
+// (Decoyline acts on bait and trap events only: a program it can't vouch for that
 // touches none is left alone.)
 func TestUpgradedServiceInItsOwnViewLosesOnlyLeniency(t *testing.T) {
 	procs := session()
@@ -480,7 +480,7 @@ func TestUpgradedServiceInItsOwnViewLosesOnlyLeniency(t *testing.T) {
 }
 
 // What a shell or an interpreter runs is what it was started with, in the
-// folder it was started in, from ABA's record of process starts: never what
+// folder it was started in, from Decoyline's record of process starts: never what
 // it shows now (it can rewrite its own command line and change folders).
 // Without a record of them, its script is named but nothing vouches for it.
 func TestScriptByWhatItWasStartedWith(t *testing.T) {

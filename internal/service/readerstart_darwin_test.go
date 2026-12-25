@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/eswatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/eswatch"
+	"decoyline/internal/procinfo"
 )
 
 // A bait reader is passed on by when it started, not by its number alone:

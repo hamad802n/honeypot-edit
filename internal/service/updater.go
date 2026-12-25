@@ -9,9 +9,9 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/update"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/update"
 )
 
 // updateLoop checks for a new signed release a few minutes after start, then
@@ -129,7 +129,7 @@ func (s *server) checkForUpdate(ctx context.Context) {
 		recordUpdate(rel.Tag, "not installed: "+withAVHint(err), true)
 		return
 	}
-	// The hand-over: the verified new version is ABA from here on (by its
+	// The hand-over: the verified new version is Decoyline from here on (by its
 	// process, engine's own.go), until it stops this service. What it does
 	// before that is recognised by this and nothing else.
 	s.registerOwn(cmd.Process)

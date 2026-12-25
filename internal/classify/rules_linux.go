@@ -34,9 +34,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // What kind of program a name stands for.
@@ -169,7 +169,7 @@ var protected = set(
 )
 
 // ProtectedProcess reports whether image is one of the system's processes
-// that ABA must never freeze, because the desktop or the system would go
+// that Decoyline must never freeze, because the desktop or the system would go
 // down with it. The name alone doesn't count: it has to be the real thing,
 // owned by a package, where only root can have put it.
 func (c *Classifier) ProtectedProcess(image string) bool {
@@ -257,14 +257,14 @@ type procView struct {
 	Started func(pid uint32) int64 // 0 once it's gone
 	// Began is Started, and for a process that has exited lately, when it
 	// started as the watcher reported it (0: not known). Only for asking
-	// ABA's record of process starts (recorded_unix.go): it never makes a
+	// Decoyline's record of process starts (recorded_unix.go): it never makes a
 	// process that's gone look as if it still ran.
 	Began    func(pid uint32) int64
 	Verify   func(path string) provenance.Result
 	RootOnly func(path string) bool
 	Environ  func(pid uint32) []string // NAME=value
 	Resolve  func(path string) string  // with its links followed
-	// Recorded: what started pid (created at createTime), from ABA's
+	// Recorded: what started pid (created at createTime), from Decoyline's
 	// record of process starts (see recorded_unix.go).
 	Recorded func(pid uint32, createTime int64) []procinfo.Ancestor
 	// Born is when a file arrived, Siblings the names in a folder (see
@@ -275,7 +275,7 @@ type procView struct {
 	// Here is the name on this system of a file pid names by path in its
 	// own view (procinfo.HereName): a sandboxed app's are other files here.
 	Here func(pid uint32, path string) string
-	// Exec is what ABA's record of process starts saw of pid as it started
+	// Exec is what Decoyline's record of process starts saw of pid as it started
 	// (procinfo.RecordedExec): its command line and folder then. nil: no
 	// record is asked (what pid shows now is taken as it is).
 	Exec func(pid uint32) (procinfo.Exec, bool)
@@ -334,7 +334,7 @@ var view = procView{
 }
 
 // startedHow is the folder pid was started in, and why its start can't be
-// taken as the one its command line now shows ("" when it can): ABA's
+// taken as the one its command line now shows ("" when it can): Decoyline's
 // record has no command line for it, or the one it shows now differs.
 func startedHow(pid uint32) (cwd, why string) {
 	args, cwd, sure := startedArgs(pid)
@@ -349,10 +349,10 @@ func startedHow(pid uint32) (cwd, why string) {
 	return cwd, ""
 }
 
-// noStartArgs is startedHow's why when ABA's record of process starts kept
+// noStartArgs is startedHow's why when Decoyline's record of process starts kept
 // no command line for pid (it looked later than netrec.LateLook: a busy
 // machine, or a command that ended at once).
-const noStartArgs = "ABA's record of process starts has no command line for it"
+const noStartArgs = "Decoyline's record of process starts has no command line for it"
 
 // noStartArgsWhole is noStartArgs for a process whose command line now
 // fills exactly the space its arguments had at its start (view.ArgsWhole):
@@ -361,7 +361,7 @@ const noStartArgs = "ABA's record of process starts has no command line for it"
 const noStartArgsWhole = noStartArgs + " (its command line fills the space it started with)"
 
 // startedArgs is the command line pid was started with and the folder it
-// was started in, from ABA's record of process starts (sure); without a
+// was started in, from Decoyline's record of process starts (sure); without a
 // record of them, what it shows now, which it can have changed since
 // (not sure: evidence only, never enough to vouch for what it runs).
 func startedArgs(pid uint32) (args []string, cwd string, sure bool) {
@@ -407,9 +407,9 @@ type link struct {
 	terminal string // the terminal its input comes from, if it's one someone types into
 	unheld   string // … or the one it comes from that nobody sits at (see heldTerminals)
 	rc       bool   // the script is a file of commands run before its first prompt (--rcfile)
-	ran      bool   // code is known from the command ABA's record kept: it had exited (recordedCode)
+	ran      bool   // code is known from the command Decoyline's record kept: it had exited (recordedCode)
 	tty      int    // the terminal it's controlled from
-	// rec: it had exited, and this is ABA's record of process starts on
+	// rec: it had exited, and this is Decoyline's record of process starts on
 	// it (exitedLink): its PID then (perhaps someone else's by now) and
 	// when it started. nil for a link that was running.
 	rec     *procinfo.Ancestor
@@ -480,7 +480,7 @@ func inspect(pid uint32, image string) link {
 		return l
 	}
 	// What it runs is what it was started with, in the folder it was
-	// started in (ABA's record), never what it shows now: a process can
+	// started in (Decoyline's record), never what it shows now: a process can
 	// rewrite its own command line and change folders. Without that record,
 	// the script is named (evidence) but nothing vouches for it.
 	args, cwd, sure := startedArgs(pid)
@@ -727,10 +727,10 @@ type origin struct {
 	// where it is, something shows it wasn't installed normally (see
 	// installed_unix.go): the programs in it.
 	installed *InstallMark
-	// starter: the culprit had exited, found through ABA's record of
+	// starter: the culprit had exited, found through Decoyline's record of
 	// process starts (see Verdict.ExitedStarter).
 	starter *procinfo.Ancestor
-	// unseen: the starter quit before ABA could see which it was.
+	// unseen: the starter quit before Decoyline could see which it was.
 	unseen *UnseenStarter
 	// fileStarter: the culprit is a program whose own file nobody vouches
 	// for (not a script or commands it runs: those are named as such).
@@ -765,7 +765,7 @@ type traced struct {
 	links []link
 	cwd   string
 	env   []string
-	start string // "" when ABA's record says it runs as it was started (see startedHow)
+	start string // "" when Decoyline's record says it runs as it was started (see startedHow)
 }
 
 // Remember works out who is behind pid now and keeps the answer for a couple
@@ -782,7 +782,7 @@ func Remember(pid uint32) {
 func trace(image string, pid uint32) origin { return traceKept(image, pid, "") }
 
 // traceKept is trace for a reader that may have exited, with the command
-// line ABA's record kept for it (kept, "" none: see recordedCode).
+// line Decoyline's record kept for it (kept, "" none: see recordedCode).
 func traceKept(image string, pid uint32, kept string) origin {
 	started := view.Started(pid)
 	traceMu.Lock()
@@ -839,7 +839,7 @@ func rejudge(links []link) origin {
 // service manager its session hangs off.
 //
 // Where init or a service manager took a process over from a starter that
-// has exited, the chain goes on from ABA's record of process starts (see
+// has exited, the chain goes on from Decoyline's record of process starts (see
 // recorded_unix.go).
 func chain(pid uint32, image string) []link { return heldTerminals(walk(pid, image, 16)) }
 
@@ -879,7 +879,7 @@ func exitedLink(a procinfo.Ancestor) link {
 	l.kind = kinds[l.name]
 	l.sig = view.Verify(image)
 	l.rootOnly = l.sig.Valid || view.RootOnly(image)
-	recordedCode(&l, a.CmdLine) // (as ABA's record kept it: see recordedCode)
+	recordedCode(&l, a.CmdLine) // (as Decoyline's record kept it: see recordedCode)
 	return l
 }
 
@@ -895,7 +895,7 @@ func vouchNote(l *link) string {
 
 func judge(links []link, gone bool) origin {
 	if len(links) == 0 {
-		return origin{tier: config.TierWarn, reasons: []string{"ABA couldn't see which program this was"}}
+		return origin{tier: config.TierWarn, reasons: []string{"Decoyline couldn't see which program this was"}}
 	}
 	endedTerminalShells(links)
 	me := &links[0]
@@ -1051,7 +1051,7 @@ func judge(links []link, gone bool) origin {
 			o = origin{tier: config.TierInfo, reasons: []string{"installed program", vouchNote(me)}}
 		}
 	case gone && len(links) == 1:
-		o = origin{tier: config.TierWarn, reasons: []string{me.name + " reads whatever it's told to, and it had finished before ABA could see what started it", vouchNote(me)}}
+		o = origin{tier: config.TierWarn, reasons: []string{me.name + " reads whatever it's told to, and it had finished before Decoyline could see what started it", vouchNote(me)}}
 	case typed != nil && me.tty != 0 && tb.typed && typed == &links[tb.shell]:
 		// (Never through your files: its file is yours to change, so many
 		// baits, or your real data, are judged as by any program.)
@@ -1062,7 +1062,7 @@ func judge(links []link, gone bool) origin {
 		o = origin{tier: config.TierWarn, sweeps: true, typed: true, session: typed.as(), reasons: []string{
 			me.name + " was run from a terminal (" + typed.name + " on " + typed.terminal + "): fine if you typed that yourself, but a script can read your files the same way", vouchNote(me)}}
 	case me.code == codeHidden || me.code == codeGiven && me.kind == kindInterp:
-		o = origin{tier: config.TierWarn, reasons: []string{me.name + " ran code that isn't in a file ABA can check (a module, or a program given on its command line)", vouchNote(me)}}
+		o = origin{tier: config.TierWarn, reasons: []string{me.name + " ran code that isn't in a file Decoyline can check (a module, or a program given on its command line)", vouchNote(me)}}
 	case req == nil:
 		o = origin{tier: config.TierWarn, reasons: []string{
 			me.name + " was started in the background (by " + by + "), not typed at a terminal: it reads whatever it's told to", vouchNote(me)}}

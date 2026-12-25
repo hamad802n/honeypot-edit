@@ -7,7 +7,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// LaunchIconIn starts ABA's icon (exe --tray) in a session as its person,
+// LaunchIconIn starts Decoyline's icon (exe --tray) in a session as its person,
 // as LaunchWithInputIn does, and keeps hold of the process: the run says
 // how it ended (its exit code: End task gives 1, a crash an exception code).
 func LaunchIconIn(sessionID uint32, exe string) (*IconRun, error) {

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // What a process was as it started running its program is kept with its
@@ -42,7 +42,7 @@ func TestExecSeen(t *testing.T) {
 	}
 }
 
-// A start looked at more than LateLook after the kernel reported it (ABA
+// A start looked at more than LateLook after the kernel reported it (Decoyline
 // behind a burst of starts) keeps no record of what it started as: by then
 // it may have rewritten its command line, changed folder or re-pointed its
 // file. Said once in the log, not once per start.

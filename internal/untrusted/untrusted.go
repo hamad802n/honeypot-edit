@@ -19,8 +19,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // Why a folder can't be marked: a word the app translates (untr.why.*),
@@ -31,7 +31,7 @@ const (
 	WhyRoot     = "root"      // a whole drive (C:\, /)
 	WhySystem   = "system"    // the operating system's own folders
 	WhyPrograms = "programs"  // where all installed programs live (Program Files, /Applications itself)
-	WhyABA      = "aba"       // ABA's own folders
+	WhyABA      = "aba"       // Decoyline's own folders
 	WhyHome     = "home"      // a person's whole profile or home folder, or what holds every app's data
 	WhyAlready  = "already"   // marked already
 	WhyRelative = "relative"  // not a full path
@@ -51,7 +51,7 @@ var words = map[string]string{
 	WhyRoot:     "that's a whole drive: everything on it would count as untrusted, the system and your programs too",
 	WhySystem:   "that's part of the operating system: marking it would stop the computer's own programs",
 	WhyPrograms: "that's where all your installed programs live: mark the one program's own folder inside it instead",
-	WhyABA:      "that's ABA's own folder",
+	WhyABA:      "that's Decoyline's own folder",
 	WhyHome:     "that holds all your files or every app's settings: mark the folder you download sketchy things to instead (Downloads is fine)",
 	WhyAlready:  "it's marked untrusted already",
 	WhyRelative: "give the folder's full path",
@@ -84,7 +84,7 @@ func (p Places) Check(dir string) *Refusal {
 		return refuse(WhyRoot)
 	}
 	// The place dir is, or is in, first: Program Files is refused as where
-	// programs live, not as what holds ABA's own folder.
+	// programs live, not as what holds Decoyline's own folder.
 	for _, in := range p.Inside {
 		if in.Path != "" && (paths.Same(dir, in.Path) || paths.Under(dir, in.Path)) {
 			return refuse(in.Why)

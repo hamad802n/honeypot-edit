@@ -1,4 +1,4 @@
-// Package doctor diagnoses a ABA installation and fixes what it can.
+// Package doctor diagnoses a Decoyline installation and fixes what it can.
 //
 // The checks are the same on every operating system, except the one for what
 // the OS needs switched on to notice bait reads, and the list of sync and
@@ -13,13 +13,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
-	"github.com/vulnix0x4/a-better-antivirus/internal/watchdog"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/platform"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/svcctl"
+	"decoyline/internal/watchdog"
 )
 
 type Level int
@@ -126,7 +126,7 @@ func Run() []Result {
 	// A data folder someone other than an administrator had made (Windows):
 	// moved aside, never used, never deleted.
 	for _, m := range config.MovedAside() {
-		add(Note, "Data folder", "ABA found its data folder made by someone who isn't an administrator (or a link to somewhere else), so it moved it aside to "+m+" and started a new one, with default settings. If it held your settings, an administrator can look at what's in it; delete it once you have", "")
+		add(Note, "Data folder", "Decoyline found its data folder made by someone who isn't an administrator (or a link to somewhere else), so it moved it aside to "+m+" and started a new one, with default settings. If it held your settings, an administrator can look at what's in it; delete it once you have", "")
 	}
 
 	cfg, err := config.LoadConfig()
@@ -149,7 +149,7 @@ func Run() []Result {
 	}
 	_, svcErr := os.Stat(paths.InstalledService())
 	if svcErr != nil {
-		add(Problem, "Program files", "missing "+paths.InstalledService()+": another antivirus may have quarantined it. Run ABA's setup again to repair", "aba install")
+		add(Problem, "Program files", "missing "+paths.InstalledService()+": another antivirus may have quarantined it. Run Decoyline's setup again to repair", "aba install")
 	} else if !paths.Under(self, paths.InstallDir()) {
 		add(Note, "Program files", "you're running a copy from "+filepath.Dir(self)+"; the installed one is in "+paths.InstallDir(), "")
 	}
@@ -158,7 +158,7 @@ func Run() []Result {
 	// planted or taken away, and the flight recorder doesn't know the real
 	// stores.
 	if err := baits.PlacesErr(); err != nil {
-		add(Problem, "Bait places", err.Error()+". The baits already planted are still watched, but none are planted, moved or put back until it's there. The service downloads this version's list by itself, checked against the release's signature (it tries every hour); running ABA's setup again brings it too", "aba install")
+		add(Problem, "Bait places", err.Error()+". The baits already planted are still watched, but none are planted, moved or put back until it's there. The service downloads this version's list by itself, checked against the release's signature (it tries every hour); running Decoyline's setup again brings it too", "aba install")
 	} else {
 		add(OK, "Bait places", fmt.Sprintf("%d kinds of bait (%s)", len(baits.Catalog), baits.PlacesFile()), "")
 	}
@@ -182,7 +182,7 @@ func Run() []Result {
 		add(lvl, "Stalls", st.StallSummary(time.Now()), "")
 	}
 	if cfg.StallWatch {
-		add(Note, "Stall watch", "on: a small process of ABA's watches the service and writes "+filepath.Join(paths.DataDir(), "stall-watch.txt")+" when it stalls", "aba diagnose stalls off")
+		add(Note, "Stall watch", "on: a small process of Decoyline's watches the service and writes "+filepath.Join(paths.DataDir(), "stall-watch.txt")+" when it stalls", "aba diagnose stalls off")
 	}
 	// The warning that says so on the screen when the service isn't running.
 	checkWarning(admin, s, add)
@@ -234,7 +234,7 @@ func Run() []Result {
 			}
 			add(OK, "Baits", d, "")
 		}
-		// Baits macOS or Windows didn't let ABA plant yet (baits.Wait): not
+		// Baits macOS or Windows didn't let Decoyline plant yet (baits.Wait): not
 		// counted above, they don't exist. A warning when the person can do
 		// something about it (its fix is only shown then).
 		if names := baits.WaitingNames(st); len(names) > 0 {
@@ -310,19 +310,19 @@ func Fix() []string {
 			did = append(did, fmt.Sprintf("removed %d Recent-files shortcut(s) to baits", len(r)))
 		}
 	}
-	// The "ABA isn't running" warning: only for an installed service (after
+	// The "Decoyline isn't running" warning: only for an installed service (after
 	// an uninstall that kept the data, it isn't to come back).
 	if st, _ := svcctl.Status(); st != svcctl.NotInstalled {
 		if changed, err := watchdog.Ensure(); err != nil {
-			did = append(did, "could not set up the \"ABA isn't running\" warning: "+err.Error())
+			did = append(did, "could not set up the \"Decoyline isn't running\" warning: "+err.Error())
 		} else if changed {
-			did = append(did, "set up the \"ABA isn't running\" warning")
+			did = append(did, "set up the \"Decoyline isn't running\" warning")
 		}
 	}
 	did = append(did, fixWebView2()...)
 	did = append(did, fixDataFolder()...)
-	// The service set to run something other than ABA's own program (only an
-	// administrator can do that): put ABA's back, then restart it on it.
+	// The service set to run something other than Decoyline's own program (only an
+	// administrator can do that): put Decoyline's back, then restart it on it.
 	did = append(did, fixService()...)
 	return did
 }
@@ -336,7 +336,7 @@ func checkService(st *config.State, svcErr error, admin bool, add addResult) svc
 		if prog, err := svcctl.Program(); err == nil && prog != "" {
 			runs = ": " + svcctl.Name() + " runs " + prog
 			if !paths.Same(prog, paths.InstalledService()) {
-				add(Problem, "Service program", svcctl.Name()+" is set to run "+prog+", not ABA's "+paths.InstalledService(), "aba doctor --fix")
+				add(Problem, "Service program", svcctl.Name()+" is set to run "+prog+", not Decoyline's "+paths.InstalledService(), "aba doctor --fix")
 			}
 		}
 	}
@@ -347,9 +347,9 @@ func checkService(st *config.State, svcErr error, admin bool, add addResult) svc
 		r := runningService(st, runs, time.Now(), admin)
 		add(r.Level, r.Name, r.Detail, r.Fix)
 	case svcErr != nil:
-		add(Problem, "Service", string(s)+": ABA isn't protecting this "+platform.PC+" (its program is gone)", "aba install")
+		add(Problem, "Service", string(s)+": Decoyline isn't protecting this "+platform.PC+" (its program is gone)", "aba install")
 	default:
-		add(Problem, "Service", string(s)+": ABA isn't protecting this "+platform.PC, "aba doctor --fix")
+		add(Problem, "Service", string(s)+": Decoyline isn't protecting this "+platform.PC, "aba doctor --fix")
 	}
 	return s
 }
@@ -358,7 +358,7 @@ func checkWarning(admin bool, s svcctl.State, add addResult) {
 	if ok, detail := watchdog.Status(); ok {
 		add(OK, "Stopped warning", detail, "")
 	} else if admin && s != svcctl.NotInstalled {
-		add(Warning, "Stopped warning", "nothing would tell you if ABA stopped: "+detail, "aba doctor --fix")
+		add(Warning, "Stopped warning", "nothing would tell you if Decoyline stopped: "+detail, "aba doctor --fix")
 	}
 }
 
@@ -382,9 +382,9 @@ func fixService() []string {
 	if s, _ := svcctl.Status(); s != svcctl.NotInstalled {
 		if prog, err := svcctl.Program(); err == nil && prog != "" && !paths.Same(prog, paths.InstalledService()) {
 			if _, err := os.Stat(paths.InstalledService()); err != nil {
-				did = append(did, "the service runs "+prog+", and ABA's own program is missing: run `aba install`")
+				did = append(did, "the service runs "+prog+", and Decoyline's own program is missing: run `aba install`")
 			} else if err := svcctl.InstallOrUpdate(paths.InstalledService()); err != nil {
-				did = append(did, "could not set the service back to ABA's program: "+err.Error())
+				did = append(did, "could not set the service back to Decoyline's program: "+err.Error())
 			} else {
 				did = append(did, "set the service back to "+paths.InstalledService()+" (it ran "+prog+")")
 				if err := svcctl.Stop(); err != nil {
@@ -395,7 +395,7 @@ func fixService() []string {
 	}
 	if s, _ := svcctl.Status(); s != svcctl.Running {
 		if prog, err := svcctl.Program(); err != nil || !paths.Same(prog, paths.InstalledService()) {
-			return append(did, "could not verify ABA's service program before starting it")
+			return append(did, "could not verify Decoyline's service program before starting it")
 		}
 		if err := svcctl.Start(); errors.Is(err, svcctl.ErrStillStarting) {
 			did = append(did, "service started; still starting, it finishes by itself")

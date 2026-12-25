@@ -1,9 +1,9 @@
 package engine
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
 )
 
 func dataLevelFor(cfg *config.Config, store *detect.RealStore) string {

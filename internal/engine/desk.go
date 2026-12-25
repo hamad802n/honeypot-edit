@@ -7,14 +7,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/caught"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/caught"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/hosted"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // DeskTrap is the bait ID of the hidden-desktop watch: like the miner
@@ -116,7 +116,7 @@ func (e *Engine) handleDesk(oa *detect.Access) {
 	behind.exited = d.BehindExited || !running(behind.pid, behind.ct)
 	for _, p := range []deskProg{placer, behind} {
 		if p.known() && e.ownPID(p.pid) {
-			return // ABA's own
+			return // Decoyline's own
 		}
 	}
 
@@ -422,7 +422,7 @@ func (e *Engine) handleDesk(oa *detect.Access) {
 }
 
 // appPIDs are the hidden app's processes still running as d named them
-// (the first only while it's the process ABA saw start).
+// (the first only while it's the process Decoyline saw start).
 func (e *Engine) appPIDs(d *detect.Desk, app deskProg) []uint32 {
 	var out []uint32
 	for i, p := range d.AppPIDs {
@@ -441,7 +441,7 @@ func (e *Engine) appPIDs(d *detect.Desk, app deskProg) []uint32 {
 }
 
 // deskTouchable: the hidden app's process p may be frozen or ended. What
-// ABA never touches anywhere else stays untouched, with one exception:
+// Decoyline never touches anywhere else stays untouched, with one exception:
 // Windows' own Explorer (the hidden remote control's file window), when
 // the system confirms this very process runs in a person's session on
 // d's desktop, one they can't see. The Explorer you see (your taskbar and
@@ -578,7 +578,7 @@ func (e *Engine) Starter(pid uint32, image string) classify.Starter {
 	cls := e.classifier
 	e.mu.Unlock()
 	if cls == nil {
-		return classify.Starter{Tier: config.TierWarn, Reasons: []string{"ABA isn't set up yet"}}
+		return classify.Starter{Tier: config.TierWarn, Reasons: []string{"Decoyline isn't set up yet"}}
 	}
 	return cls.Starter(pid, image)
 }

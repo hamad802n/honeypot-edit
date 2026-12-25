@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // appEntryDirs hold the system's own desktop entries: folders only root

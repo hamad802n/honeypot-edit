@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
 )
 
 type backupRecordOps struct {

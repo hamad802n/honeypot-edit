@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
-// Each test here is a way around ABA that used to work.
+// Each test here is a way around Decoyline that used to work.
 
 func signed(f *fakeOps, image, signer string) {
 	f.sigs[image] = provenance.Result{Signed: true, Valid: true, Signer: signer}
@@ -58,7 +58,7 @@ func TestUnsignedInWindowsFolderIsCritical(t *testing.T) {
 	}
 }
 
-// A copy of ABA's own program was ignored whatever it did (recognised by its
+// A copy of Decoyline's own program was ignored whatever it did (recognised by its
 // hash): start one, inject into it, read everything unseen.
 func TestABAsOwnProgramIsNoDisguise(t *testing.T) {
 	e, f := setup("balanced")
@@ -66,7 +66,7 @@ func TestABAsOwnProgramIsNoDisguise(t *testing.T) {
 	e.HandleAccess(ev(100, img, desktopBait, 1))
 	a := only(f)
 	if a == nil || a.Tier != config.TierCritical || !a.Did(config.ActionFreeze) || !strings.Contains(a.Summary, "disguise") {
-		t.Fatalf("an unelevated copy of ABA reading a bait: %+v", a)
+		t.Fatalf("an unelevated copy of Decoyline reading a bait: %+v", a)
 	}
 	if rule, why := trustRule(a); why == "" {
 		t.Fatalf("that must never be trusted permanently: %+v", rule)
@@ -76,7 +76,7 @@ func TestABAsOwnProgramIsNoDisguise(t *testing.T) {
 	if !e.DecideInstant(101, discordBait) {
 		t.Fatal("even the installed aba.exe, when it isn't running as administrator")
 	}
-	// Running as administrator it was let go as ABA's own tooling. Since
+	// Running as administrator it was let go as Decoyline's own tooling. Since
 	// round 2, 2026-12-14 (V03), only the service is: the installed aba.exe
 	// as administrator is judged like any program (here a warning), and the
 	// bait upkeep it asks for is done by the service.
@@ -84,7 +84,7 @@ func TestABAsOwnProgramIsNoDisguise(t *testing.T) {
 	f2.elevated[200] = true
 	e2.HandleAccess(ev(200, `C:\Program Files\File Access Monitor\aba.exe`, desktopBait, 1))
 	if a := only(f2); a == nil || strings.Contains(a.Summary, "disguise") {
-		t.Fatalf("ABA's program as administrator, not judged like any program: %+v", a)
+		t.Fatalf("Decoyline's program as administrator, not judged like any program: %+v", a)
 	}
 }
 
@@ -137,7 +137,7 @@ func TestEvasionMarkMakesAnyReaderCritical(t *testing.T) {
 }
 
 // A hard link gives a bait a second name; reading it by that name used to
-// produce an event ABA didn't recognise. The service now resolves it, and the
+// produce an event Decoyline didn't recognise. The service now resolves it, and the
 // engine treats the trick as what it is.
 func TestReadThroughAHardLinkIsCritical(t *testing.T) {
 	e, f := setup("balanced")
@@ -207,7 +207,7 @@ func TestSideloadedSignedProgramIsCritical(t *testing.T) {
 
 // "The real app read its own decoy" retires the decoy. The real app's name
 // and signature used to be enough: copy the genuine Discord.exe anywhere, or
-// put a DLL next to it, and ABA removed its own bait.
+// put a DLL next to it, and Decoyline removed its own bait.
 func TestOnlyTheInstalledAppRetiresItsDecoy(t *testing.T) {
 	e, f := setup("balanced")
 	elsewhere := `C:\Users\bob\Downloads\d\Discord.exe`
@@ -384,7 +384,7 @@ func TestEvasionSurvivesIntoTheEventLogPath(t *testing.T) {
 // A backup or security tool that really opens files without waiting, or keeps
 // hard-linked snapshots, would otherwise be critical on every run with no way
 // to allow it. An administrator can: a rule made with --allow-tricks covers
-// it. Nothing else does, and no rule covers a copy of ABA.
+// it. Nothing else does, and no rule covers a copy of Decoyline.
 func TestAnAdminRuleCanAllowTricks(t *testing.T) {
 	e, f := setup("balanced")
 	e.cfg.InstantFreeze = true

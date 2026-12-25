@@ -6,8 +6,8 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/safefile"
+	"decoyline/internal/sysenv"
 )
 
 // Machine works out what image (a host program running as the account

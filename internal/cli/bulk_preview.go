@@ -3,7 +3,7 @@ package cli
 import (
 	"encoding/json"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Use the redacted terminal review for structured

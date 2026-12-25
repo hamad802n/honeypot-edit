@@ -2,9 +2,9 @@ package netrec
 
 import "testing"
 
-// A stop of the kernel's record by something other than ABA is told once,
+// A stop of the kernel's record by something other than Decoyline is told once,
 // when what came of starting it again is known: back, or the first try's
-// failure. ABA's own stop (an update, a restart), and a start that fails
+// failure. Decoyline's own stop (an update, a restart), and a start that fails
 // at start-up, are never told.
 func TestKernelStopToldOnce(t *testing.T) {
 	k := kernelOn()
@@ -15,7 +15,7 @@ func TestKernelStopToldOnce(t *testing.T) {
 	st.ended(k, "the service stopped", kat(1))
 	st.ended(k, "Windows refused it", kat(2))
 	if len(told) != 0 {
-		t.Fatalf("ABA's own stop or a start-up failure told: %+v", told)
+		t.Fatalf("Decoyline's own stop or a start-up failure told: %+v", told)
 	}
 	st.began(k)
 	st.ended(k, stoppedBySomething, kat(10))

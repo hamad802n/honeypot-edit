@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
+	"decoyline/internal/classify"
 )
 
 // desktop-round-7 (Mac VM): a typed `cat bait` was headlined "cat opened…"

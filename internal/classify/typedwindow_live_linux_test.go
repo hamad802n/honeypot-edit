@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // TestTypedWindowLive runs real shells on a real pseudo-terminal (script(1))

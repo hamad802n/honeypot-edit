@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
 )
 
 // The final Windows run, line 4: a project tool a build script called

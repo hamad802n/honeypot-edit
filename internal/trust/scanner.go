@@ -6,17 +6,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // "This is my scanner".
 //
-// A virus scanner ABA doesn't know (rules_*.go names the ones it does)
+// A virus scanner Decoyline doesn't know (rules_*.go names the ones it does)
 // reads every file in a full scan, baits among them, and is caught like a
-// stealer going through everything. ABA can't tell the two apart by the
+// stealer going through everything. Decoyline can't tell the two apart by the
 // reads alone: a scan and a stealer's sweep both open everything and send
 // nothing yet. So the answer is offered only where nothing else points at
 // a stealer, and it is only as safe as your knowing that you installed
@@ -24,7 +24,7 @@ import (
 //
 // It is offered for a catch that is a sweep (several apps' data, by one
 // program), made of reads only, and none of: anything sent to a place
-// stealers send to or a server only ABA's decoys name, your real data, a
+// stealers send to or a server only Decoyline's decoys name, your real data, a
 // start by a program nobody vouches for (or a faked start), someone
 // connected remotely, a trick to dodge detection, administrator rights
 // gained around the prompt, code running inside a browser, a script host,
@@ -34,7 +34,7 @@ import (
 // your blocklist, from a folder you marked untrusted, known malware, a
 // container or sandbox.
 //
-// Only for a program whose maker ABA can check: macOS, its Apple-issued
+// Only for a program whose maker Decoyline can check: macOS, its Apple-issued
 // developer team; Windows, its exact verified publisher; Linux, the
 // package that owns it. Never for one in a folder you can write to, nor
 // one with no maker (an unsigned program: its libraries are as writable
@@ -86,7 +86,7 @@ func scannerMaker(sig provenance.Result) string {
 // offered for ("" when it is).
 func scannerWhyNot(a *alerts.Alert) string {
 	if a == nil || a.Process == nil || a.Process.Image == "" {
-		return "ABA doesn't know which program it was"
+		return "Decoyline doesn't know which program it was"
 	}
 	p, v := a.Process, a.Verdict
 	exe := filepath.Base(p.Image)
@@ -123,7 +123,7 @@ func scannerWhyNot(a *alerts.Alert) string {
 	case v.RealData != nil:
 		return exe + " read your real data"
 	case v.Starter != nil || v.ExitedStarter != nil || v.UnseenStarter != nil || v.FakedParent != "" || v.StartedBy != "":
-		return "something ABA doesn't vouch for started " + exe
+		return "something Decoyline doesn't vouch for started " + exe
 	case v.Remote != nil:
 		return "someone was connected remotely"
 	case v.Evasion || v.Privilege != "":
@@ -131,11 +131,11 @@ func scannerWhyNot(a *alerts.Alert) string {
 	case v.Host || v.Agent != "" || v.Typed || v.Copied != nil || v.TypedTwice != nil:
 		return exe + " isn't a scanner on its own"
 	case v.Blocked || v.HighAlert || v.Dispute != nil || v.Untrusted != nil || v.Known != "":
-		return "ABA already holds " + exe + " against you"
+		return "Decoyline already holds " + exe + " against you"
 	case v.Container != "" || v.Flatpak != nil:
 		return exe + " runs in a container or sandbox"
 	case p.TooBig || p.Signature.Unchecked == provenance.UncheckedBig:
-		return exe + " is too big for ABA to check before it runs"
+		return exe + " is too big for Decoyline to check before it runs"
 	}
 	cls := &classify.Classifier{Env: classify.DefaultEnv()}
 	// (The system's own folder holds no other maker's scanner on Windows or
@@ -151,7 +151,7 @@ func scannerWhyNot(a *alerts.Alert) string {
 		return exe + " is one of the system's own tools"
 	}
 	if scannerMaker(p.Signature) == "" || cls.UserWritable(p.Image) {
-		return "ABA can't check who made " + exe + " (no developer signature it can check, or in a folder you can write to)"
+		return "Decoyline can't check who made " + exe + " (no developer signature it can check, or in a folder you can write to)"
 	}
 	return ""
 }
@@ -177,19 +177,19 @@ func heldScanWhyNot(b *classify.BudgetMark, exe string) string {
 	case b.Tool == "runs" || b.Ask != "":
 		return exe + " isn't a scanner on its own"
 	case b.Clear || !b.Plain:
-		return "ABA saw more than a scan's reads from " + exe
+		return "Decoyline saw more than a scan's reads from " + exe
 	}
 	return ""
 }
 
 // describeScanner is Describe for a scanner's rule.
 func describeScanner(r config.IgnoreRule) string {
-	who := "no maker ABA can check: not used"
+	who := "no maker Decoyline can check: not used"
 	if r.Signer != "" {
 		who = vouchedBy + r.Signer
 		if strings.HasPrefix(r.Signer, "(") {
 			who = "signed by the developer team " + strings.Trim(r.Signer, "()")
 		}
 	}
-	return "your scanner: its reads of the baits while it only scans, when you or something ABA vouches for started it (changing or deleting a bait, a connection to the internet that ABA sees, or other code loaded into it, seen at its next bait read, ends that for the run, and what it read is judged then); " + r.Path + ", " + who
+	return "your scanner: its reads of the baits while it only scans, when you or something Decoyline vouches for started it (changing or deleting a bait, a connection to the internet that Decoyline sees, or other code loaded into it, seen at its next bait read, ends that for the run, and what it read is judged then); " + r.Path + ", " + who
 }

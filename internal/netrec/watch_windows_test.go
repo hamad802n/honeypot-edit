@@ -15,8 +15,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/etw"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/etw"
+	"decoyline/internal/procinfo"
 )
 
 // Needs an elevated shell and the internet: ABA_INTEGRATION=1.

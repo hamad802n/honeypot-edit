@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // A stealer in Temp (pid 50) had started a Python worker through a cmd
 // that exited (60): the worker (70) isn't in its tree. The record of
 // process starts knows it's the stealer's: it's frozen with the catch, on
 // the catch's frozen record (what "It's mine", "Kill it" and a service
-// restart act on, by the alert), named in what ABA did and on the catch.
+// restart act on, by the alert), named in what Decoyline did and on the catch.
 // Notepad++ the stealer opened (80), a signed installed app, is named and
 // left running. (Run on Windows: the PC pass.)
 func TestDetachedWorkerIsPartOfTheCatch(t *testing.T) {

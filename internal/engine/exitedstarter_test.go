@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // starterOps answers what shownStarter asks (the rest of Ops is never
@@ -61,7 +61,7 @@ func (o copyOps) SuspendTreeSparing(root uint32, spare func(uint32, string) bool
 func (o copyOps) UpdateState(fn func(*config.State) error) error { return fn(o.state) }
 
 // Mac night 2026-12-10: an unsigned program in /tmp ran cat on a bait and
-// quit, cat too, before ABA judged the read. The verdict is about the
+// quit, cat too, before Decoyline judged the read. The verdict is about the
 // starter (found in the record of process starts): it's the program the
 // alert is about, cat what it opened the bait with. Never when the reader
 // still runs (it's what was frozen), never a program of the system's or
@@ -129,7 +129,7 @@ func TestShownStarter(t *testing.T) {
 	no("no path for it", with(func(v *classify.Verdict) { v.ExitedStarter = &procinfo.Ancestor{PID: 30, Image: "updater4"} }), false)
 	no("the reader itself", with(func(v *classify.Verdict) { v.ExitedStarter = &procinfo.Ancestor{PID: 32, Image: tool} }), false)
 	if s, _ := e.shownStarter(cls, critical, oa, tool, false, true, nil); s != nil {
-		t.Errorf("ABA's safe test: %+v", s)
+		t.Errorf("Decoyline's safe test: %+v", s)
 	}
 
 	// Held: the reader, a system tool, still runs, frozen for the starter

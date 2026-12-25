@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/provenance"
 )
 
 // realStoreRead is pid (running image) reading file of the person's real
@@ -44,7 +44,7 @@ func TestEdgeLookingAtChromesLocalStateIsNotItsLook(t *testing.T) {
 	if len(ops.alerts()) != 0 || len(ops.suspended) != 0 {
 		t.Fatalf("Edge's look at Chrome's Local State: alerts %+v, suspended %v", ops.alerts(), ops.suspended)
 	}
-	// An environment ABA couldn't read (the careful case: drivenApp) is
+	// An environment Decoyline couldn't read (the careful case: drivenApp) is
 	// no import probe: counted as before.
 	e2, ops2, _ := realLevel(t, config.RealDataStandard)
 	ops2.images[pid], ops2.sigs[edgeExe], ops2.cmds = edgeExe, ms, ops.cmds

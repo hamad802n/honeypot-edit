@@ -10,11 +10,11 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/evtlog"
-	"github.com/vulnix0x4/a-better-antivirus/internal/logx"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
+	"decoyline/internal/baits"
+	"decoyline/internal/evtlog"
+	"decoyline/internal/logx"
+	"decoyline/internal/paths"
+	"decoyline/internal/recorder"
 )
 
 // a 4663 (an object was accessed: ReadData) as the Security log gives it.
@@ -22,11 +22,11 @@ const read4663 = `<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/
 				</Data><Data Name='AccessMask'>0x1</Data><Data Name='ProcessId'>0x%x</Data><Data Name='ProcessName'>C:\Users\bob\Downloads\reader.exe</Data><Data Name='ResourceAttributes'></Data></EventData></Event>`
 
 // A real store's file read by any name is recorded as that file, from the
-// Security log's event (what the test saw ABA miss on beta.19): by its 8.3
+// Security log's event (what the test saw Decoyline miss on beta.19): by its 8.3
 // short name (spelled out before anything compares it), by a hard link in
 // another folder, by its own name after its profile folder was renamed,
 // and a file in a watched folder that was renamed with it (a wallet's
-// folder) even when it's newer than ABA's last look. Another file isn't.
+// folder) even when it's newer than Decoyline's last look. Another file isn't.
 func TestStoreReadByAnotherName(t *testing.T) {
 	base := paths.Long(t.TempDir())
 	ud := filepath.Join(base, "Chrome Test", "User Data")

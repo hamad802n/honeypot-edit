@@ -4,20 +4,20 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // A program that has a tool read a bait for it, and quits.
 //
 // An unsigned program in /tmp starts `sh -c 'cat <bait>'` and exits; cat is
-// done in milliseconds. By the time ABA judges the read, all of it has
-// exited, and the verdict is about the starter, found in ABA's record of
+// done in milliseconds. By the time Decoyline judges the read, all of it has
+// exited, and the verdict is about the starter, found in Decoyline's record of
 // process starts (macOS and Linux: the record behind classify's
 // takenOver; Windows: the network record's Lineage behind the launcher
 // rule, for a runtime, Git's cat or a tool reading an app's data). The
@@ -32,7 +32,7 @@ import (
 // other copies of its file may be running: those are frozen with it, on
 // every system, as Windows always did for a launcher's (starterCopies),
 // and the alert says how many, or that none was left running only when
-// ABA looked. What's cut off is its file. The tool's own processes (all
+// Decoyline looked. What's cut off is its file. The tool's own processes (all
 // the other cats, the terminal you type in) are never touched by this.
 
 // shownStarter is what the alert about oa (its reader image, judged v)
@@ -182,7 +182,7 @@ type copiesDone struct {
 // starterCopies freezes the other running copies of img, the file of the
 // caught program (a starter that had exited, or the reader itself that had:
 // shownStarter or ownFile vouched for it: unsigned, in your folders, never
-// the system's, a protected one or ABA's), when freeze (the protection
+// the system's, a protected one or Decoyline's), when freeze (the protection
 // level freezes): every one, whoever runs it (sameFileCopy). What it
 // couldn't freeze is counted as left running, so the alert never says
 // nothing was. frozen is what's frozen for this alert already.
@@ -205,18 +205,18 @@ func (e *Engine) starterCopies(cls *classify.Classifier, img string, freeze bool
 
 // sameFileCopy: a running copy (pid) of a caught program's own file (img,
 // vouched for by the caller: unsigned, in your folders, never a system,
-// protected, signed or ABA file) is frozen with the catch whoever runs it:
+// protected, signed or Decoyline file) is frozen with the catch whoever runs it:
 // you, an administrator or root, typed at a terminal or started by
 // anything else. The catch is about the file; a copy run as administrator
 // is no more innocent (the owner's decision, 2026-12-10). Never a
-// protected process, ABA itself, or one frozen for an alert of its own (a
+// protected process, Decoyline itself, or one frozen for an alert of its own (a
 // second freeze would outlast one unfreeze). The relaunch rule (the
 // the block list) leaves what this froze alone.
 //
 // The file is checked here too, whatever the caller vouched for (every
 // path: a live catch, a quit starter, a quit program of your own, a held
 // reader, a launcher, the elevation trick's program): a copy of a system,
-// protected, signed or ABA program (cmd.exe, PowerShell, fodhelper.exe, a
+// protected, signed or Decoyline program (cmd.exe, PowerShell, fodhelper.exe, a
 // signed installer, bash) is never frozen by this rule, so your own shells
 // and the system's tools never are.
 func (e *Engine) sameFileCopy(cls *classify.Classifier, pid uint32, img string) bool {
@@ -228,7 +228,7 @@ func (e *Engine) sameFileCopy(cls *classify.Classifier, pid uint32, img string) 
 }
 
 // freezeCopy freezes a copy and what it started, elevated or not, sparing
-// what is frozen already (and ABA itself).
+// what is frozen already (and Decoyline itself).
 func (e *Engine) freezeCopy(pid uint32, frozen []uint32) []uint32 {
 	return e.Ops.SuspendTreeSparing(pid, func(p uint32, _ string) bool { return hasPID(frozen, p) })
 }
@@ -253,7 +253,7 @@ func (e *Engine) copiesOf(img string, skip uint32, frozen []uint32) (inFrozen, l
 
 // ownFile: copies of image running are the caught program itself (a file
 // of its own nobody vouches for, in your folders), not a tool everyone
-// runs (cat, bash): only for such a file does ABA count what was left
+// runs (cat, bash): only for such a file does Decoyline count what was left
 // running.
 func (e *Engine) ownFile(cls *classify.Classifier, image string, sig provenance.Result) bool {
 	return cls != nil && image != "" && strings.ContainsAny(image, `/\`) && !sig.Valid && cls.UserWritable(image) &&

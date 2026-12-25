@@ -2,7 +2,7 @@
 
 package baits
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/config"
+import "decoyline/internal/config"
 
 // Refused: only macOS and Windows have protections that refuse folders to an
 // administrator for a while (see refused_darwin.go, refused_windows.go).

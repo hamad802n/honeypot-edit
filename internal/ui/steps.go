@@ -9,7 +9,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"decoyline/internal/install"
 )
 
 type stepState int

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/classify"
+	"decoyline/internal/cmdline"
+	"decoyline/internal/detect"
 )
 
 const (
@@ -31,7 +31,7 @@ func (e *Engine) trustRead(oa *detect.Access, image string) bool {
 	ok, why := e.trustReadWhy(oa, image)
 	if !ok {
 		// (Mac look on 4h, line 5: the log said only "noted (warn)".)
-		e.Ops.Logf("%s (pid %d): not ABA's own look at your trusted certificates: %s", image, oa.PID, why)
+		e.Ops.Logf("%s (pid %d): not Decoyline's own look at your trusted certificates: %s", image, oa.PID, why)
 	}
 	return ok
 }
@@ -45,7 +45,7 @@ func (e *Engine) trustReadWhy(oa *detect.Access, image string) (bool, string) {
 		// (Ended, and gone, before its read was judged, with no start in
 		// the event: the record of process starts has it. Mac look on 4h,
 		// line 5: a read heard 284 ms late, "its start isn't known", so
-		// ABA's own look was "noted (warn)".)
+		// Decoyline's own look was "noted (warn)".)
 		if rct, img := e.Ops.StartOf(oa.PID, oa.Time); img == "" || img == image {
 			ct = rct
 		}

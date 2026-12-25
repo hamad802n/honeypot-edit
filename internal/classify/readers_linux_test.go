@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 const (
@@ -45,7 +45,7 @@ func TestLinuxReaderKinds(t *testing.T) {
 		{name: "gedit opened from the file manager, the password list",
 			procs: with(map[uint32]proc{50: {parent: 40, image: gedit, args: []string{"gedit", linPassword}}}),
 			pid:   50, bait: files, tier: config.TierInfo, yours: true,
-			reason: "You opened passwords.txt in Text Editor yourself (from nautilus, your file manager). That's fine: it's a fake file ABA keeps as a trap"},
+			reason: "You opened passwords.txt in Text Editor yourself (from nautilus, your file manager). That's fine: it's a fake file Decoyline keeps as a trap"},
 		{name: "gedit through xdg-open from the file manager",
 			procs: with(map[uint32]proc{
 				45: {parent: 40, image: "/usr/bin/dash", args: []string{"/bin/sh", "/usr/bin/xdg-open", linPassword}},
@@ -74,7 +74,7 @@ func TestLinuxReaderKinds(t *testing.T) {
 		{name: "Discord, the password list",
 			procs: map[uint32]proc{70: {parent: 1, image: linDiscord, args: []string{linDiscord}}},
 			pid:   70, bait: files, tier: config.TierWarn, reason: "Discord is a chat app"},
-		{name: "a gedit in your home folder is no editor ABA knows",
+		{name: "a gedit in your home folder is no editor Decoyline knows",
 			procs: map[uint32]proc{80: {parent: 20, image: "/home/u/.local/bin/gedit", args: []string{"gedit", linPassword}, tty: 34819}},
 			pid:   80, bait: files, tier: config.TierCritical},
 	}

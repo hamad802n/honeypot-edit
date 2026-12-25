@@ -6,9 +6,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/ui"
 )
 
 // agentsCmd is `aba agents [on|off]`: trust in AI coding agents (see
@@ -17,11 +17,11 @@ func agentsCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "agents [on|off]",
 		Short: "Trust AI coding agents (Claude Code, Codex, OpenCode, Cursor…) going through your files",
-		Long: "AI coding agents read and search your files, and so do the shells and tools they start: to ABA\n" +
-			"that looks like a stealer going through your baits. ABA quietly notes file searches by recognized\n" +
+		Long: "AI coding agents read and search your files, and so do the shells and tools they start: to Decoyline\n" +
+			"that looks like a stealer going through your baits. Decoyline quietly notes file searches by recognized\n" +
 			"agents, including verified OpenCode installations. Supported global npm launchers for Codex,\n" +
 			"Claude Code, Gemini CLI and older OpenCode versions can trigger a warning when typed at a\n" +
-			"terminal. Those searches can continue. Trust is on by default. Switch it off to have ABA\n" +
+			"terminal. Those searches can continue. Trust is on by default. Switch it off to have Decoyline\n" +
 			"judge agents like any other program.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -68,7 +68,7 @@ func agentsCmd() *cobra.Command {
 func reportAgentsReload(state string, reloadErr error) error {
 	setDetails(map[string]any{"saved": true, "reload": map[bool]string{true: "requested", false: "failed"}[reloadErr == nil]})
 	if reloadErr != nil {
-		fmt.Println(ui.Warn.Render("!") + " " + ui.Plain.Render("Trust in AI coding agents "+state+" is saved, but ABA's service couldn't be asked to apply it now ("+reloadErr.Error()+"). It applies once the service loads its settings again; run `aba agents "+state+"` to try again."))
+		fmt.Println(ui.Warn.Render("!") + " " + ui.Plain.Render("Trust in AI coding agents "+state+" is saved, but Decoyline's service couldn't be asked to apply it now ("+reloadErr.Error()+"). It applies once the service loads its settings again; run `aba agents "+state+"` to try again."))
 		return nil
 	}
 	fmt.Println(ui.Good.Render(ui.IconOK) + " Trust in AI coding agents " + state + " (saved; the service was asked to apply it)")

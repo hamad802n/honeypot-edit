@@ -15,12 +15,12 @@ import (
 // into "User Data", the file or its whole folder renamed or moved first and
 // read after (a wallet's folder, a profile while the browser is closed).
 // The test (beta.19, Windows 11) read Chrome's and Edge's real Login Data by
-// their short names and ABA heard nothing.
+// their short names and Decoyline heard nothing.
 //
 // A file is known by its own identity; failing that, by the identity of a
 // folder of it that is a watched folder (a renamed wallet folder whose files
 // came after the last look). Asked only for an audited open whose name
-// matched nothing ABA watches (Windows: only files that carry ABA's audit
+// matched nothing Decoyline watches (Windows: only files that carry Decoyline's audit
 // rule are logged at all, and the rule moves with a renamed file), so the
 // usual open costs nothing. The identities are taken again when one isn't
 // found and they are older than storeIDsFresh, or the file opened was made,
@@ -48,7 +48,7 @@ type storeLook struct {
 	dirID       func(string) (string, bool)    // a folder's identity (attributes only)
 	nameID      func(string) (string, bool)    // the identity of what an opened name leads to (bounded in time)
 	changed     func(string) (time.Time, bool) // when what an opened name leads to was last made, renamed or linked (attributes only)
-	skip        func(string) bool              // files that aren't real data (ABA's baits in a store's folder)
+	skip        func(string) bool              // files that aren't real data (Decoyline's baits in a store's folder)
 }
 
 // storeID is a watched file or folder an identity was (until: when it

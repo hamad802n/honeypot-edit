@@ -7,10 +7,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/ui"
 )
 
 // experimentCmd is `aba experiment`: switches for experiments, each off
@@ -37,8 +37,8 @@ func experimentCmd() *cobra.Command {
 			"Discord app each protected person has (Discord, PTB, Canary; on Linux the Flatpak and Snap ones\n" +
 			"too), named so that it lists before Discord's own files. A token grabber that reads the folder\n" +
 			"file by file opens it first and is frozen there. Discord itself never opens it (its name isn't one\n" +
-			"of Discord's storage files); if Discord deletes it, ABA plants it again, less and less often.\n" +
-			"Off: exactly the files ABA planted are removed.",
+			"of Discord's storage files); if Discord deletes it, Decoyline plants it again, less and less often.\n" +
+			"Off: exactly the files Decoyline planted are removed.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := mustConfig()

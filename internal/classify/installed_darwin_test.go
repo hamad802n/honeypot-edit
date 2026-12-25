@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // An unsigned program where only an administrator can put things used to
@@ -62,7 +62,7 @@ func TestInstalledSoftwareMac(t *testing.T) {
 }
 
 // A program's own times are its writer's to set: the age that keeps one
-// gentle is no older than ABA first saw it run (floor.go).
+// gentle is no older than Decoyline first saw it run (floor.go).
 func TestInstalledFloorMac(t *testing.T) {
 	const tool = "/Library/Application Support/Helper2/helperd"
 	threeYears := 3 * 365 * 24 * time.Hour
@@ -75,7 +75,7 @@ func TestInstalledFloorMac(t *testing.T) {
 			born: back, tier: config.TierCritical, why: "new", has: "nothing shows an installer put it there"},
 		{name: "used for 8 days", procs: map[uint32]proc{100: {parent: 1, image: tool}}, pid: 100,
 			born: back, tier: config.TierWarn},
-		{name: "first seen run 2 days ago (ABA's first week)", procs: map[uint32]proc{100: {parent: 1, image: tool}}, pid: 100,
+		{name: "first seen run 2 days ago (Decoyline's first week)", procs: map[uint32]proc{100: {parent: 1, image: tool}}, pid: 100,
 			born: back, tier: config.TierCritical, why: "new", has: "2 days ago"},
 		{name: "installed today by a package (its receipt vouches)", procs: map[uint32]proc{100: {parent: 1, image: tool}}, pid: 100,
 			born: back, receipt: map[string]string{tool: "com.helper.pkg"}, tier: config.TierWarn},

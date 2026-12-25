@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/etw"
+	"decoyline/internal/etw"
 )
 
 // ABA_ETW_DUMP=1: print the process and DNS events of a curl run, raw.

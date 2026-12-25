@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // flatDirs are the folders that hold many products' programs side by side
@@ -28,7 +28,7 @@ func handInstalled(links []link) (*InstallMark, string, bool) {
 	me := &links[0]
 	f := installFacts{Folder: filepath.Dir(me.image), Posed: posedUnix(me.image)}
 	if view.Born != nil {
-		// (No later than ABA first saw this very file run: floor.go.)
+		// (No later than Decoyline first saw this very file run: floor.go.)
 		f.Born = Arrival(me.image, provenance.Result{}, view.Born(me.image))
 	} else {
 		f.Ageless = true

@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/people"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/people"
 )
 
 // SyncAccounts discovers local accounts without holding the state lock.
@@ -223,7 +223,7 @@ func syncProfile(st *config.State, plan *config.Config, a *config.Account) error
 			return errors.New("account record collision")
 		}
 	}
-	// Decoys planted with older content, still exactly as ABA left them,
+	// Decoys planted with older content, still exactly as Decoyline left them,
 	// are taken away here and planted again just below with today's (as
 	// RefreshDecoys does for the first account); one the person changed
 	// stays as it is.

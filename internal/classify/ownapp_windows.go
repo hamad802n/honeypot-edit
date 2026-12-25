@@ -3,8 +3,8 @@ package classify
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/paths"
+	"decoyline/internal/provenance"
 )
 
 // ownApp: see OwnApp.

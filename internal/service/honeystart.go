@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
+	"decoyline/internal/engine"
 )
 
 // A program started with one of the honey hosts on its command line (a
@@ -12,7 +12,7 @@ import (
 // name that counts, not the tool) went for it: weighed like a lookup of
 // it, with the DNS filter on or off, on every system. Each system's
 // record of program starts hands its starts here (honeyStarted). The
-// engine leaves ABA's own processes and the browser nobody is driving
+// engine leaves Decoyline's own processes and the browser nobody is driving
 // alone, as for a lookup, and puts a tool's start down to what started it.
 
 // honeyStarted is told of a program start: pid, started at created (the

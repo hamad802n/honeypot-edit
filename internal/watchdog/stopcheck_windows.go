@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // StopCheckName is the stop check's task (see package offwatch): run as
@@ -21,7 +21,7 @@ const stopCheckVersion = 2
 // restarts (the same beat as Linux's timer and macOS's job); when the
 // computer starts (after 6 minutes, when the service has long started); and,
 // sooner, whenever Windows notes the service ending or being set to start
-// differently. It runs ABA's own program (`aba stop-check`), which looks,
+// differently. It runs Decoyline's own program (`aba stop-check`), which looks,
 // decides and says nothing on screen, in well under a second.
 //
 // The 2-minute beat is what catches a plain stop: Windows 11 doesn't write
@@ -35,7 +35,7 @@ func stopCheckXML() string {
 	return `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.3" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Author>A Better Antivirus</Author>
+    <Author>Decoyline</Author>
     <Description>` + esc.Replace(stopCheckDescription()) + `</Description>
     <URI>\` + esc.Replace(StopCheckName) + `</URI>
   </RegistrationInfo>
@@ -92,8 +92,8 @@ func stopCheckXML() string {
 }
 
 func stopCheckDescription() string {
-	return "Records when A Better Antivirus (its service, " + paths.ServiceDisplayName +
-		") was stopped. Runs ABA's own program as SYSTEM every 2 minutes, when the computer starts and when the service ends; it changes nothing. Made by ABA's setup; `aba uninstall` removes it. (Version " + strconv.Itoa(stopCheckVersion) + ".)"
+	return "Records when Decoyline (its service, " + paths.ServiceDisplayName +
+		") was stopped. Runs Decoyline's own program as SYSTEM every 2 minutes, when the computer starts and when the service ends; it changes nothing. Made by Decoyline's setup; `aba uninstall` removes it. (Version " + strconv.Itoa(stopCheckVersion) + ".)"
 }
 
 func installStopCheck() error {

@@ -9,8 +9,8 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
 // ScannerToolFolder: Linux only (see scanner_linux.go); here the system's
@@ -38,7 +38,7 @@ func (c *Classifier) scannerLibraryWhy(pid uint32, image, maker string) string {
 	}
 	maps, err := list(pid)
 	if err != nil || len(maps) == 0 {
-		return "ABA can't see the code it runs"
+		return "Decoyline can't see the code it runs"
 	}
 	for _, m := range maps {
 		if why := c.macCodeWhy(m, image, maker); why != "" {
@@ -51,7 +51,7 @@ func (c *Classifier) scannerLibraryWhy(pid uint32, image, maker string) string {
 func (c *Classifier) macCodeWhy(m procinfo.Mapped, image, maker string) string {
 	f := m.Path
 	if f == "" || !filepath.IsAbs(f) {
-		return "it has code loaded that ABA can't find the file of"
+		return "it has code loaded that Decoyline can't find the file of"
 	}
 	if paths.Same(f, image) || sealedSystemFile(f) {
 		return "" // (the scanner itself: its signature was checked)

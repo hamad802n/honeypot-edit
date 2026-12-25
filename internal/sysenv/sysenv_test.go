@@ -59,7 +59,7 @@ func get(env []string, name string) (string, int) {
 }
 
 // What a person put in HKCU\Environment never reaches an administrator's
-// process for the locations ABA trusts, nor for what loads code.
+// process for the locations Decoyline trusts, nor for what loads code.
 func TestCleanReplacesPlantedLocations(t *testing.T) {
 	m := Values{
 		SystemRoot: `C:\Windows`, ProgramData: `C:\ProgramData`, ProgramFiles: `C:\Program Files`,
@@ -134,7 +134,7 @@ func TestCleanWithoutProfileKeepsPersonFolders(t *testing.T) {
 	}
 }
 
-// Whom ABA protects isn't a person's own environment's to say (Windows: an
+// Whom Decoyline protects isn't a person's own environment's to say (Windows: an
 // elevated Setup keeps it).
 func TestCleanDropsABAUser(t *testing.T) {
 	out := Clean([]string{"ABA_USER=someone", "aba_user=x", "HOME=h"}, Values{}.Defaults(), "")

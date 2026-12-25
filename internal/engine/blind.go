@@ -7,36 +7,36 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/caught"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/caught"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 const ProtectionChange = classify.ChangerBait
 
 // ProtectionChangeName is its name in alerts.
-const ProtectionChangeName = "Defender and browser protection (ABA's watch)"
+const ProtectionChangeName = "Defender and browser protection (Decoyline's watch)"
 
 // blindRepeat is how long one change (by its Key) is reported once: Windows
 // reports some twice within seconds (Defender's log and the policy watch).
-// Made again after that (a stealer putting back what ABA undid), it's news.
+// Made again after that (a stealer putting back what Decoyline undid), it's news.
 const blindRepeat = 30 * time.Second
 
 // ProcessRecordKind is the change "the kernel's record of program starts
-// was stopped" (by something other than ABA, while ABA ran: see the
+// was stopped" (by something other than Decoyline, while Decoyline ran: see the
 // service's kernelstop_windows.go).
 const ProcessRecordKind = "processrecord"
 
-// againWindow is how long after ABA put a change back the same change made
+// againWindow is how long after Decoyline put a change back the same change made
 // again is said to be made again (see handleBlind's reAdd): only said; it
 // is judged exactly as a first change.
 const againWindow = 2 * time.Minute
 
-// markUndone notes that ABA put the change by key back just now.
+// markUndone notes that Decoyline put the change by key back just now.
 func (e *Engine) markUndone(key string) {
 	if key == "" {
 		return
@@ -60,7 +60,7 @@ type blindCase struct {
 }
 
 // joinedKept is how many changes one alert lists; past that (a program
-// making a change again and again against ABA), the alert keeps the first
+// making a change again and again against Decoyline), the alert keeps the first
 // ones and the last, and counts the rest.
 const joinedKept = 20
 
@@ -110,7 +110,7 @@ func (e *Engine) handleBlind(oa *detect.Access) {
 			delete(e.blindUndone, k)
 		}
 	}
-	// Made again after ABA put it back (written after that moment: a
+	// Made again after Decoyline put it back (written after that moment: a
 	// double report of the first change carries that change's own time):
 	// news, never "reported already", however soon.
 	undoneAt, wasUndone := e.blindUndone[b.Key]
@@ -153,7 +153,7 @@ func (e *Engine) handleBlind(oa *detect.Access) {
 		}
 	}
 	if e.ownPID(pid) {
-		return // ABA itself (putting something back)
+		return // Decoyline itself (putting something back)
 	}
 	sig := provenance.Result{}
 	if strings.Contains(image, `\`) || (b.Kind == "flood" && strings.Contains(image, "/")) {
@@ -194,14 +194,14 @@ func (e *Engine) handleBlind(oa *detect.Access) {
 		// change, Defender as it was), but no program is blamed, frozen or
 		// cut off on that word. Where the program named would not be
 		// judged critical (you, Windows Security, your own console), it
-		// stays as you made it: ABA never changes Defender's settings on
+		// stays as you made it: Decoyline never changes Defender's settings on
 		// its own.
 		if wv, _ := cls.Changer(image, pid, sig, full, b.Strong); wv.Tier == config.TierCritical && !wv.Ignored {
 			onlyPutBack = true
 		}
 	}
 	if b.WriterUnsure && image != "" {
-		// The program named comes from a report ABA couldn't tie to the
+		// The program named comes from a report Decoyline couldn't tie to the
 		// Windows service that writes such reports (any program running as
 		// administrator could have written it): only named. As for an
 		// unconfirmed starter, the change is put back where that program
@@ -211,11 +211,11 @@ func (e *Engine) handleBlind(oa *detect.Access) {
 		}
 		named := nameOr(image)
 		v, actor = cls.Changer("", 0, provenance.Result{}, nil, b.Strong)
-		v.Reasons = []string{"Windows' WMI log names " + named + " as the program that made the change, but ABA couldn't confirm that entry came from Windows' WMI service: " + named + " is only named"}
+		v.Reasons = []string{"Windows' WMI log names " + named + " as the program that made the change, but Decoyline couldn't confirm that entry came from Windows' WMI service: " + named + " is only named"}
 		pid, created, image, alive, chain, unsure = 0, 0, "", false, nil, nil
 	}
 	if unsure != nil && actor.Image == "" {
-		v.Reasons = []string{nameOr(image) + " made the change, but ABA couldn't confirm what started it"}
+		v.Reasons = []string{nameOr(image) + " made the change, but Decoyline couldn't confirm what started it"}
 	}
 	// From a folder you marked untrusted: critical, whatever it is and
 	// whatever rule covers it (see untrusted.go).
@@ -238,16 +238,16 @@ func (e *Engine) handleBlind(oa *detect.Access) {
 		e.Ops.Logf("protection change: %s %s: ignored (%s)", nameOr(image), b.What, strings.Join(v.Reasons, "; "))
 		return
 	}
-	// Made again right after ABA put it back: judged exactly as a first
+	// Made again right after Decoyline put it back: judged exactly as a first
 	// change (the verdict above), never more or less for being made again:
 	// the person (in Windows Security, with a signed tool, a company
-	// tool) may keep a setting after ABA's alert, and ABA never undoes
+	// tool) may keep a setting after Decoyline's alert, and Decoyline never undoes
 	// their own change. It is only said.
 	critical := v.Tier == config.TierCritical
 	putBack := critical || onlyPutBack
 	again := ""
 	if reAdd {
-		again = fmt.Sprintf("made again %s after ABA put it back", roughly(since))
+		again = fmt.Sprintf("made again %s after Decoyline put it back", roughly(since))
 	}
 
 	// One program's changes in a row are one alert.
@@ -355,7 +355,7 @@ func (e *Engine) handleBlind(oa *detect.Access) {
 
 	v.Reasons = append(blindReasons(b, image, putBack), v.Reasons...)
 	if b.How != "" {
-		v.Reasons = append(v.Reasons, "how ABA knows which program it was: "+b.How)
+		v.Reasons = append(v.Reasons, "how Decoyline knows which program it was: "+b.How)
 	}
 	if unsure != nil {
 		v.Reasons = append(v.Reasons, e.unsureWords(*unsure, pid, created))
@@ -509,11 +509,11 @@ func (e *Engine) handleBlind(oa *detect.Access) {
 		switch {
 		case !onlyPutBack:
 		case err == nil && b.WriterUnsure:
-			a.Verdict.Reasons = append(a.Verdict.Reasons, "ABA put the change back: the program named would be judged dangerous. As that isn't confirmed, nothing else was done")
+			a.Verdict.Reasons = append(a.Verdict.Reasons, "Decoyline put the change back: the program named would be judged dangerous. As that isn't confirmed, nothing else was done")
 		case err == nil:
-			a.Verdict.Reasons = append(a.Verdict.Reasons, "ABA put the change back: the program its record names would be judged dangerous. As that isn't confirmed, nothing else was done")
+			a.Verdict.Reasons = append(a.Verdict.Reasons, "Decoyline put the change back: the program its record names would be judged dangerous. As that isn't confirmed, nothing else was done")
 		default:
-			a.Verdict.Reasons = append(a.Verdict.Reasons, "ABA tried to put the change back but couldn't. Nothing else was done, as what started it isn't confirmed")
+			a.Verdict.Reasons = append(a.Verdict.Reasons, "Decoyline tried to put the change back but couldn't. Nothing else was done, as what started it isn't confirmed")
 		}
 	}
 	// (Only Windows' own tool is known, not what had it make the change.)
@@ -581,7 +581,7 @@ func nameOr(image string) string {
 // blindReasons are the alert's first lines about change b by image: what it
 // did, and what that means.
 //
-// undone: ABA puts the change back (no "if that wasn't you" advice then).
+// undone: Decoyline puts the change back (no "if that wasn't you" advice then).
 func blindReasons(b *detect.Blind, image string, undone bool) []string {
 	first := nameOr(image) + " " + b.What
 	if image == "" {
@@ -611,21 +611,21 @@ func blindReasons(b *detect.Blind, image string, undone bool) []string {
 			out = append(out, "if you don't know what it is, delete it, then reinstall the browser")
 		}
 	case "flood":
-		out = append(out, "while the system drops file events, ABA can't see which program reads a bait: a stealer does this so its read goes unseen")
+		out = append(out, "while the system drops file events, Decoyline can't see which program reads a bait: a stealer does this so its read goes unseen")
 	case "eventlog":
-		// (Windows' Event Log stopped or cleared: ABA's eyes, see the
-		// service's eventlog_windows.go. What ABA did about it comes first:
+		// (Windows' Event Log stopped or cleared: Decoyline's eyes, see the
+		// service's eventlog_windows.go. What Decoyline did about it comes first:
 		// it's done whatever the verdict.)
 		if b.Done != "" {
 			out = append(out, b.Done)
 		}
 		out = append(out, "malware does this so its reads and what it started leave no trace; on a home PC nothing else does")
 	case ProcessRecordKind:
-		// (What ABA did about it comes first, as for the Event Log.)
+		// (What Decoyline did about it comes first, as for the Event Log.)
 		if b.Done != "" {
 			out = append(out, b.Done)
 		}
-		out = append(out, "until it runs, ABA can't confirm which program started which: a program only Windows' start reports name is named on an alert, not frozen")
+		out = append(out, "until it runs, Decoyline can't confirm which program started which: a program only Windows' start reports name is named on an alert, not frozen")
 	}
 	return out
 }
@@ -648,7 +648,7 @@ func describeBlind(a *alerts.Alert, b *detect.Blind, v classify.Verdict, toolOnl
 	case "browser-file":
 		what = "put a program into " + browserOfFile(b.Setting) + "'s folder"
 	case "flood":
-		what = "flooded ABA's file watch"
+		what = "flooded Decoyline's file watch"
 	case "eventlog":
 		what = "stopped Windows' Event Log"
 		if b.Key == "eventlog-clear" {
@@ -673,7 +673,7 @@ func describeBlind(a *alerts.Alert, b *detect.Blind, v classify.Verdict, toolOnl
 		a.Summary = v.Reasons[0]
 	}
 	if a.Did(config.ActionPutBack) {
-		a.Summary += ". ABA put it back"
+		a.Summary += ". Decoyline put it back"
 	} else if b.Done != "" {
 		a.Summary += ". " + b.Done
 	}
@@ -705,10 +705,10 @@ func (e *Engine) unsureWords(a procinfo.Ancestor, pid uint32, created int64) str
 	why := "the system's own record of program starts doesn't confirm it"
 	if k, ok := e.Ops.(KernelStarts); ok {
 		if _, checked := k.KernelOffspring(pid, created); !checked {
-			why = "the system's own record of program starts wasn't running, so ABA couldn't check it"
+			why = "the system's own record of program starts wasn't running, so Decoyline couldn't check it"
 		}
 	}
-	return "what started it, unconfirmed: ABA's record of program starts names " + what + ", but " + why + ". Named only: nothing was done to it"
+	return "what started it, unconfirmed: Decoyline's record of program starts names " + what + ", but " + why + ". Named only: nothing was done to it"
 }
 
 // joinedBySetting: the open alert c was found only through the setting's

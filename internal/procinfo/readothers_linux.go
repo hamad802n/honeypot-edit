@@ -11,7 +11,7 @@ import (
 // itself from being looked into, needs it, root or not.
 const capSysPtrace = 19
 
-// CanReadOthers says whether ABA has the power to read every program's
+// CanReadOthers says whether Decoyline has the power to read every program's
 // environment here (root with its usual powers does; root in a container
 // or under a locked-down service file may not).
 func CanReadOthers() bool {

@@ -1,6 +1,6 @@
 package classify
 
-// Which coding agents ABA knows on macOS (see agents.go): by the Developer
+// Which coding agents Decoyline knows on macOS (see agents.go): by the Developer
 // ID team that signed them and the signing identifier their program has
 // (which the signature covers, unlike the file's name, so the program can't
 // be renamed into an agent). Except where noted, checked on the publisher's own

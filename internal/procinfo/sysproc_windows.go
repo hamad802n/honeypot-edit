@@ -160,7 +160,7 @@ func systemProcessInfoBuf() ([]byte, error) {
 // (It was a Toolhelp snapshot plus a handle opened to every process for its
 // start time: a hundred and more system calls each time, ~130 ms apiece
 // with ten stealers being decided at once (B7, test run 3), four of them per
-// decision. Processes ABA can't open now have their start time too.)
+// decision. Processes Decoyline can't open now have their start time too.)
 func Snapshot() (map[uint32]Entry, error) {
 	buf, err := systemProcessInfoBuf()
 	if err != nil {
@@ -252,7 +252,7 @@ func (t SysThread) NeverRan() bool {
 // CreatedSuspended reports whether pid's first thread was created suspended
 // and has never run: it's suspended (see NeverRan) and still sits where every
 // thread starts, with the context Windows gave it when it was created. A
-// process ABA (or anything else) suspended after it had run is somewhere in
+// process Decoyline (or anything else) suspended after it had run is somewhere in
 // its own code by then.
 func CreatedSuspended(pid uint32) (bool, error) {
 	ps, err := SystemProcesses(func(p uint32) bool { return p == pid })

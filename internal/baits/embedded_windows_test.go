@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // realBrowser makes u look like someone who uses Chrome: the program in
@@ -57,7 +57,7 @@ func TestProfileBaitNeedsTheRealBrowser(t *testing.T) {
 	if got["edge-profile"].Available || got["brave-profile"].Available {
 		t.Fatal("only Chrome is here")
 	}
-	// ABA's own fake Brave isn't a real browser to plant a profile into.
+	// Decoyline's own fake Brave isn't a real browser to plant a profile into.
 	u.DecoyBrowser = "brave"
 	brave, _ := ByID("brave")
 	for _, f := range brave.Files(u) {
@@ -65,7 +65,7 @@ func TestProfileBaitNeedsTheRealBrowser(t *testing.T) {
 		os.WriteFile(f.Path, []byte("{}"), 0o644)
 	}
 	if planOf(u, map[string]bool{"brave": true})["brave-profile"].Available {
-		t.Fatal("a profile bait was offered inside ABA's own decoy browser")
+		t.Fatal("a profile bait was offered inside Decoyline's own decoy browser")
 	}
 
 	spec, _ := ByID("chrome-profile")
@@ -186,7 +186,7 @@ func atoi(s string) int {
 }
 
 // If the browser does reach that folder and takes it as a profile of its own,
-// ABA has to notice (and then gets out of its way).
+// Decoyline has to notice (and then gets out of its way).
 func TestAdoptedProfileIsNoticed(t *testing.T) {
 	u := testUser(t)
 	ud := realBrowser(t, u, `{"profile":{"info_cache":{"Default":{}}}}`, "Default")

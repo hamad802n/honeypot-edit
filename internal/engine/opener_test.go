@@ -3,9 +3,9 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/caught"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/caught"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
 )
 
 // Re-check of the final candidate on the Mac, row 13+: a quick reader

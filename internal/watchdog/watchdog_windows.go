@@ -10,8 +10,8 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/paths"
+	"decoyline/internal/sysenv"
 )
 
 // taskVersion changes whenever the task does (its definition isn't read
@@ -19,14 +19,14 @@ import (
 // older task gets this one. 2: no //B (batch mode hides the message). 3:
 // also when the service is stopped (not only ended) or set to start
 // differently, so a stop is said within about two minutes;
-// it waits out ABA's own Setup or update (at most 5 minutes) first. 4: every
+// it waits out Decoyline's own Setup or update (at most 5 minutes) first. 4: every
 // 2 minutes (Windows 11 doesn't write 7036 for a plain stop by default, so
 // the event alone missed `sc stop`), saying a stop once and again each hour
 // it stays off; and busy() can reach WMI (its moniker's backslashes were
 // read as escapes, so it never saw an update).
 const taskVersion = 4
 
-// ScriptName is the check's script, next to ABA's programs (Program Files:
+// ScriptName is the check's script, next to Decoyline's programs (Program Files:
 // only administrators can change it; anyone can read it).
 const ScriptName = "famcheck.js"
 
@@ -47,14 +47,14 @@ func jsString(s string) string {
 // message if it isn't running: twice, 90 seconds apart, so an update's
 // moment of downtime says nothing.
 func script() string {
-	return `// A Better Antivirus: the "ABA isn't running" check.
+	return `// Decoyline: the "Decoyline isn't running" check.
 // Task Scheduler runs this as you (no administrator rights) when you sign
-// in, every 2 minutes, and when ABA's service stops or is set to start
-// differently, with Windows' own script host, so it works even if ABA's
+// in, every 2 minutes, and when Decoyline's service stops or is set to start
+// differently, with Windows' own script host, so it works even if Decoyline's
 // programs are gone. It only reads the service's state and shows a message
 // (once per stop, again each hour it stays off): it changes nothing but its
 // own note that it said so, in your own temporary folder.
-// Made by ABA's setup; ` + "`aba uninstall`" + ` removes it. (Task version ` + fmt.Sprint(taskVersion) + `.)
+// Made by Decoyline's setup; ` + "`aba uninstall`" + ` removes it. (Task version ` + fmt.Sprint(taskVersion) + `.)
 var SERVICE = ` + jsString(paths.ServiceName) + `;
 var NAME = ` + jsString(paths.ServiceDisplayName) + `;
 var PROGRAM = ` + jsString(paths.InstalledService()) + `;
@@ -75,12 +75,12 @@ function problem() {
 	}
 }
 
-// ABA's own Setup or update at work (it stops the service for a moment,
+// Decoyline's own Setup or update at work (it stops the service for a moment,
 // longer on a slow PC): Name is readable for every process.
 function busy() {
 	try {
 		var wmi = GetObject("winmgmts:{impersonationLevel=impersonate}!\\\\.\\root\\cimv2");
-		return !new Enumerator(wmi.ExecQuery("SELECT Name FROM Win32_Process WHERE Name='aba.exe' OR Name LIKE 'ABA-Setup%'")).atEnd();
+		return !new Enumerator(wmi.ExecQuery("SELECT Name FROM Win32_Process WHERE Name='aba.exe' OR Name LIKE 'Decoyline-Setup%'")).atEnd();
 	} catch (e) {
 		return false;
 	}
@@ -102,7 +102,7 @@ if (p) {
 	WScript.Sleep(` + fmt.Sprint(recheck*1000) + `);
 	p = problem();
 }
-// At most 5 minutes in all, whatever runs: ABA off longer is said.
+// At most 5 minutes in all, whatever runs: Decoyline off longer is said.
 for (var i = 0; p && i < 7 && busy(); i++) {
 	WScript.Sleep(30000);
 	p = problem();
@@ -113,10 +113,10 @@ if (p) {
 	try { if (SAID) fso.CreateTextFile(SAID, true).Close(); } catch (e) {}
 	new ActiveXObject("WScript.Shell").Popup(` + jsString(Message) + ` + "\n\n" +
 		"Its background service (" + NAME + ") " + p + ".\n\n" +
-		"If you didn't do this on purpose, run ABA Setup again: it repairs ABA and keeps your settings. " +
+		"If you didn't do this on purpose, run Decoyline Setup again: it repairs Decoyline and keeps your settings. " +
 		"If you can't, ask whoever looks after this PC.\n\n" +
-		"(This message comes from Windows' Task Scheduler, task \"" + ` + jsString(Name) + ` + "\": it checks ABA every 2 minutes and says a stop once, again each hour it lasts.)",
-		0, "A Better Antivirus", 48 + 4096);
+		"(This message comes from Windows' Task Scheduler, task \"" + ` + jsString(Name) + ` + "\": it checks Decoyline every 2 minutes and says a stop once, again each hour it lasts.)",
+		0, "Decoyline", 48 + 4096);
 }
 `
 }
@@ -131,8 +131,8 @@ func taskXML() string {
 	return `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.3" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Author>A Better Antivirus</Author>
-    <Description>` + esc.Replace("Tells you when A Better Antivirus (its service, "+paths.ServiceDisplayName+") isn't running. Runs Windows' own script host as you, at sign-in, every 2 minutes and when the service stops; it changes nothing. Made by ABA's setup; `aba uninstall` removes it.") + `</Description>
+    <Author>Decoyline</Author>
+    <Description>` + esc.Replace("Tells you when Decoyline (its service, "+paths.ServiceDisplayName+") isn't running. Runs Windows' own script host as you, at sign-in, every 2 minutes and when the service stops; it changes nothing. Made by Decoyline's setup; `aba uninstall` removes it.") + `</Description>
     <URI>\` + esc.Replace(Name) + `</URI>
   </RegistrationInfo>
   <Triggers>
@@ -230,7 +230,7 @@ func install() (string, error) {
 	if _, err := schtasks("/Create", "/TN", Name, "/XML", tmp, "/F"); err != nil {
 		return "", err
 	}
-	return "Task Scheduler checks ABA at sign-in and every hour, and says if it isn't running", nil
+	return "Task Scheduler checks Decoyline at sign-in and every hour, and says if it isn't running", nil
 }
 
 func writeIfChanged(p string, b []byte) error {
@@ -269,7 +269,7 @@ func status() (bool, string) {
 	if taskSwitchedOff(out) {
 		return false, "its task was switched off in Task Scheduler (\"" + Name + "\")"
 	}
-	return true, "Task Scheduler checks ABA at sign-in and every hour (task \"" + Name + "\")"
+	return true, "Task Scheduler checks Decoyline at sign-in and every hour (task \"" + Name + "\")"
 }
 
 // current reports whether the script on disk is this version's.

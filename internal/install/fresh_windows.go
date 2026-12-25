@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/appsec"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/svcctl"
 )
 
 func freshDataDir() (string, error) {
@@ -30,11 +30,11 @@ func freshDataDir() (string, error) {
 		if why := check(); why != nil {
 			to, err := config.MoveDataDirAside()
 			if err != nil {
-				return "", fmt.Errorf("ABA's data folder was already there before this install, and ABA can't tell it made it (%v); it couldn't be moved aside: %w", why, err)
+				return "", fmt.Errorf("Decoyline's data folder was already there before this install, and Decoyline can't tell it made it (%v); it couldn't be moved aside: %w", why, err)
 			}
 			if to != "" {
-				note = "ABA's data folder was already there before this install, and ABA couldn't tell it was its own: it was moved aside to " + to +
-					" (nothing in it was used), and ABA starts with its default settings."
+				note = "Decoyline's data folder was already there before this install, and Decoyline couldn't tell it was its own: it was moved aside to " + to +
+					" (nothing in it was used), and Decoyline starts with its default settings."
 			}
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {

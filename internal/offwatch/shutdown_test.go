@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // macOS's record of each shutdown, as `last -y reboot` prints it: the
@@ -35,10 +35,10 @@ wtmp begins Mon Dec  7 16:19:46 MST 2026
 }
 
 // macOS doesn't tell the service as it goes down; its record of the
-// shutdown does: ABA stopped (or last seen alive) well before it was off
-// until then, and the next start says so. A shutdown that stopped ABA
+// shutdown does: Decoyline stopped (or last seen alive) well before it was off
+// until then, and the next start says so. A shutdown that stopped Decoyline
 // itself, sleep (no record), an older record, the person's own stop and
-// ABA's own that kept its promise say nothing.
+// Decoyline's own that kept its promise say nothing.
 func TestOffBeforeShutdown(t *testing.T) {
 	day := func(h, m, s int) time.Time { return time.Date(2026, 12, 10, h, m, s, 0, time.Local) }
 	oldBoot, boot := day(8, 0, 0), day(10, 21, 0)
@@ -72,20 +72,20 @@ func TestOffBeforeShutdown(t *testing.T) {
 		w    *config.OffWatch
 		n    Now
 	}{
-		{"the shutdown stopped ABA", watch(day(10, 19, 40), nil), start},
+		{"the shutdown stopped Decoyline", watch(day(10, 19, 40), nil), start},
 		{"no record (sleep, or a power cut)", watch(day(10, 0, 0), nil), Now{At: start.At, Boot: boot, CanTell: true}},
-		{"a record from before ABA started", watch(day(10, 0, 0), nil), Now{At: start.At, Boot: boot, CanTell: true, ShutAt: day(8, 30, 0)}},
+		{"a record from before Decoyline started", watch(day(10, 0, 0), nil), Now{At: start.At, Boot: boot, CanTell: true, ShutAt: day(8, 30, 0)}},
 		{"you switched it off", watch(day(10, 0, 0), &config.OffExpect{Why: config.StopByPerson, At: day(10, 0, 0)}), start},
-		{"ABA's own stop, in time", watch(day(10, 16, 10), &config.OffExpect{Why: config.StopByABA, At: day(10, 16, 10), Within: 4 * time.Minute}), start},
+		{"Decoyline's own stop, in time", watch(day(10, 16, 10), &config.OffExpect{Why: config.StopByABA, At: day(10, 16, 10), Within: 4 * time.Minute}), start},
 	} {
 		if g := Started(c.w, c.n); g != nil || len(c.w.Gaps) != 0 {
 			t.Errorf("%s: told %+v (gaps %+v)", c.name, g, c.w.Gaps)
 		}
 	}
-	// ABA's own stop that didn't keep its promise: told.
+	// Decoyline's own stop that didn't keep its promise: told.
 	w = watch(day(10, 10, 0), &config.OffExpect{Why: config.StopByABA, At: day(10, 10, 0), Within: 4 * time.Minute})
 	if g := Started(w, start); g == nil || !g.ShutDown || g.Off != 10*time.Minute {
-		t.Fatalf("ABA's own stop, 10 min before the shutdown: %+v", g)
+		t.Fatalf("Decoyline's own stop, 10 min before the shutdown: %+v", g)
 	}
 	// Where the system says when it goes down (Windows, Linux), its record
 	// isn't the way.

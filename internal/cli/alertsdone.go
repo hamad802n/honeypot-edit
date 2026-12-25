@@ -6,8 +6,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/alerts"
+	"decoyline/internal/ui"
 )
 
 func alertsDoneCmd() *cobra.Command {

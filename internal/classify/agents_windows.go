@@ -28,9 +28,9 @@ package classify
 //   - Zed Industries Inc: Zed (Zed.exe, "Zed"; installer checked).
 //
 // Windows doesn't keep a chain of who started what the way macOS and Linux
-// let ABA see it, so this file walks the ancestors of the reader
+// let Decoyline see it, so this file walks the ancestors of the reader
 // (Classifier.Ancestors: the running ones, and those that have exited as
-// ABA's record of process starts saw them) and checks each one's signature
+// Decoyline's record of process starts saw them) and checks each one's signature
 // (Classifier.Verify).
 //
 // Git for Windows' bash and its tools (cat, grep, find… in Git\usr\bin)
@@ -42,10 +42,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/cmdline"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 type winAgent struct {
@@ -121,7 +121,7 @@ type winLink struct {
 	sig   provenance.Result
 	args  []string
 	agent *winAgent
-	// exited: it had exited when ABA looked (known from ABA's record of
+	// exited: it had exited when Decoyline looked (known from Decoyline's record of
 	// process starts): its command line can't be read any more (its PID
 	// may be someone else's), so args is empty.
 	exited bool
@@ -241,7 +241,7 @@ func shellArgs(args []string) (how int, script string) {
 // ancestors, parent first after it, each with its signature and command
 // line (none for one that has exited: see winLink.exited). ok false: none
 // of them could be an agent (any: whatever they are), or the chain can't be
-// seen at all. It ends at an ancestor ABA can't see.
+// seen at all. It ends at an ancestor Decoyline can't see.
 func (c *Classifier) winChain(pid uint32, image string, sig *provenance.Result, any bool) ([]winLink, bool) {
 	if c.Ancestors == nil || c.Verify == nil || c.CommandLine == nil || image == "" {
 		return nil, false
@@ -251,7 +251,7 @@ func (c *Classifier) winChain(pid uint32, image string, sig *provenance.Result, 
 		links[0].ct = c.StartOf(pid)
 	}
 	for _, a := range c.Ancestors(pid) {
-		// (Those that have exited too, as ABA's record saw them start: what
+		// (Those that have exited too, as Decoyline's record saw them start: what
 		// they were is known, not the command they ran. Trust that's read
 		// off a command line isn't given to one of those: see serves.)
 		if a.Image == "" || !strings.Contains(a.Image, `\`) {
@@ -344,7 +344,7 @@ func (l *winLink) shell() bool {
 // have put there.
 func (c *Classifier) scriptOK(script string, roots ...string) bool {
 	if script == "" || !filepath.IsAbs(script) {
-		return false // (relative to a folder ABA can't see here)
+		return false // (relative to a folder Decoyline can't see here)
 	}
 	if c.Env.locate(script, 1) != locUserWritable {
 		return true
@@ -384,7 +384,7 @@ func (c *Classifier) serves(links []winLink, i, ai int, pkgDir string) bool {
 			return false
 		}
 		if l.exited {
-			// A shell that ran a command and was done before ABA looked (a
+			// A shell that ran a command and was done before Decoyline looked (a
 			// search an agent ran lasts milliseconds): what it was told to
 			// run can't be read any more. The genuine shell, between
 			// programs that are vouched for, counts as their hands, as one
@@ -496,7 +496,7 @@ func (l *winLink) foreignCode(env []string) string {
 		if filepath.IsAbs(p) {
 			return filepath.Clean(p)
 		}
-		return `?\` + p // (relative to a folder ABA can't see here: not the agent's own)
+		return `?\` + p // (relative to a folder Decoyline can't see here: not the agent's own)
 	}
 	return takeover(l.args, env, own, abs)
 }
@@ -521,9 +521,9 @@ func (c *Classifier) byAgent(image string, pid uint32, sig *provenance.Result) (
 	return v, ok
 }
 
-// exitedNote is what's said of a reader that had exited before ABA looked,
-// judged by what started it as ABA's record of the programs that ran saw it.
-const exitedNote = "it had finished before ABA looked: what started it is from ABA's record of the programs that ran"
+// exitedNote is what's said of a reader that had exited before Decoyline looked,
+// judged by what started it as Decoyline's record of the programs that ran saw it.
+const exitedNote = "it had finished before Decoyline looked: what started it is from Decoyline's record of the programs that ran"
 
 func (c *Classifier) signedAgent(links []winLink) (Verdict, bool) {
 	ai := -1

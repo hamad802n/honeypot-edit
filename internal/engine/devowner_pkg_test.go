@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // pkgTree makes files (with their folders) under root; a name ending in
@@ -151,7 +151,7 @@ func TestOwnersInstalledTheUsualWay(t *testing.T) {
 	// The developer day of the re-check, started from an installed app:
 	// quiet, nothing held.
 	app := anchorApp(t, cls, ops)
-	// (Not pid 1: the tests' ABA itself.)
+	// (Not pid 1: the tests' Decoyline itself.)
 	for _, pid := range []uint32{41, 2, 10} {
 		startedBy(ops, pid, app)
 	}

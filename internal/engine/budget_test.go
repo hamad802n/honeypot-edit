@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // One look, then the same rules for everyone (budget.go,
@@ -363,7 +363,7 @@ func TestBudgetRealDataFalseAlarms(t *testing.T) {
 		}
 	})
 	t.Run("a copy typed at a terminal: no look on a bait, then one click (re-check 2)", func(t *testing.T) {
-		// (A real backup or sync tool ABA knows is exempt: BudgetExempt. A
+		// (A real backup or sync tool Decoyline knows is exempt: BudgetExempt. A
 		// copy or an archive of your secrets is what a stealer makes.)
 		e, ops, cls := budgetEngine()
 		ops.images[36] = "/usr/bin/rsync"

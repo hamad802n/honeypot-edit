@@ -8,10 +8,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/update"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/update"
 )
 
 // The bait places (baits.PlacesFile): where baits go and where the real
@@ -39,7 +39,7 @@ func (s *server) placesAtStart() {
 	}
 	s.log.Printf("bait places: %v; fetching this version's", baits.PlacesErr())
 	if !update.Updatable(Version) {
-		s.log.Printf("bait places: %s isn't a published version: nothing to fetch (reinstall ABA)", Version)
+		s.log.Printf("bait places: %s isn't a published version: nothing to fetch (reinstall Decoyline)", Version)
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), placesFetchWait)
@@ -85,7 +85,7 @@ func (s *server) placesCheck() {
 }
 
 // fetchPlaces downloads this version's bait places, checks them, and
-// installs them where ABA reads them (only administrators can write there).
+// installs them where Decoyline reads them (only administrators can write there).
 func fetchPlaces(ctx context.Context) error {
 	b, err := update.Places(ctx, Version)
 	if err != nil {
@@ -97,7 +97,7 @@ func fetchPlaces(ctx context.Context) error {
 	return install.WriteList(baits.PlacesFile(), b)
 }
 
-// lockLists closes every copy of ABA's lists on this computer to all but
+// lockLists closes every copy of Decoyline's lists on this computer to all but
 // the service and administrators (install.LockLists), and the ones an
 // update brought along with it (update.Dir): an install from before they
 // were closed gets them closed as its service starts.
@@ -114,13 +114,13 @@ func (s *server) lockLists() {
 		}
 	}
 	for _, err := range errs {
-		s.log.Printf("lists: a copy couldn't be closed to everyone but ABA: %v", err)
+		s.log.Printf("lists: a copy couldn't be closed to everyone but Decoyline: %v", err)
 	}
 }
 
 // placesHealth says, in the status, that there are no bait places.
 func placesHealth(add func(name string, ok bool, detail string, lasting ...string)) {
 	if err := baits.PlacesErr(); err != nil {
-		add("Bait places", false, err.Error()+": nothing is planted or taken away until ABA has them (it fetches them itself; `sudo aba install` puts them back)")
+		add("Bait places", false, err.Error()+": nothing is planted or taken away until Decoyline has them (it fetches them itself; `sudo aba install` puts them back)")
 	}
 }

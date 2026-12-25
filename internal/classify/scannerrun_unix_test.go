@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // scannerAt is a scanner its maker installed for everyone (macOS: a
@@ -103,7 +103,7 @@ func TestScannerPassNeedsAVouchedStartEveryRun(t *testing.T) {
 
 // Code slipped into your scanner (MS-3): a loader setting in its
 // environment, or a library loaded from a folder you can write to (Linux:
-// one nobody vouches for), and the run gets no pass; nor when ABA can't
+// one nobody vouches for), and the run gets no pass; nor when Decoyline can't
 // look.
 func TestScannerPassRefusesSlippedInCode(t *testing.T) {
 	loader := "DYLD_INSERT_LIBRARIES=/Users/a/Library/x.dylib"
@@ -156,7 +156,7 @@ func TestScannerPassRefusesSlippedInCode(t *testing.T) {
 }
 
 // Only that program by that maker, while it scans: not another maker with
-// the same name, not elsewhere, not by a fingerprint alone (no maker ABA
+// the same name, not elsewhere, not by a fingerprint alone (no maker Decoyline
 // can check: dropped), not outside a scan; on Linux never a program in the
 // system's tool folders, whoever owns it (MS-4).
 func TestScannerPassOnlyForThatProgramAndMaker(t *testing.T) {

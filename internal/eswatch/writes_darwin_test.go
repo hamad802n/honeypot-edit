@@ -7,7 +7,7 @@ import (
 
 // Writes below a watched folder are reported: a file opened to write (read
 // and write too), a new file, a copy's new file, a clone's, a rename's new
-// name; reads, and writes elsewhere, are not. ABA's own writes never are.
+// name; reads, and writes elsewhere, are not. Decoyline's own writes never are.
 func TestWriteDirs(t *testing.T) {
 	const dir = "/Users/a/Library/Application Support/BetterDiscord/plugins"
 	lines := []string{

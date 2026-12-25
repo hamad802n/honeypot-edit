@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
+	"decoyline/internal/config"
+	"decoyline/internal/recorder"
 )
 
 // The recorder's line is put right once its sync ends (not 5 minutes on, at
@@ -26,13 +26,13 @@ func TestMergeHealthReplacesOnlyTheNamedLines(t *testing.T) {
 	}
 }
 
-// A decoy's folder (baits and the files ABA made beside them) is no real
-// app's data: the report mustn't say ABA watched "your Vivaldi" there.
+// A decoy's folder (baits and the files Decoyline made beside them) is no real
+// app's data: the report mustn't say Decoyline watched "your Vivaldi" there.
 func TestRealFilesLeaveOutDecoys(t *testing.T) {
 	baits := map[string]bool{"/v/Local State": true, "/v/Default/Login Data": true, "/v/Default/LES/mm/000017.log": true}
 	isBait := func(p string) bool { return baits[p] }
 	decoy := []string{"/v/Local State", "/v/Default/Login Data", "/v/Default/LES/mm/000017.log", "/v/Default/LES/mm/LOCK"}
-	made := []string{"/v"} // ABA made the decoy's folder
+	made := []string{"/v"} // Decoyline made the decoy's folder
 	if n := realFiles(decoy, isBait, made); n != 0 {
 		t.Fatalf("decoy only: %d real files", n)
 	}

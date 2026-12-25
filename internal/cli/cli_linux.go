@@ -16,9 +16,9 @@ import (
 	"golang.org/x/sys/unix"
 	"golang.org/x/term"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/ui"
 )
 
 // elevated reports whether this process is root (a variable for the

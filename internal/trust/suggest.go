@@ -4,8 +4,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
 )
 
 // Suggestion is a program that read baits: every alert about the same

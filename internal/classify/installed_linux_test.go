@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // A program in a folder only root can write to that no package owns used
@@ -59,7 +59,7 @@ func TestInstalledSoftwareLinux(t *testing.T) {
 
 // A program's own times are its writer's to set (root can also write over
 // an old file, which keeps its birth time): the age that keeps one gentle
-// is no older than ABA first saw it run (floor.go).
+// is no older than Decoyline first saw it run (floor.go).
 func TestInstalledFloorLinux(t *testing.T) {
 	const tool = "/opt/helper2/helperd"
 	threeYears := 3 * 365 * 24 * time.Hour
@@ -72,7 +72,7 @@ func TestInstalledFloorLinux(t *testing.T) {
 			born: back, tier: config.TierCritical, why: "new", has: "nothing shows an installer put it there"},
 		{name: "used for 8 days", procs: map[uint32]proc{100: {parent: 1, image: tool}}, pid: 100,
 			born: back, tier: config.TierWarn},
-		{name: "first seen run 2 days ago (ABA's first week)", procs: map[uint32]proc{100: {parent: 1, image: tool}}, pid: 100,
+		{name: "first seen run 2 days ago (Decoyline's first week)", procs: map[uint32]proc{100: {parent: 1, image: tool}}, pid: 100,
 			born: back, tier: config.TierCritical, why: "new", has: "2 days ago"},
 	}, []map[string]time.Duration{nil, {}, {tool: 8 * day}, {tool: 2 * day}}, session)
 }

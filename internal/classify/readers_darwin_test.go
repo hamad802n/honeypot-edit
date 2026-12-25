@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 const (
@@ -124,7 +124,7 @@ func TestDarwinReaderKinds(t *testing.T) {
 }
 
 // What a sweep of kinds counts: not what the program is for, and only
-// once ABA knows it's the genuine one.
+// once Decoyline knows it's the genuine one.
 func TestDarwinSweepCounts(t *testing.T) {
 	procs := session()
 	procs[30] = proc{parent: 1, image: textEdit, args: []string{textEdit}}
@@ -146,7 +146,7 @@ func TestDarwinSweepCounts(t *testing.T) {
 		{macChrome, &ch, SecretBrowser, false},
 		{macChrome, &ch, SecretChat, true},
 		{macChrome, nil, SecretFiles, true}, // not checked yet: nothing excused
-		{macChrome, &ch, "", false},         // a bait of no kind ABA knows
+		{macChrome, &ch, "", false},         // a bait of no kind Decoyline knows
 	} {
 		if got := c.SweepCounts(x.image, 1, x.sig, x.secret); got != x.counts {
 			t.Errorf("%s, %q (signature known %v): counts %v", x.image, x.secret, x.sig != nil, got)

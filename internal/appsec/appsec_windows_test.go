@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/wintest"
+	"decoyline/internal/wintest"
 )
 
 // The access list of the WebView2 runtime's EmbeddedBrowserWebView.dll on a

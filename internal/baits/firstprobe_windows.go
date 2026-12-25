@@ -1,6 +1,6 @@
 package baits
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/config"
+import "decoyline/internal/config"
 
 // asProbe runs a first-in-line probe in dir while the folder is held as
 // itself (see HoldDir): never through a link someone put in its place.

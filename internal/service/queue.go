@@ -12,7 +12,7 @@ package service
 // fifteen) queued the freeze of one behind all of that for another, and
 // readers were frozen seconds late, after they had exited.
 //
-// The main loop must never wait on a handler either: it also takes ABA's
+// The main loop must never wait on a handler either: it also takes Decoyline's
 // own control messages (reload, check now) and keeps the heartbeat. So
 // adding an event never blocks; past maxBusy processes being handled at
 // once, the next waits for a turn in its own goroutine.
@@ -21,7 +21,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/detect"
 )
 
 // maxQueued: past this many waiting events in all (a flood), more are

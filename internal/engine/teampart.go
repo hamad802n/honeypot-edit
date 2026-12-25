@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/classify"
+	"decoyline/internal/procinfo"
 )
 
 // teamPart reports whether m, another program of the sweep split over
@@ -22,14 +22,14 @@ import (
 // you picked, Notepad your password list) goes with the catch only when
 // something ties it to it: it's a program nobody vouches for, or it was
 // started by the same program as the caught one (or by the caught one, or
-// started it), as ABA's record of process starts says, by number and start
+// started it), as Decoyline's record of process starts says, by number and start
 // time. A common starter that is the system's own (the desktop, a system
 // service, a shell) ties nothing together. And it's spared only when it was
 // already running before the caught program started and before the
 // sweep's first read, and wasn't started to be driven by another program
 // (anything started for the occasion goes with the catch). Every other member is frozen
 // with it as before (Windows' own tools reading apps' data for a loader
-// ABA can't see). Its read still counts toward the sweep either way.
+// Decoyline can't see). Its read still counts toward the sweep either way.
 func (e *Engine) teamPart(cls *classify.Classifier, pid uint32, ct int64, gone bool, m teamRead) bool {
 	// (combined build: stranger takes the process now: its running code, its file once that number is someone else's)
 	if e.stranger(cls, procinfo.Ancestor{PID: m.pid, CreateTime: m.createTime, Image: m.image}) {
@@ -220,7 +220,7 @@ func sameInstall(a, b string) bool {
 	return ra != "" && strings.EqualFold(ra, rb)
 }
 
-// envReadable: ABA reads every ordinary program's environment here, so one
+// envReadable: Decoyline reads every ordinary program's environment here, so one
 // it can't read is the careful case. Windows (the service, as SYSTEM, reads
 // any program that isn't a protected one, which browsers and editors
 // aren't) and Linux (root reads them all). Not macOS: Apple's own programs
@@ -228,7 +228,7 @@ func sameInstall(a, b string) bool {
 // person's own app with every catch there.
 var envReadable = runtime.GOOS != "darwin"
 
-// SetEnvironLimited says ABA can't read every program's environment here
+// SetEnvironLimited says Decoyline can't read every program's environment here
 // (Linux: no power to look into other programs). Then one it can't read is
 // only unknown, never a sign by itself: the other signs decide.
 func (e *Engine) SetEnvironLimited(limited bool) { e.envLimited.Store(limited) }

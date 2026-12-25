@@ -12,7 +12,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// What Windows answers when it doesn't let ABA make a bait (issue #116) is
+// What Windows answers when it doesn't let Decoyline make a bait (issue #116) is
 // a refusal: the bait waits. Anything else (the disk full, the name taken,
 // a junction on the way, an error that didn't come from making the file)
 // is still a real error.
@@ -45,7 +45,7 @@ func TestRefusedOnWindows(t *testing.T) {
 }
 
 // Documents isn't there (moved to OneDrive that isn't set up here, or to a
-// drive that's gone): the bait waits, and ABA doesn't make Documents, or
+// drive that's gone): the bait waits, and Decoyline doesn't make Documents, or
 // the folder it was moved into, in its place.
 func TestMissingDocumentsIsntMadeAndTheBaitWaits(t *testing.T) {
 	spec, _ := ByID("keepass")
@@ -68,7 +68,7 @@ func TestMissingDocumentsIsntMadeAndTheBaitWaits(t *testing.T) {
 				t.Fatal("nothing to discard, yet Discard says something stays")
 			}
 			if _, err := os.Stat(filepath.Join(u.Profile, strings.Split(rel, `\`)[0])); !errors.Is(err, os.ErrNotExist) {
-				t.Fatalf("ABA made the person's own folder: %v", err)
+				t.Fatalf("Decoyline made the person's own folder: %v", err)
 			}
 			// A decoy app's folders are still made as before.
 			brave, _ := ByID("brave")

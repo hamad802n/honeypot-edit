@@ -20,7 +20,7 @@ func SystemBusy() (time.Duration, bool) {
 }
 
 // parseProcStatBusy: "cpu  user nice system idle iowait irq softirq steal
-// ..." in clock ticks (USER_HZ, 100 a second on every Linux ABA runs on).
+// ..." in clock ticks (USER_HZ, 100 a second on every Linux Decoyline runs on).
 func parseProcStatBusy(b []byte) (time.Duration, bool) {
 	line, _, _ := bytes.Cut(b, []byte("\n"))
 	f := bytes.Fields(line)

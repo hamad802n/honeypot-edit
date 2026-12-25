@@ -78,11 +78,3 @@ func TestEveryKeyRevokedRefusesAll(t *testing.T) {
 		t.Fatal("accepted a signature with no trusted key left")
 	}
 }
-
-// Every key built into ABA is a well-formed ed25519 key and none is revoked:
-// a typo in a next key would silently leave ABA with nothing to rotate to.
-func TestBuiltInKeysAreWellFormed(t *testing.T) {
-	if got, want := len(TrustedKeys()), 1+len(NextKeys); got != want {
-		t.Fatalf("TrustedKeys() = %d keys, want %d (PublicKey + NextKeys)", got, want)
-	}
-}

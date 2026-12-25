@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
+	"decoyline/internal/baits"
 )
 
 func b64(b []byte) string { return base64.StdEncoding.EncodeToString(b) }
@@ -118,7 +118,7 @@ func TestDownloadRefusesATamperedRelease(t *testing.T) {
 }
 
 // The checksum list must carry its own signature: a release whose .sig is
-// missing, or signed by a key ABA doesn't trust, is refused.
+// missing, or signed by a key Decoyline doesn't trust, is refused.
 func TestDownloadRefusesUnsigned(t *testing.T) {
 	exe := AssetName("v9.9.9")
 	s, rel := fakeReleases(t, map[string][]byte{exe: []byte("new program")}, "")
@@ -182,7 +182,7 @@ func TestOnlyTheUpdateSite(t *testing.T) {
 	}
 }
 
-// In a built ABA the site is the real one, and nothing can change it.
+// In a built Decoyline the site is the real one, and nothing can change it.
 func TestTheSiteIsBuiltIn(t *testing.T) {
 	if site != "https://update.abetterantivirus.com" || Host != "update.abetterantivirus.com" {
 		t.Fatalf("site = %q", site)

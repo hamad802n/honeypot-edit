@@ -4,19 +4,19 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/people"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/people"
 )
 
 // RefreshDecoys plants again, with fresh fake content of today's kind, the
-// baits ABA planted with older content (BaitState.Content below
+// baits Decoyline planted with older content (BaitState.Content below
 // baits.ContentRev: the decoys that name servers, from before they named
 // the fake person's made-up ones). After an update, once (the service).
 //
-// Only what Replant would plant again: a bait whose every file ABA made
-// and that is still exactly as ABA left it (baits.Replantable: never a file
+// Only what Replant would plant again: a bait whose every file Decoyline made
+// and that is still exactly as Decoyline left it (baits.Replantable: never a file
 // of yours, never one something rewrote or you edited, never a retired
 // decoy, so never a real app's store). A bait that lives inside one (a
 // wallet in a fake browser) goes with it, or neither does. The same fake
@@ -74,8 +74,8 @@ func staleIDs(st *config.State, cfg *config.Config) []string {
 	return stale
 }
 
-// accountStale: another account (sid) has a decoy ABA planted with older
-// content that is still exactly as ABA left it, so the account check plants
+// accountStale: another account (sid) has a decoy Decoyline planted with older
+// content that is still exactly as Decoyline left it, so the account check plants
 // it again (see syncProfile). One the person changed never counts, so it
 // isn't looked at again and again.
 func accountStale(st *config.State, sid string) bool {

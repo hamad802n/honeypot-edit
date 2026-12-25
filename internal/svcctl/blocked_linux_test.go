@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// `aba service restart` stops nothing when systemd wouldn't start ABA
+// `aba service restart` stops nothing when systemd wouldn't start Decoyline
 // again, or not with the computer: the unit file gone, masked, disabled.
 // Enabled (or started by something else: static, indirect) is fine.
 func TestBlockedBy(t *testing.T) {

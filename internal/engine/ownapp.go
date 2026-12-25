@@ -1,8 +1,8 @@
 package engine
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/provenance"
 )
 
 // ownApp is classify's OwnApp: image (checked as sig) is an app in its own

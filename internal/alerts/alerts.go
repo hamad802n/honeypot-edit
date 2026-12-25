@@ -16,15 +16,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"decoyline/internal/platform"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/origin"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/reputation"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/origin"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/reputation"
 )
 
 // Kinds of alert.
@@ -37,9 +37,9 @@ const (
 	KindWatchBusy     = "fast-watch-busy" // sustained file activity paused the fast watch
 	KindAuditDisabled = "audit-disabled"  // file auditing was switched off system-wide
 	KindDecoyRetired  = "decoy-retired"   // the real app got installed; decoy removed
-	KindTamper        = "tamper"          // something tried to switch part of ABA off
+	KindTamper        = "tamper"          // something tried to switch part of Decoyline off
 	KindTest          = "test"
-	KindClipper       = "clipper"        // a program swapped the wallet address ABA put on the clipboard
+	KindClipper       = "clipper"        // a program swapped the wallet address Decoyline put on the clipboard
 	KindAddressSwap   = "clipboard-swap" // a restoration notice, never proof of a program
 	KindPoolClient    = "miner"          // a program logged in to mine at a decoy pool
 	// KindPassword: a window asking for your password that isn't the
@@ -73,7 +73,7 @@ const (
 	// KindAutostart: a program from an untrusted folder added something
 	// that starts by itself: frozen, and the entry switched off.
 	KindAutostart = "autostart"
-	// KindOffline: ABA keeps a program from an untrusted folder offline: a
+	// KindOffline: Decoyline keeps a program from an untrusted folder offline: a
 	// quiet notice, once per program (never a catch: nothing is frozen).
 	KindOffline = "offline"
 )
@@ -98,7 +98,7 @@ type Startup struct {
 	Name    string `json:"name"`              // what it's called
 	Where   string `json:"where,omitempty"`   // where it's written (a Run key, a folder, a plist)
 	Command string `json:"command,omitempty"` // what it would run
-	Off     bool   `json:"off,omitempty"`     // ABA switched it off
+	Off     bool   `json:"off,omitempty"`     // Decoyline switched it off
 }
 
 // Privacy is what a privacy alert is about.
@@ -154,7 +154,7 @@ type Process struct {
 	Starter       string `json:"starter,omitempty"`
 	StarterSHA256 string `json:"starterSha256,omitempty"`
 	// StarterCommandLine: the starter's own command line, as started ("":
-	// not seen). SentTo: where this run of a copy tool connected, as ABA's
+	// not seen). SentTo: where this run of a copy tool connected, as Decoyline's
 	// network record saw it (SentKnown: the record could say). Both for
 	// "It's mine" on a backup (trust.Rule).
 	StarterCommandLine string             `json:"starterCommandLine,omitempty"`
@@ -178,10 +178,10 @@ type Process struct {
 	TreePIDs    []uint32          `json:"treePids,omitempty"`
 	Exited      bool              `json:"exited,omitempty"`
 	// Opener is the program that really opened the bait, which had exited
-	// before ABA heard of it: this one started it and was caught in its
+	// before Decoyline heard of it: this one started it and was caught in its
 	// place (detect.Access.Opener). Also the tool (cat, Git's cat, a
 	// runtime) a program had open the bait for it when both had exited
-	// and the verdict was about that program, found in ABA's record of
+	// and the verdict was about that program, found in Decoyline's record of
 	// process starts (then PID is 0 and Exited set: see the engine's
 	// exitedstarter.go). Shown only; nothing is ever done to it.
 	// "" when it opened the bait itself.
@@ -190,9 +190,9 @@ type Process struct {
 	// program that had it open the bait (the engine's exitedstarter.go).
 	OpenerFrozen bool `json:"openerFrozen,omitempty"`
 	// For one that had exited (Exited): other running copies of its file
-	// ABA froze for this alert (CopiesFrozen), and the ones still running
+	// Decoyline froze for this alert (CopiesFrozen), and the ones still running
 	// it didn't (LeftRunning: your protection level doesn't freeze, or one
-	// ran as an administrator). LeftChecked: ABA looked for them, so none
+	// ran as an administrator). LeftChecked: Decoyline looked for them, so none
 	// of either means nothing of it was left running; unset, it can't say.
 	CopiesFrozen int  `json:"copiesFrozen,omitempty"`
 	LeftRunning  int  `json:"leftRunning,omitempty"`
@@ -217,7 +217,7 @@ type Process struct {
 	// ModulesMore counts the ones left out.
 	Modules     []Module `json:"modules,omitempty"`
 	ModulesMore int      `json:"modulesMore,omitempty"`
-	// ModulesIncomplete: ABA couldn't finish listing what it had loaded
+	// ModulesIncomplete: Decoyline couldn't finish listing what it had loaded
 	// (it ran out of time, or there was too much): the list isn't all.
 	ModulesIncomplete bool `json:"modulesIncomplete,omitempty"`
 	// Entered is the command, entered by hand, that its chain started
@@ -233,7 +233,7 @@ type Process struct {
 // caught: in Windows' Run box or File Explorer's address bar (as that box's
 // history holds it), or, on macOS and Linux, a one-line download-and-run
 // command a terminal's shell started (its live command line). The paste
-// scam's way in. Neither says typed or pasted: ABA can't tell.
+// scam's way in. Neither says typed or pasted: Decoyline can't tell.
 type Entered struct {
 	Where   string `json:"where"` // pasted.RunBox, pasted.AddressBar, pasted.Terminal
 	Command string `json:"command"`
@@ -250,23 +250,23 @@ type Hosted struct {
 	Via   string `json:"via,omitempty"`   // the Windows DLL that ran or opened it ("shell32.dll,Control_RunDLL")
 	Code  string `json:"code,omitempty"`  // code written into its command line (kind code), shortened
 	CLSID string `json:"clsid,omitempty"` // the COM object (kind com)
-	// Remote: on another computer, or not a plain path on a drive: ABA
+	// Remote: on another computer, or not a plain path on a drive: Decoyline
 	// didn't look at it. Missing: not where Windows would look.
 	Remote  bool `json:"remote,omitempty"`
 	Missing bool `json:"missing,omitempty"`
-	// Bait: it's one of ABA's baits (its ID, matched by file, not by name):
+	// Bait: it's one of Decoyline's baits (its ID, matched by file, not by name):
 	// not read or checked.
 	Bait string `json:"bait,omitempty"`
-	// Skip says, in words, why ABA didn't look at the file though it's on
+	// Skip says, in words, why Decoyline didn't look at the file though it's on
 	// this computer ("it's reached through a link", "another program is
 	// holding it"); "" when it did, or hasn't yet.
 	Skip string `json:"skip,omitempty"`
 	// LinkedBefore is a folder Windows searches before the one the file
-	// was found in, that's a link ABA didn't follow: the file Windows ran
+	// was found in, that's a link Decoyline didn't follow: the file Windows ran
 	// may be one there instead (LinkedBeforeWord).
 	LinkedBefore string `json:"linkedBefore,omitempty"`
 	// Unchecked: worked out from the command line only (the alert went out
-	// before ABA looked for the file; it fills the rest in afterwards).
+	// before Decoyline looked for the file; it fills the rest in afterwards).
 	Unchecked bool               `json:"unchecked,omitempty"`
 	SHA256    string             `json:"sha256,omitempty"`
 	Signature *provenance.Result `json:"signature,omitempty"` // nil: not checked
@@ -285,7 +285,7 @@ type Hosted struct {
 	ByCmd   string `json:"-"` // its command line, for looking for the script (Windows)
 }
 
-// File reports whether h names a file on this computer that ABA looked at.
+// File reports whether h names a file on this computer that Decoyline looked at.
 func (h *Hosted) File() bool {
 	return h != nil && h.Path != "" && !h.Remote && !h.Missing && !h.Unchecked && h.Skip == "" && h.Bait == "" && h.Kind != "url" && h.Kind != "code"
 }
@@ -294,7 +294,7 @@ func (h *Hosted) File() bool {
 // itself (the file mapped into its memory, not the program's own list).
 type Module struct {
 	Path      string            `json:"path"`
-	Skip      string            `json:"skip,omitempty"` // why ABA didn't look at it (see Hosted.Skip)
+	Skip      string            `json:"skip,omitempty"` // why Decoyline didn't look at it (see Hosted.Skip)
 	SHA256    string            `json:"sha256,omitempty"`
 	Signature provenance.Result `json:"signature"`
 }
@@ -319,11 +319,11 @@ type Alert struct {
 	Verdict    classify.Verdict `json:"verdict"`
 	Actions    []ActionResult   `json:"actions,omitempty"`
 	LatencyMS  int64            `json:"latencyMs,omitempty"`  // event logged -> first response
-	DeliveryMS int64            `json:"deliveryMs,omitempty"` // event logged -> ABA received it
+	DeliveryMS int64            `json:"deliveryMs,omitempty"` // event logged -> Decoyline received it
 	Instant    bool             `json:"instant,omitempty"`    // caught the moment it opened the bait (instant freeze), not via the event log
 	Status     string           `json:"status"`               // open | resolved
 	Note       string           `json:"note,omitempty"`
-	// Findings is what ABA found out about the caught program while it was
+	// Findings is what Decoyline found out about the caught program while it was
 	// frozen: what real things it had opened, what it staged, where it was
 	// sending. Filled in a moment after the alert went out.
 	Findings *Findings `json:"autopsy,omitempty"`
@@ -355,7 +355,7 @@ type Alert struct {
 	Startup *Startup `json:"startup,omitempty"`
 	// Detached is what the caught program had started that ran on without
 	// it (its parent exited, a double fork, setsid, nohup, start), found in
-	// ABA's record of process starts: frozen with it, or left running.
+	// Decoyline's record of process starts: frozen with it, or left running.
 	Detached *Detached `json:"detached,omitempty"`
 	// TypedWindow is the shell window it was started from, which someone
 	// opened and typed the command into: not part of it, so left running
@@ -379,7 +379,7 @@ type Alert struct {
 // started from, left running.
 type TypedWindow struct {
 	Shell string `json:"shell"`           // its program's file name: cmd.exe, powershell.exe, zsh
-	Where string `json:"where,omitempty"` // what ABA saw: "cmd.exe in WindowsTerminal.exe"
+	Where string `json:"where,omitempty"` // what Decoyline saw: "cmd.exe in WindowsTerminal.exe"
 	PID   uint32 `json:"pid,omitempty"`
 }
 
@@ -406,13 +406,13 @@ const (
 type Return struct {
 	At    time.Time `json:"at"`
 	Image string    `json:"image"` // the file that started
-	// ByKind and ByName: what started it, when ABA knows (an entry of the
+	// ByKind and ByName: what started it, when Decoyline knows (an entry of the
 	// Startup list that runs that file: "task", "Updater").
 	ByKind string `json:"byKind,omitempty"`
 	ByName string `json:"byName,omitempty"`
 	// Did: ReturnFrozen (the catch was still open) or ReturnEnded (you had
 	// ended it or said "Not mine"), AfterMS after it started; ReturnExited
-	// (it quit by itself first); "" with Err when ABA couldn't stop it.
+	// (it quit by itself first); "" with Err when Decoyline couldn't stop it.
 	Did     string `json:"did"`
 	AfterMS int64  `json:"afterMs"`
 	Err     string `json:"err,omitempty"`
@@ -432,11 +432,11 @@ type Return struct {
 // MaxStarted is how many of what a returned program started are named.
 const MaxStarted = 10
 
-// What ABA did when it came back.
+// What Decoyline did when it came back.
 const (
 	ReturnFrozen = "frozen"
 	ReturnEnded  = "ended"
-	// ReturnExited: it ended by itself before ABA could look (a copy that
+	// ReturnExited: it ended by itself before Decoyline could look (a copy that
 	// runs a moment and quits); never told on its own.
 	ReturnExited = "exited"
 )
@@ -468,7 +468,7 @@ type Detached struct {
 	// Left are signed programs installed on this computer it started (a
 	// browser, an editor): left running, named so you can close them.
 	Left []DetachedProc `json:"left,omitempty"`
-	// Unconfirmed are running programs ABA's record of process starts
+	// Unconfirmed are running programs Decoyline's record of process starts
 	// says it started, that the system's own process events don't confirm
 	// (Windows): named only, nothing is done to them.
 	Unconfirmed []DetachedProc `json:"unconfirmed,omitempty"`
@@ -583,7 +583,7 @@ type DisputeStep struct {
 
 // HostRan is a host program above a caught one, ended with it by "Not
 // mine": it was running what nobody vouches for (config.FrozenProcess
-// Runs, Script: from ABA's record of process starts).
+// Runs, Script: from Decoyline's record of process starts).
 type HostRan struct {
 	Host string `json:"host"`           // wscript.exe
 	Runs string `json:"runs"`           // config.Run*
@@ -624,7 +624,7 @@ func (h HostRan) Words() string {
 		}
 		return h.Host + " was running a hidden command."
 	}
-	return h.Host + " was running something ABA has no record of."
+	return h.Host + " was running something Decoyline has no record of."
 }
 
 // Undoable reports whether the step can be undone now.
@@ -703,20 +703,20 @@ func (a *Alert) SetTick(k string, on bool) {
 // The three answers a background check gives to "did it take my real data?".
 const (
 	AnswerRead    = "read"        // it opened real things: here they are, act now
-	AnswerNoSign  = "no-sign"     // no sign it did, over everything ABA was watching
-	AnswerUnknown = "cannot-tell" // ABA can't tell, and says why
+	AnswerNoSign  = "no-sign"     // no sign it did, over everything Decoyline was watching
+	AnswerUnknown = "cannot-tell" // Decoyline can't tell, and says why
 )
 
 // The three answers to "did anything leave this PC before it was frozen?",
-// from ABA's network record.
+// from Decoyline's network record.
 const (
 	SentNothing = "nothing"     // the record proves nothing it ran sent anything once it had your data
 	SentSome    = "sent"        // it (or something it started) connected out after opening your data
-	SentUnknown = "cannot-tell" // ABA can't tell, and says why
+	SentUnknown = "cannot-tell" // Decoyline can't tell, and says why
 )
 
-// Findings is what ABA found out about a caught program while it was frozen.
-// Everything in it is something ABA saw; where it couldn't see, it says so.
+// Findings is what Decoyline found out about a caught program while it was frozen.
+// Everything in it is something Decoyline saw; where it couldn't see, it says so.
 type Findings struct {
 	Started  time.Time `json:"started"`
 	Finished time.Time `json:"finished,omitempty"`
@@ -725,21 +725,21 @@ type Findings struct {
 	Headline string   `json:"headline"`
 	Summary  []string `json:"summary,omitempty"` // a few lines that explain the answer
 	Steps    []string `json:"steps,omitempty"`   // what to do about what it read (or may have)
-	Unsure   []string `json:"unsure,omitempty"`  // why ABA can't tell, when it can't
+	Unsure   []string `json:"unsure,omitempty"`  // why Decoyline can't tell, when it can't
 	Leads    []string `json:"leads,omitempty"`   // things that point to a theft without proving it
 	// Sent answers whether anything left this PC before the freeze (one of
-	// the Sent* constants; "" when it wasn't looked at), SentWhy why ABA
+	// the Sent* constants; "" when it wasn't looked at), SentWhy why Decoyline
 	// can't tell when it can't, and Sends what the network record saw it
 	// send.
 	Sent    string    `json:"sent,omitempty"`
 	SentWhy []string  `json:"sentWhy,omitempty"`
 	Sends   []NetSend `json:"sends,omitempty"`
-	// KeptSendingMS: the network record saw it send for this long after ABA
+	// KeptSendingMS: the network record saw it send for this long after Decoyline
 	// froze it (LateBytes out), so the freeze didn't stop it at once. Zero:
 	// nothing after the freeze (or the freeze time isn't known).
 	KeptSendingMS int64 `json:"keptSendingMs,omitempty"`
 	LateBytes     int64 `json:"lateBytes,omitempty"`
-	// RanAgain: ABA saw it run again after the freeze, and froze it again.
+	// RanAgain: Decoyline saw it run again after the freeze, and froze it again.
 	RanAgain bool `json:"ranAgain,omitempty"`
 
 	ProcessStart time.Time    `json:"processStart,omitempty"` // when the first of its processes started
@@ -762,7 +762,7 @@ type Findings struct {
 	// StartsAgain: the entries of the Startup list that start it again (they
 	// run its file, or a byte-for-byte copy of it), the ones Left tells of.
 	StartsAgain []StartItem `json:"startsAgain,omitempty"`
-	// StartsLook: StartsPending while ABA still looks through the rest of
+	// StartsLook: StartsPending while Decoyline still looks through the rest of
 	// the Startup list (it runs alongside the background check and never holds the
 	// report up: the full list takes seconds on Windows), StartsDone once
 	// StartsAgain is all of it; "" not looked at.
@@ -788,7 +788,7 @@ type StoreRead struct {
 	Count int       `json:"count,omitempty"`
 	PID   uint32    `json:"pid,omitempty"`
 	Image string    `json:"image,omitempty"`
-	How   string    `json:"how"` // how ABA knows: "the flight recorder saw it open it", "it has it open"
+	How   string    `json:"how"` // how Decoyline knows: "the flight recorder saw it open it", "it has it open"
 }
 
 // NetSend is what one of the program's processes sent to one address.
@@ -796,7 +796,7 @@ type NetSend struct {
 	PID   uint32    `json:"pid"`
 	Image string    `json:"image,omitempty"`
 	Via   string    `json:"via,omitempty"` // "started by pid 812": a program it started
-	To    string    `json:"to"`            // address:port; "" for more addresses than ABA keeps apart
+	To    string    `json:"to"`            // address:port; "" for more addresses than Decoyline keeps apart
 	Name  string    `json:"name,omitempty"`
 	LAN   bool      `json:"lan,omitempty"` // on the local network
 	UDP   bool      `json:"udp,omitempty"`
@@ -804,7 +804,7 @@ type NetSend struct {
 	Last  time.Time `json:"last"`
 	Bytes int64     `json:"bytes"`
 	Conns int       `json:"conns,omitempty"`
-	// After: some of it was sent after it opened your data (or, when ABA
+	// After: some of it was sent after it opened your data (or, when Decoyline
 	// doesn't know when that was, while it ran), roughly BytesAfter bytes.
 	After      bool  `json:"after"`
 	BytesAfter int64 `json:"bytesAfter,omitempty"`
@@ -961,14 +961,14 @@ func (s *Share) Who() string {
 }
 
 // ExeName is the reader's file name, or a placeholder. An alert without a
-// process is one ABA raises itself (a decoy retired, a bait put back), or
-// one about a read through a network share (who it was, never "ABA").
+// process is one Decoyline raises itself (a decoy retired, a bait put back), or
+// one about a read through a network share (who it was, never "Decoyline").
 func (a *Alert) ExeName() string {
 	if a.Process == nil && a.Share != nil {
 		return a.Share.Who()
 	}
 	if a.Process == nil {
-		return "ABA"
+		return "Decoyline"
 	}
 	if a.Process.Image == "" {
 		if a.Process != nil && a.Process.PID == 4 {
@@ -986,12 +986,12 @@ func (a *Alert) ExeName() string {
 // program itself is still named wherever it's described (the program's
 // card, the "ran inside" chain).
 //
-// A tool you typed at a terminal that was done before ABA heard of it (a
+// A tool you typed at a terminal that was done before Decoyline heard of it (a
 // Mac's cat, put down to the zsh it ran in: Process.Opener) is named by
 // the tool: "cat opened…", not "zsh opened…".
 //
-// A privacy alert (no process: ABA raised it) names the app it's about
-// (sshd for someone signed in over SSH), never "ABA".
+// A privacy alert (no process: Decoyline raised it) names the app it's about
+// (sshd for someone signed in over SSH), never "Decoyline".
 func (a *Alert) ShownName() string {
 	if a.Process == nil && a.Privacy != nil && a.Privacy.App != "" {
 		return a.Privacy.App
@@ -1319,7 +1319,7 @@ func CountsOf(list []*Alert, st *config.State) (open, waiting, cutOff int) {
 }
 
 // Latest is the newest alert in list (newest first, as List gives them)
-// that wasn't only noted: a catch, a warning or ABA's safe test, what the
+// that wasn't only noted: a catch, a warning or Decoyline's safe test, what the
 // person was told about. nil: none.
 func Latest(list []*Alert) *Alert {
 	for _, a := range list {
@@ -1433,7 +1433,7 @@ func Checklist(a *Alert) []string {
 		// programs: what it came for is usually a stealer's job.
 		steps = []string{
 			"Kill it unless you know exactly what it is (Yes in the alert, or `aba kill` with the alert's number).",
-			"Open Windows Security > Virus & threat protection > Manage settings: check that real-time protection is on and that Exclusions lists nothing you don't recognise. ABA put back what it saw changed; look anyway.",
+			"Open Windows Security > Virus & threat protection > Manage settings: check that real-time protection is on and that Exclusions lists nothing you don't recognise. Decoyline put back what it saw changed; look anyway.",
 			"Run a full Microsoft Defender scan, and an offline scan (Windows Security > Scan options > Microsoft Defender Offline scan): what the program hid may still be on this " + platform.PC + ".",
 			"From another device (your phone), change your passwords: email first, then banking and anything saved in this " + platform.PC + "'s browsers. Then use 'Sign out of all devices' where you can.",
 			platform.CleanupStep,
@@ -1468,7 +1468,7 @@ func Checklist(a *Alert) []string {
 			"Something that tries to get administrator rights without asking you usually came with a download (a crack, a cheat, a \"free\" tool): think back to what you ran just before, and delete it.",
 			"It may have made itself start again: look in Task Scheduler and in Settings > Apps > Startup for anything you don't recognise.",
 			"Check that Windows Security is still on (real-time protection, no exclusions you didn't add).",
-			"From another device, change your important passwords, email first, if anything ran as administrator before ABA stopped it.",
+			"From another device, change your important passwords, email first, if anything ran as administrator before Decoyline stopped it.",
 			platform.CleanupStep,
 		}
 	} else if a.Kind == KindPassword {
@@ -1476,7 +1476,7 @@ func Checklist(a *Alert) []string {
 		// keychain: the passwords saved on this Mac.
 		steps = []string{
 			"If a window asking for your password is still on the screen, don't type in it: it's the stealer's. Kill the program (Yes in the alert, or `aba kill` with the alert's number) and the window goes with it.",
-			"If you typed your password into a window like that before ABA caught it: from another device, change your Mac's login password first, then your Apple Account and email passwords. Your keychain and your browsers' saved passwords may have been read: change those that matter, and log out everywhere.",
+			"If you typed your password into a window like that before Decoyline caught it: from another device, change your Mac's login password first, then your Apple Account and email passwords. Your keychain and your browsers' saved passwords may have been read: change those that matter, and log out everywhere.",
 			"Crypto: if a wallet app is on this Mac, move funds to a NEW wallet created on a clean device.",
 			"Think back to what you ran just before (a download, a disk image, a command you pasted into Terminal from a web page): that's where it came from. Delete it.",
 			platform.CleanupStep,
@@ -1638,7 +1638,7 @@ func NextSteps(a *Alert) [][2]string {
 	return rows
 }
 
-// InjectorNames are the programs ABA froze for having their hands in the
+// InjectorNames are the programs Decoyline froze for having their hands in the
 // browser you're using (a KeepRunning alert): "ghost.exe (pid 900)".
 func InjectorNames(a *Alert) []string {
 	for _, x := range a.Actions {
@@ -1668,7 +1668,7 @@ func OtherAccess(a *Alert) []string {
 	return out
 }
 
-// InjectorStarters are the programs ABA froze with a copy of the browser for
+// InjectorStarters are the programs Decoyline froze with a copy of the browser for
 // starting it, in a browser-you're-using alert ("hijacktest.exe (pid 900)").
 func InjectorStarters(a *Alert) []string {
 	for _, x := range a.Actions {
@@ -1717,6 +1717,6 @@ func WatchedByName(ws []StoreWatch) []StoreWatch {
 }
 
 const (
-	BlindTitle     = "ABA's watch was partly blind for a while"
-	BlindLookTitle = "ABA's watch was partly blind for a while: have a look"
+	BlindTitle     = "Decoyline's watch was partly blind for a while"
+	BlindLookTitle = "Decoyline's watch was partly blind for a while: have a look"
 )

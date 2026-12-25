@@ -7,7 +7,7 @@ package baits
 // catalog already knows where your real passwords, cookies, wallets and
 // sessions are: next to the baits, or where a decoy would go if you didn't
 // have the app. The flight recorder (package recorder) watches those real
-// files, quietly, so that after a catch ABA can say whether the program that
+// files, quietly, so that after a catch Decoyline can say whether the program that
 // tripped a bait had already been at the real thing.
 //
 // Nothing here ever reads a real file. RealStores only names them; Resolve
@@ -22,8 +22,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // RecorderDirGone distinguishes a deleted Windows store folder from an

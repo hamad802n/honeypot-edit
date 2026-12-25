@@ -8,13 +8,13 @@ import (
 
 // LinkTakenOver lists the people (registry hive names) for whom another
 // program registered its own aba-alert: link handler, which Windows prefers
-// to ABA's machine-wide one: it would get the clicks on a notification's
+// to Decoyline's machine-wide one: it would get the clicks on a notification's
 // buttons, and could answer them with an admin prompt of its own that the
-// person expected from ABA. ABA itself only ever registers the link for all
+// person expected from Decoyline. Decoyline itself only ever registers the link for all
 // users (install.registerToastLink), so any per-user one is someone else's.
 //
 // Only read, never deleted: a key there could be a registry link into a
-// place ABA must not touch, and leaving it costs nothing, since a
+// place Decoyline must not touch, and leaving it costs nothing, since a
 // notification shown while it's there has no buttons (lookHere).
 func LinkTakenOver() []string {
 	var who []string

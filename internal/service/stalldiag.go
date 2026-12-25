@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // goroutineFile is where a stall's goroutine dump goes (overwritten each
@@ -146,7 +146,7 @@ func bucketSay(lo, hi float64) string {
 func writeGoroutines(path, why string) (int, error) {
 	buf := make([]byte, goroutineCap)
 	n := runtime.Stack(buf, true)
-	head := fmt.Sprintf("ABA service (pid %d), %s, at %s. Every goroutine's stack%s:\n\n", os.Getpid(), why,
+	head := fmt.Sprintf("Decoyline service (pid %d), %s, at %s. Every goroutine's stack%s:\n\n", os.Getpid(), why,
 		time.Now().Format("2006-01-02 15:04:05.000"), map[bool]string{true: " (cut at 2 MB)", false: ""}[n == len(buf)])
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {

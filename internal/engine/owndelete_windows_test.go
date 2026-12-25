@@ -3,7 +3,7 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"decoyline/internal/alerts"
 )
 
 const bobSID = "S-1-5-21-1-2-3-1001"

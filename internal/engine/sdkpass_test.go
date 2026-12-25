@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/firstseen"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/firstseen"
+	"decoyline/internal/provenance"
 )
 
-// (Cloud keys: noSDKPass.) "Newly arrived" comes from ABA's own record of what it saw run, never from
+// (Cloud keys: noSDKPass.) "Newly arrived" comes from Decoyline's own record of what it saw run, never from
 // the file's times: an updater replacing a program it has known for months
 // (same signer) leaves it known; another signer's file at that path, or a
 // program never seen before, is newly arrived.

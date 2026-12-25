@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
-// A program making the same change again and again against ABA: each time
+// A program making the same change again and again against Decoyline: each time
 // put back, and the one alert stays small (the first changes, the last,
 // and a count).
 func TestDefenderReAddLoopAlertStaysSmall(t *testing.T) {

@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // Miss M1 (docs/test-runs/2026-12-10-pc-real-malware.md): a stealer given
@@ -103,7 +103,7 @@ func TestInstalledSoftwareWindows(t *testing.T) {
 		{"explorer.exe in Edge's folder", []step{{edgeDrop, false}, {mozDrop, false}}, config.TierCritical, "posed", "explorer.exe"},
 		{"a random name in an unsigned product's registered folder, after a restart", []step{{zipDrop, false}, {svchost, false}}, config.TierCritical, "new", "60 minutes ago"},
 		{"a folder of its own after a restart, lineage lost", []step{{ownDrop, false}, {svchost, false}}, config.TierCritical, "new", "5 hours ago"},
-		{"a folder of its own, arrival can't be read", []step{{unread, false}, {explorer, false}}, config.TierCritical, "new", "ABA can't tell"},
+		{"a folder of its own, arrival can't be read", []step{{unread, false}, {explorer, false}}, config.TierCritical, "new", "Decoyline can't tell"},
 		{"a folder of its own, started a few minutes after the drop", []step{{ownDrop, false}, {cmdExe, false}, {svchost, false}}, config.TierCritical, "new", ""},
 
 		// The honest side: as today.

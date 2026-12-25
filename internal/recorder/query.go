@@ -98,7 +98,7 @@ func attribute(e *entry, members []Member) (v verdict, m Member, via, why string
 			}
 			continue // another process that had the same number
 		case x.Start.IsZero():
-			return unsure, x, "", fmt.Sprintf("process %d had exited by the time ABA looked, so it can't be sure no other program had that number then", e.PID)
+			return unsure, x, "", fmt.Sprintf("process %d had exited by the time Decoyline looked, so it can't be sure no other program had that number then", e.PID)
 		case !e.last.Before(x.Start.Add(slack)):
 			return mine, x, "", ""
 		case e.last.Before(x.Start.Add(-slack)):
@@ -116,7 +116,7 @@ func attribute(e *entry, members []Member) (v verdict, m Member, via, why string
 		}
 		switch {
 		case x.Start.IsZero():
-			return unsure, x, "", fmt.Sprintf("opened by a program process %d started, which had exited by the time ABA looked", e.PPID)
+			return unsure, x, "", fmt.Sprintf("opened by a program process %d started, which had exited by the time Decoyline looked", e.PPID)
 		case !e.Start.IsZero() && e.Start.Before(x.Start.Add(-slack)):
 			continue // the child predates this use of the parent's PID
 		case !e.first.Before(x.Start.Add(slack)):
@@ -183,7 +183,7 @@ func (r *Recorder) Query(q Query) Result {
 		c := r.covers[s.ID]
 		cv := Coverage{Store: s.ID, Name: s.Name, Kind: s.Kind}
 		if c == nil {
-			cv.Why = "ABA wasn't watching it"
+			cv.Why = "Decoyline wasn't watching it"
 			res.Stores = append(res.Stores, cv)
 			continue
 		}
@@ -204,11 +204,11 @@ func (r *Recorder) Query(q Query) Result {
 			cv.Absent = true // there at some point, gone now: say so if it was read
 			cv.Why = "its files are gone now"
 		case !cv.Since.IsZero():
-			cv.Why = "ABA only started watching it at " + cv.Since.Local().Format("15:04:05") + ", after the program started"
+			cv.Why = "Decoyline only started watching it at " + cv.Since.Local().Format("15:04:05") + ", after the program started"
 		case c.why != "":
 			cv.Why = c.why
 		default:
-			cv.Why = "ABA wasn't watching it"
+			cv.Why = "Decoyline wasn't watching it"
 		}
 		res.Stores = append(res.Stores, cv)
 	}

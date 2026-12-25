@@ -13,7 +13,7 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // toastScript is the PowerShell that shows the notification whose XML it
@@ -47,7 +47,7 @@ func toastScript(appID string) string {
 // after the tag in the person's session; Withdraw sets that event and the
 // sender calls Hide. It only waits on an event it made itself (a name
 // already taken by someone else is never trusted).
-const hideEventPrefix = `Local\ABA-toast-`
+const hideEventPrefix = `Local\Decoyline-toast-`
 
 // How long the sender of a tagged toast stays to take its banner down:
 // a "reminder" (w.Stay) stays on screen until the person acts, so half an
@@ -92,12 +92,12 @@ func withdrawScript(appID string) string {
 		`foreach ($t in @($g, ($g + '` + previousSuffix + `'), ($g + '` + followSuffix + `'))) { try { $h.Remove($t, 'aba', $id) } catch {} }`
 }
 
-// powershellAppID is who a notification is from when ABA's own app ID isn't
+// powershellAppID is who a notification is from when Decoyline's own app ID isn't
 // registered (an install from before, not refreshed yet): Windows always
 // shows PowerShell's.
 const powershellAppID = `{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe`
 
-// toastAppID is ABA's own app ID ("ABA" and its gem, registered by the
+// toastAppID is Decoyline's own app ID ("Decoyline" and its gem, registered by the
 // install: see install.registerToast) when it's there, else PowerShell's.
 func toastAppID() string {
 	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\Classes\AppUserModelId\`+paths.ToastAppID, registry.QUERY_VALUE)

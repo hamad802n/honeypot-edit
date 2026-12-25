@@ -7,8 +7,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/session"
 )
 
 // HandleHolders lists who could have put code into pids (see

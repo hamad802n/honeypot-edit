@@ -8,9 +8,9 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/logx"
+	"decoyline/internal/detect"
+	"decoyline/internal/engine"
+	"decoyline/internal/logx"
 )
 
 // B15 (test, run 3): a burst stealer decided for freezing had read its bait

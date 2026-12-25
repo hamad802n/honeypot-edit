@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
+	"decoyline/internal/i18n"
 )
 
 // In Streamer mode a notification says the headline, the program's name
@@ -53,7 +53,7 @@ func TestStreamerKeepsTheProgramName(t *testing.T) {
 	}
 	// a name that is a path (a script's) isn't said at all
 	p.Body[0].Vars["name"] = `C:\Users\sam\run.bat`
-	if w := p.ForStream().In("en"); strings.Contains(w.Body, "sam") || !strings.HasPrefix(w.Body, "The details are in ABA") {
+	if w := p.ForStream().In("en"); strings.Contains(w.Body, "sam") || !strings.HasPrefix(w.Body, "The details are in Decoyline") {
 		t.Errorf("%+v", w)
 	}
 	for _, name := range []string{"sample@example.invalid", "10.3.4.5", "/mnt/private/tool", "folder/run"} {

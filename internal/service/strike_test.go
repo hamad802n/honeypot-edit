@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // The watched programs, and what they started (a PID reused since by a

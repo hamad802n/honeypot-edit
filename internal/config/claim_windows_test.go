@@ -11,14 +11,14 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/winsec"
 )
 
-// The data folder made before ABA by someone who isn't an administrator
+// The data folder made before Decoyline by someone who isn't an administrator
 // (anyone may make a folder in C:\ProgramData): a junction to another
-// folder, or a folder of their own. ABA moves it aside and makes its own;
+// folder, or a folder of their own. Decoyline moves it aside and makes its own;
 // it never locks, writes into or reads the other folder. One an
-// administrator made (an older ABA) is kept as it is; one whose owner
+// administrator made (an older Decoyline) is kept as it is; one whose owner
 // can't be checked is moved aside too. (In a folder of the test's own
 // standing for C:\ProgramData.)
 
@@ -42,7 +42,7 @@ func sdString(t *testing.T, p string) string {
 	return sd.String()
 }
 
-// ownerOf is p's owner (read as ABA does: whatever p's permissions say).
+// ownerOf is p's owner (read as Decoyline does: whatever p's permissions say).
 func ownerOf(t *testing.T, p string) *windows.SID {
 	t.Helper()
 	h, err := openItself(p, 0)
@@ -230,7 +230,7 @@ func TestDataFolderAStandardUserMade(t *testing.T) {
 }
 
 // An account Windows can't look up (a domain one, the domain out of reach;
-// or one deleted since): the folder may be an older ABA's, but it may as
+// or one deleted since): the folder may be an older Decoyline's, but it may as
 // well be a standard user's of a domain or work account, with settings and
 // links of theirs in it. It's moved aside like one, untouched, and the log
 // says why.

@@ -76,7 +76,7 @@ func TestScrub(t *testing.T) {
 			t.Errorf("%q -> %q", in, out)
 		}
 	}
-	if got := Scrub("ABA can't open: C:\\ProgramData\\FileAccessMonitor: may be changed by S-1-5-21-1-2-3-1002 (0x1f01ff)"); !strings.Contains(got, "S-1-5-21-1-2-3-1002") {
+	if got := Scrub("Decoyline can't open: C:\\ProgramData\\FileAccessMonitor: may be changed by S-1-5-21-1-2-3-1002 (0x1f01ff)"); !strings.Contains(got, "S-1-5-21-1-2-3-1002") {
 		t.Errorf("what isn't secret stays: %q", got)
 	}
 	if Details(nil) != "" || Details(errors.New(" x ")) != "x" {

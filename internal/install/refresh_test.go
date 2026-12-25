@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
 )
 
 // personHome is a test person's home folder and account id, shaped like a
-// real one: the person owns their home. Run by root (ABA's service runs as
+// real one: the person owns their home. Run by root (Decoyline's service runs as
 // root), the person is account 1000 and the folder is handed to it; run by
 // anyone else, the person is whoever runs the test.
 func personHome(t *testing.T) (string, string) {
@@ -33,8 +33,8 @@ func personHome(t *testing.T) (string, string) {
 	return home, "1000"
 }
 
-// A decoy ABA planted with older fake content (before honey hosts) is
-// planted again with today's when it's still exactly as ABA left it, and
+// A decoy Decoyline planted with older fake content (before honey hosts) is
+// planted again with today's when it's still exactly as Decoyline left it, and
 // left alone when anything changed it.
 func TestRefreshDecoys(t *testing.T) {
 	if runtime.GOOS == "windows" {
@@ -55,7 +55,7 @@ func TestRefreshDecoys(t *testing.T) {
 		if bs == nil || bs.Content != 1 || st.Baits["seed-phrase"].Content != 0 {
 			t.Fatalf("content revisions on record: %+v", bs)
 		}
-		// As an ABA from before planted it: the old kind of content, no
+		// As an Decoyline from before planted it: the old kind of content, no
 		// revision on record.
 		p := bs.Files[0].Path
 		old := []byte("# keep this private!!\r\n\r\nwork vpn       jmarsh / Summer2019!\r\n")
@@ -96,7 +96,7 @@ func TestRefreshDecoys(t *testing.T) {
 			t.Fatal(err)
 		}
 		refreshed, left := refreshIn(st, cfg, &config.Secrets{})
-		if len(refreshed) != 0 || len(left) != 1 || !strings.Contains(left[0], "changed after ABA made it") {
+		if len(refreshed) != 0 || len(left) != 1 || !strings.Contains(left[0], "changed after Decoyline made it") {
 			t.Fatalf("refreshed %v, left %v", refreshed, left)
 		}
 		if b, _ := os.ReadFile(p); string(b) != string(edited) {
@@ -219,7 +219,7 @@ func TestRefreshDecoysSecondAccount(t *testing.T) {
 }
 
 // A fake Firefox planted before logins.db (content revision 1, no logins.db)
-// gets one at the update's refresh; a logins.db that isn't ABA's is never
+// gets one at the update's refresh; a logins.db that isn't Decoyline's is never
 // written over.
 func TestRefreshAddsFirefoxLoginsDB(t *testing.T) {
 	if runtime.GOOS == "windows" {
@@ -271,9 +271,9 @@ func TestRefreshAddsFirefoxLoginsDB(t *testing.T) {
 			t.Fatalf("no logins.db after the refresh: %v", err)
 		}
 	})
-	t.Run("a logins.db not ABA's: never written over", func(t *testing.T) {
+	t.Run("a logins.db not Decoyline's: never written over", func(t *testing.T) {
 		cfg, st, db := plant(t)
-		mine := []byte("not ABA's")
+		mine := []byte("not Decoyline's")
 		if err := os.WriteFile(db, mine, 0o600); err != nil {
 			t.Fatal(err)
 		}

@@ -14,7 +14,7 @@ import (
 // Security review 2026-12-14, U02 (round 2): a bait read or tampered with
 // while its event was dropped is still noticed through the file's own
 // times, on the real file system (APFS on a Mac, ext4/overlay with relatime
-// on Linux); one the watch saw and ABA's own work are not, and each is
+// on Linux); one the watch saw and Decoyline's own work are not, and each is
 // noticed once. Nothing is stamped on a bait that wasn't read.
 func newTripFiles(t *testing.T, names ...string) (*atimeTrip, []string, *[]atimeHit) {
 	t.Helper()
@@ -67,7 +67,7 @@ func TestAtimeTripLeavesNoMark(t *testing.T) {
 	tr.check()
 	for _, f := range files {
 		if now, _ := fileStamps(f); now != before[f] {
-			t.Fatalf("%s: ABA changed an unread bait's times: %+v -> %+v", f, before[f], now)
+			t.Fatalf("%s: Decoyline changed an unread bait's times: %+v -> %+v", f, before[f], now)
 		}
 	}
 }
@@ -90,7 +90,7 @@ func TestAtimeTripNoticesAnUnseenRead(t *testing.T) {
 	}
 }
 
-// The re-checker's case 1: a read, then a health check (ABA's own look)
+// The re-checker's case 1: a read, then a health check (Decoyline's own look)
 // before the tripwire looked: the read is reported, not wiped.
 func TestAtimeTripReadThenHealthCheck(t *testing.T) {
 	tr, files, reported := newTripFiles(t, "wallet.dat")
@@ -144,7 +144,7 @@ func TestAtimeTripSecondName(t *testing.T) {
 // Round 4: a read bait is made sensitive again a few seconds to two
 // minutes later (a check is asked for then), by a write-touch: last
 // written now, last read a little before, never before it came to be, and
-// ABA's record of its last write follows. Then the next read is noticed
+// Decoyline's record of its last write follows. Then the next read is noticed
 // again. Each bait gets its own times.
 func TestAtimeTripRearmsByWriteTouch(t *testing.T) {
 	tr, files, _ := newTripFiles(t, "a", "b")
@@ -181,7 +181,7 @@ func TestAtimeTripRearmsByWriteTouch(t *testing.T) {
 			t.Fatalf("%s: not a write-touch (written now, changed then): %+v", f, st)
 		}
 		if !touched[f].Equal(st.mtime) {
-			t.Fatalf("%s: ABA's record not told: %v vs %v", f, touched[f], st.mtime)
+			t.Fatalf("%s: Decoyline's record not told: %v vs %v", f, touched[f], st.mtime)
 		}
 		atimes = append(atimes, st.atime)
 	}
@@ -236,7 +236,7 @@ func TestDegradedLogWords(t *testing.T) {
 	}
 }
 
-// Round 3 (the re-checker's throwaway tests, kept): a read while ABA's own
+// Round 3 (the re-checker's throwaway tests, kept): a read while Decoyline's own
 // health check is under way is judged when it ends, not absorbed.
 func TestReadDuringOwnLook(t *testing.T) {
 	tr, files, reported := newTripFiles(t, "Login Data")
@@ -246,7 +246,7 @@ func TestReadDuringOwnLook(t *testing.T) {
 	recordsReads(t, files[0])
 	got := append(*reported, tr.check()...)
 	if len(got) != 1 || got[0].Path != files[0] {
-		t.Fatalf("a read during ABA's own look: %+v", got)
+		t.Fatalf("a read during Decoyline's own look: %+v", got)
 	}
 }
 
@@ -323,7 +323,7 @@ func TestSpentAfterSeenRead(t *testing.T) {
 	}
 }
 
-// Round 4 (N1, the re-checker's tests kept): ABA's own change of a bait's
+// Round 4 (N1, the re-checker's tests kept): Decoyline's own change of a bait's
 // attributes (hide or show, a permission fix), told file by file, is no
 // "times were changed" warning, outside or inside a health check; a read
 // before it is still judged, and so is a change of another bait.
@@ -340,7 +340,7 @@ func TestOwnChangeIsNoTamper(t *testing.T) {
 		}
 		end()
 		time.Sleep(20 * time.Millisecond)
-		if err := os.Chmod(files[1], 0o640); err != nil { // not ABA's
+		if err := os.Chmod(files[1], 0o640); err != nil { // not Decoyline's
 			t.Fatal(err)
 		}
 		if done != nil {
@@ -351,7 +351,7 @@ func TestOwnChangeIsNoTamper(t *testing.T) {
 			t.Fatalf("in a look %v: %+v", inLook, got)
 		}
 	}
-	// A read before ABA's change is still a read.
+	// A read before Decoyline's change is still a read.
 	tr, files, reported := newTripFiles(t, "wallet.dat")
 	readFile(t, files[0])
 	end := tr.ownChange(files[0])
@@ -359,7 +359,7 @@ func TestOwnChangeIsNoTamper(t *testing.T) {
 	end()
 	recordsReads(t, files[0])
 	if got := append(*reported, tr.check()...); len(got) != 1 || got[0].Changed {
-		t.Fatalf("a read before ABA's change: %+v", got)
+		t.Fatalf("a read before Decoyline's change: %+v", got)
 	}
 }
 
@@ -390,8 +390,8 @@ func TestStrictEndsBeforeDue(t *testing.T) {
 }
 
 // Round 5 (the re-checker's TestDeadlockTouchedVsOwnChange): a re-arm's
-// write-touch tells ABA's record (touched: the state's lock) with the
-// tripwire's lock let go. ABA's own change of a bait (hide or show, a
+// write-touch tells Decoyline's record (touched: the state's lock) with the
+// tripwire's lock let go. Decoyline's own change of a bait (hide or show, a
 // bait planted later) holds the state's lock and takes the tripwire's
 // (ownChange): told under it, the two waited for each other for good, and
 // the watch stopped.
@@ -437,14 +437,14 @@ func TestDeadlockTouchedVsOwnChange(t *testing.T) {
 	}
 }
 
-// Round 5: a bait ABA re-armed (wrote) lately isn't blamed on a flood when
+// Round 5: a bait Decoyline re-armed (wrote) lately isn't blamed on a flood when
 // a read of it turns up: Spotlight, iCloud or a backup reads a file just
 // written (see unseenRead).
 func TestRearmedBaitWroteLately(t *testing.T) {
 	tr, files, _ := newTripFiles(t, "Login Data")
 	f := files[0]
 	if tr.wroteLately(f, ownWriteQuiet) {
-		t.Fatal("not written by ABA yet")
+		t.Fatal("not written by Decoyline yet")
 	}
 	readFile(t, f)
 	recordsReads(t, f)
@@ -456,7 +456,7 @@ func TestRearmedBaitWroteLately(t *testing.T) {
 	tr.mu.Unlock()
 	tr.check()
 	if !tr.wroteLately(f, ownWriteQuiet) {
-		t.Fatal("re-armed, not marked as written by ABA")
+		t.Fatal("re-armed, not marked as written by Decoyline")
 	}
 	if tr.wroteLately(f, 0) {
 		t.Fatal("marked for longer than asked")
@@ -492,10 +492,10 @@ func TestSpellStartRearmsAtOnce(t *testing.T) {
 	}
 }
 
-// Round 5 (the re-checker's Q2b): a bait read by a program ABA ignores
+// Round 5 (the re-checker's Q2b): a bait read by a program Decoyline ignores
 // (Spotlight, Quick Look, iCloud, a backup) isn't made sensitive again on
 // the short timer: hours later, or at the next blind spell. One read by a
-// program ABA judged still is.
+// program Decoyline judged still is.
 func TestQuietReaderNoQuickRearm(t *testing.T) {
 	tr, files, _ := newTripFiles(t, "quiet", "judged")
 	for _, f := range files {

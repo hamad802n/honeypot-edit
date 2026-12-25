@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // Starter judges who's behind pid (running image) on Windows, the way the
@@ -19,7 +19,7 @@ import (
 //     there, whatever is pasted into it runs inside it. Here the browser it
 //     starts is what's looked at, and its own rule still catches a program
 //     a pasted command downloaded and ran.)
-//   - Your rules, and coding agents ABA trusts, say it's trusted.
+//   - Your rules, and coding agents Decoyline trusts, say it's trusted.
 func (c *Classifier) Starter(pid uint32, image string) Starter {
 	var sig provenance.Result
 	if c.Verify != nil {
@@ -37,7 +37,7 @@ func (c *Classifier) Starter(pid uint32, image string) Starter {
 	case v.Ignored:
 		s.Trusted = "a built-in exception"
 	case v.Agent != "":
-		s.Trusted = "run by " + v.Agent + ", a coding agent ABA trusts"
+		s.Trusted = "run by " + v.Agent + ", a coding agent Decoyline trusts"
 	case v.NoStop:
 		s.Trusted = "never stopped (" + firstOf(v.Reasons) + ")"
 	}
@@ -85,7 +85,7 @@ func firstOf(xs []string) string {
 // someone opened and types into, and names it ("cmd.exe in
 // WindowsTerminal.exe"): when a program started from one is caught, the
 // window itself isn't part of it and is left running (the engine's walk
-// up from the caught program stops there). Decided from facts ABA can
+// up from the caught program stops there). Decided from facts Decoyline can
 // check, never from the shell's name alone:
 //
 //   - the genuine shell (Microsoft's cmd and PowerShell, Git's bash),
@@ -97,7 +97,7 @@ func firstOf(xs []string) string {
 //     or on a desktop nobody sees);
 //   - started by a terminal (Windows Terminal, the console host,
 //     Explorer: the Run box, the Start menu, a shortcut; Git Bash's own
-//     window), by an editor ABA knows (VS Code's terminal pane…), or by
+//     window), by an editor Decoyline knows (VS Code's terminal pane…), or by
 //     another such window (cmd typed "powershell"), and that terminal not
 //     opened by a program nobody vouches for (see
 //     terminalStartedByStranger).

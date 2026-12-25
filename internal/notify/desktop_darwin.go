@@ -1,7 +1,7 @@
 package notify
 
 // Notifications, questions and administrator prompts on macOS: the
-// notifications from ABA.app (Show), the rest through AppleScript
+// notifications from Decoyline.app (Show), the rest through AppleScript
 // (osascript), which every Mac has. These run in the person's own
 // session, as them: the service starts the popup there (package session).
 
@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/alerts"
+	"decoyline/internal/paths"
 )
 
 // osascript runs an AppleScript that takes its text as arguments (never
@@ -37,10 +37,10 @@ func osascript(lines []string, args ...string) (string, error) {
 }
 
 // Show shows a notification: the headline as its title, the sentence as
-// its text, the reason on a line of its own. It comes from ABA.app, with
-// ABA's name and icon (fromApp); where the app isn't installed, or macOS
+// its text, the reason on a line of its own. It comes from Decoyline.app, with
+// Decoyline's name and icon (fromApp); where the app isn't installed, or macOS
 // doesn't let it yet, from AppleScript (Script Editor's name and icon, no
-// buttons, and a click opens nothing of ABA's). A notification with a
+// buttons, and a click opens nothing of Decoyline's). A notification with a
 // "Details" button waits, like on Linux, until it's clicked (then the app
 // opens on the alert) or gone, a day at most; any other returns at once.
 func Show(w Words) {
@@ -71,7 +71,7 @@ type appNote struct {
 	Withdraw []string `json:"withdraw,omitempty"`
 }
 
-// fromApp shows w through ABA.app (aba-app --notify) and reports whether
+// fromApp shows w through Decoyline.app (aba-app --notify) and reports whether
 // it did.
 func fromApp(w Words, body string) bool {
 	if !AppAvailable() || os.Getenv("ABA_NOTIFY_SCRIPT") == "1" {
@@ -107,16 +107,16 @@ func fromApp(w Words, body string) bool {
 	select {
 	case l, ok := <-lines:
 		if !strings.HasPrefix(l, "posted") || !ok {
-			// "asking": macOS asks the person now whether ABA may show
+			// "asking": macOS asks the person now whether Decoyline may show
 			// notifications (the notifier waits for the answer); this one
 			// is shown the old way.
 			if ok && l != "asking" {
-				lastToastErr = "ABA.app: " + l
+				lastToastErr = "Decoyline.app: " + l
 			}
 			return false
 		}
 	case <-time.After(15 * time.Second):
-		lastToastErr = "ABA.app: no answer"
+		lastToastErr = "Decoyline.app: no answer"
 		return false
 	}
 	if !wait {
@@ -183,7 +183,7 @@ func RunElevated(exe string, args ...string) error {
 		"repeat with a in argv",
 		`set cmd to cmd & quoted form of a & " "`,
 		"end repeat",
-		`do shell script cmd with prompt "A Better Antivirus needs an administrator's password to do this." with administrator privileges`,
+		`do shell script cmd with prompt "Decoyline needs an administrator's password to do this." with administrator privileges`,
 		"end run",
 	}, append([]string{exe}, args...)...)
 	return err
@@ -194,7 +194,7 @@ var lastToastErr string
 // vouchLabel names what vouches for a program, in an alert's details.
 const vouchLabel = "Signature"
 
-const elevatePrompt = `macOS's own password window, naming A Better Antivirus`
+const elevatePrompt = `macOS's own password window, naming Decoyline`
 
 // Note shows a notification that's only news.
 func Note(title, body string) { Show(Words{Style: StyleNote, Head: title, Body: body}) }

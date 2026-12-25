@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
-// A reader whose program ABA couldn't name (it was exiting when ABA
+// A reader whose program Decoyline couldn't name (it was exiting when Decoyline
 // looked) is never said to be the kernel's read over the network: that's
 // only the System process's (Windows' 4; 0 elsewhere). Test beta.19:
 // certutil.exe, started on the bait by an unsigned program, got "read by

@@ -8,11 +8,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/svcctl"
 )
 
-// Setup's guard (re-check 4, item 6): once setup has stopped ABA's service,
-// ABA must come back however setup ends: a failed step, Ctrl-C, a kill. A
+// Setup's guard (re-check 4, item 6): once setup has stopped Decoyline's service,
+// Decoyline must come back however setup ends: a failed step, Ctrl-C, a kill. A
 // deferred start covers the first two; nothing in a killed process runs.
 // So setup starts a small helper of its own, in its own process group (a
 // Ctrl-C at the terminal doesn't reach it), with the read end of a pipe
@@ -51,7 +51,7 @@ var startSetupGuard = func() {
 	go cmd.Wait()
 }
 
-// startIfStopped starts ABA's service if it is installed and stopped: what
+// startIfStopped starts Decoyline's service if it is installed and stopped: what
 // the guard does when setup ends, and setup's own deferred start.
 func startIfStopped(status func() (svcctl.State, error), start func() error) bool {
 	if st, err := status(); err != nil || st != svcctl.Stopped {
@@ -71,7 +71,7 @@ var (
 func setupGuardCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:    "setup-guard",
-		Short:  "Start ABA again when setup ends (setup's own helper)",
+		Short:  "Start Decoyline again when setup ends (setup's own helper)",
 		Hidden: true,
 		Args:   cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {

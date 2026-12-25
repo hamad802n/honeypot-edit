@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 func TestChoosePerson(t *testing.T) {
@@ -56,7 +56,7 @@ func TestChoosePerson(t *testing.T) {
 	}
 
 	// An older version's re-run switched the settings to Sam; the baits are
-	// still Alex's: Alex is the one ABA protects.
+	// still Alex's: Alex is the one Decoyline protects.
 	st := baitOf(alex)
 	st.BaitOwners = map[string]config.UserInfo{alex.SID: alex}
 	wrong := sam
@@ -101,7 +101,7 @@ func TestChoosePerson(t *testing.T) {
 		t.Fatalf("switch, then kid: %+v %v", ch, err)
 	}
 
-	// Can't tell who's at the PC: whom ABA protects is still known.
+	// Can't tell who's at the PC: whom Decoyline protects is still known.
 	ch, err = choosePerson(config.UserInfo{}, errors.New("nobody"), &config.Config{User: alex}, baitOf(alex), false, exists, lookup)
 	if err != nil || ch.User.SID != alex.SID {
 		t.Fatalf("no person found: %+v %v", ch, err)

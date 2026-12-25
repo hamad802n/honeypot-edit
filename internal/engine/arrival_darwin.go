@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/origin"
+	"decoyline/internal/origin"
 )
 
 // ImageOf is the disk image file mounted at mount (origin.Imager), from

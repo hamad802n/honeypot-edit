@@ -57,10 +57,10 @@ func TestKillExactChecksStartAndProgram(t *testing.T) {
 	}
 }
 
-// ABA's macOS password prompt (aba-app --admin) runs only when the app's
+// Decoyline's macOS password prompt (aba-app --admin) runs only when the app's
 // own program started it (#72).
 func TestSameProgramAsParent(t *testing.T) {
-	img := map[uint32]string{10: "/Applications/ABA.app/Contents/MacOS/aba-app", 11: "/Applications/ABA.app/Contents/MacOS/aba-app", 12: "/tmp/evil", 1: "/sbin/launchd"}
+	img := map[uint32]string{10: "/Applications/Decoyline.app/Contents/MacOS/aba-app", 11: "/Applications/Decoyline.app/Contents/MacOS/aba-app", 12: "/tmp/evil", 1: "/sbin/launchd"}
 	now := func(pid uint32) (string, bool) { s, ok := img[pid]; return s, ok }
 	cases := []struct {
 		self, parent uint32

@@ -17,24 +17,24 @@ import (
 	"github.com/charmbracelet/huh"
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/doctor"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/people"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/respond"
-	"github.com/vulnix0x4/a-better-antivirus/internal/streamer"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trusted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/doctor"
+	"decoyline/internal/install"
+	"decoyline/internal/notify"
+	"decoyline/internal/paths"
+	"decoyline/internal/people"
+	"decoyline/internal/platform"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/respond"
+	"decoyline/internal/streamer"
+	"decoyline/internal/svcctl"
+	"decoyline/internal/trust"
+	"decoyline/internal/trusted"
+	"decoyline/internal/ui"
 )
 
 var timeNow = time.Now
@@ -58,7 +58,7 @@ func alertsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			// --all: the touches by programs ABA trusts too (no alert;
+			// --all: the touches by programs Decoyline trusts too (no alert;
 			// package trusted), in a short section under the table.
 			touches := ""
 			if all {
@@ -205,7 +205,7 @@ func resumeCmd() *cobra.Command {
 				if a.Verdict.Budget.Ask != "" && !a.Did(config.ActionFreeze) {
 					// (A scheduled job's question, told but not held:
 					// nothing to let go.)
-					fmt.Println("Always allowed: ABA asks again only if it changes.")
+					fmt.Println("Always allowed: Decoyline asks again only if it changes.")
 					return nil
 				}
 			}
@@ -321,7 +321,7 @@ func trustCmd() *cobra.Command {
 	c.Flags().BoolVar(&bulk, "bulk", false, "review permanent approvals for exact alert IDs, including one selection")
 	c.Flags().StringVar(&confirm, "confirm", "", "save the approvals shown by --bulk with this review digest")
 	c.Flags().StringArrayVar(&periods, "for", nil, "trust one open catch for 10m, 1h or until computer restart (restart). All end at restart")
-	c.Flags().BoolVar(&once, "once", false, "undo what ABA did this once, and trust nothing")
+	c.Flags().BoolVar(&once, "once", false, "undo what Decoyline did this once, and trust nothing")
 	c.Flags().BoolVar(&scanner, "scanner", false, "this is my virus scanner: let it read baits during a scan, nothing more")
 	return c
 }
@@ -373,7 +373,7 @@ func trustOne(a *alerts.Alert, once bool) error {
 	// see respond.ResumeNoted.)
 	note, said := "you trusted this program", ""
 	if why != "" {
-		// Like `aba resume`: what ABA did is undone this once, and
+		// Like `aba resume`: what Decoyline did is undone this once, and
 		// nothing is trusted.
 		note, said = "you said it was yours (not trusted permanently)", "Unfrozen this once, not trusted permanently: "+why+"."
 		switch {
@@ -383,7 +383,7 @@ func trustOne(a *alerts.Alert, once bool) error {
 			said = "Nothing was trusted (" + why + "). " + b + "'s internet is back, the same as `aba resume " + a.ID + "`."
 		case a.Verdict.Host:
 			note = "let run again by you (nothing trusted)"
-			said = "Nothing was trusted (" + why + "). What ABA froze or cut off for this alert runs again, the same as `aba resume " + a.ID + "`."
+			said = "Nothing was trusted (" + why + "). What Decoyline froze or cut off for this alert runs again, the same as `aba resume " + a.ID + "`."
 		}
 	}
 	rep, err := resumeAlert(a.ID, note)
@@ -511,7 +511,7 @@ func testCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "test",
 		Short: "Watch it catch a harmless fake stealer",
-		Long: "Copies ABA to " + platform.TempFolder + " (where stealers run from) and reads a bait with it.\n" +
+		Long: "Copies Decoyline to " + platform.TempFolder + " (where stealers run from) and reads a bait with it.\n" +
 			"You will see the detection, the freeze and the popup. The test program runs locally.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
@@ -576,7 +576,7 @@ func runTest() (err error) {
 	fmt.Println()
 	fmt.Println(ui.Banner("safe test"))
 	fmt.Println()
-	fmt.Println(" " + ui.Plain.Render("A harmless copy of ABA in "+platform.TempFolder+" is about to read ") + ui.Bold.Render(baitName) + ui.Plain.Render(","))
+	fmt.Println(" " + ui.Plain.Render("A harmless copy of Decoyline in "+platform.TempFolder+" is about to read ") + ui.Bold.Render(baitName) + ui.Plain.Render(","))
 	fmt.Println(" " + ui.Plain.Render(words.testNetwork))
 	fmt.Println()
 	fmt.Println(" " + ui.Good.Render(ui.IconArr) + ui.Dim.Render(" Running the fake stealer…"))
@@ -603,7 +603,7 @@ func runTest() (err error) {
 	if err := reader.release(); err != nil {
 		return err
 	}
-	step("Waiting for ABA to catch it…")
+	step("Waiting for Decoyline to catch it…")
 	start := time.Now()
 	var found *alerts.Alert
 	for time.Since(start) < 20*time.Second && found == nil {
@@ -612,7 +612,7 @@ func runTest() (err error) {
 			status := state.Verification[version]
 			if status.Attempted.Equal(reserved) && status.Outcome == config.TestNotFrozen {
 				outcome = config.TestNotFrozen
-				return exitf("ABA detected the test reader but couldn't confirm a freeze")
+				return exitf("Decoyline detected the test reader but couldn't confirm a freeze")
 			}
 		}
 		list, _ := alerts.List(5)
@@ -632,13 +632,13 @@ func runTest() (err error) {
 			fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("The fake stealer ("+reader.As+") stopped without a confirmed freeze."))
 			return exitf("test could not run")
 		}
-		fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("ABA couldn't confirm a freeze within 20 seconds."))
+		fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("Decoyline couldn't confirm a freeze within 20 seconds."))
 		fmt.Println("   " + ui.Hint("Find out why with", "aba doctor") + ui.Dim.Render(", and the log at "+paths.LogFile()))
 		return exitf("test failed")
 	}
 	fmt.Println()
 	if outcome != config.TestPassed {
-		return exitf("ABA detected the test reader but couldn't confirm a freeze")
+		return exitf("Decoyline detected the test reader but couldn't confirm a freeze")
 	}
 	step("Caught and frozen.")
 	details := map[string]any{"alertId": found.ID, "latencyMs": found.LatencyMS, "instant": found.Instant}
@@ -649,7 +649,7 @@ func runTest() (err error) {
 
 // signedByMicrosoftCmd: `aba signed-by-microsoft <file>` exits 0 only if
 // file is code-signed by Microsoft, with a chain to one of Microsoft's own
-// roots and not revoked (provenance.VerifyMicrosoft). ABA-Setup.exe runs it
+// roots and not revoked (provenance.VerifyMicrosoft). Decoyline-Setup.exe runs it
 // (with the aba.exe it has just installed) on the WebView2 installer it
 // downloads, before it starts that installer as administrator.
 func signedByMicrosoftCmd() *cobra.Command {
@@ -730,7 +730,7 @@ func testReaderCmd() *cobra.Command {
 				time.Sleep(time.Duration(stay) * time.Millisecond)
 				return nil
 			}
-			time.Sleep(60 * time.Second) // stay alive so the freeze is real; ABA kills us
+			time.Sleep(60 * time.Second) // stay alive so the freeze is real; Decoyline kills us
 			runtime.KeepAlive(held)
 			return nil
 		},
@@ -1017,9 +1017,9 @@ func baitCmd() *cobra.Command {
 			}
 			sort.Strings(waiting)
 			for _, id := range waiting {
-				// Not planted: macOS or Windows didn't let ABA make it yet (baits.Wait).
+				// Not planted: macOS or Windows didn't let Decoyline make it yet (baits.Wait).
 				fmt.Printf(" %-20s %-8s %s\n", id, ui.Warn.Render("waiting"), st.Waiting[id].Name)
-				fmt.Println("   " + ui.Fainter.Render("not planted yet: "+platform.OSName()+" doesn't let ABA make it yet. ABA plants it by itself once it may (`aba doctor` says why)"))
+				fmt.Println("   " + ui.Fainter.Render("not planted yet: "+platform.OSName()+" doesn't let Decoyline make it yet. Decoyline plants it by itself once it may (`aba doctor` says why)"))
 			}
 			fmt.Println("\n" + ui.Hint("View one without tripping it:", "aba bait show <id>"))
 			if hideable {
@@ -1137,7 +1137,7 @@ func baitCmd() *cobra.Command {
 			p, _ := filepath.Abs(args[0])
 			// In your own user folder, reached without junctions or links, and
 			// if it's there already, yours (baits.CustomPath): checked again
-			// whenever ABA plants or puts it back.
+			// whenever Decoyline plants or puts it back.
 			p, err = baits.CustomPath(p, cfg.User)
 			if err != nil {
 				return exitf("%s can't be a bait: %v", args[0], err)
@@ -1165,7 +1165,7 @@ func baitCmd() *cobra.Command {
 	c.AddCommand(addBait)
 	c.AddCommand(&cobra.Command{
 		Use: "rename", Short: words.renameShort,
-		Long: "A stealer may know the names ABA can give baits, so every install picks its own from what file\n" +
+		Long: "A stealer may know the names Decoyline can give baits, so every install picks its own from what file\n" +
 			"grabbers look for. This picks again: baits whose name changes are removed and planted under the new one.\n" +
 			"Baits you added yourself, and fake profiles inside your browsers, stay where they are.",
 		Args: cobra.NoArgs,
@@ -1187,7 +1187,7 @@ func baitCmd() *cobra.Command {
 	c.AddCommand(&cobra.Command{
 		Use: "replant <id>", Short: "Plant a bait again with fresh fake content",
 		Long: "Takes the bait away and plants it again under the same name, with new fake passwords, keys and tokens (for\n" +
-			"the same fake person). Access alone cannot establish what was sent. ABA replaces only its own unchanged\n" +
+			"the same fake person). Access alone cannot establish what was sent. Decoyline replaces only its own unchanged\n" +
 			"files. It leaves your files and anything rewritten since planting alone.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -1236,7 +1236,7 @@ func baitCmd() *cobra.Command {
 					return exitf("no bait %q", args[0])
 				}
 			}
-			var planted []config.BaitFile // the files ABA made for it, to check afterwards
+			var planted []config.BaitFile // the files Decoyline made for it, to check afterwards
 			if st, _ := config.LoadState(); st != nil && st.Baits[args[0]] != nil {
 				for _, f := range st.Baits[args[0]].Files {
 					if f.Created {
@@ -1258,7 +1258,7 @@ func baitCmd() *cobra.Command {
 				return err
 			}
 			fmt.Println(ui.Good.Render(ui.IconOK) + " removed " + args[0])
-			// ABA only deletes a file it made if it's still exactly as it left it
+			// Decoyline only deletes a file it made if it's still exactly as it left it
 			// (else a real app may have moved in): say so when one stays.
 			for _, f := range planted {
 				fi, err := os.Stat(f.Path)
@@ -1267,7 +1267,7 @@ func baitCmd() *cobra.Command {
 				}
 				why := "it's still there"
 				if fi.Size() != f.Size || !fi.ModTime().Equal(f.ModTime) {
-					why = fmt.Sprintf("it changed after ABA made it, so it may be something else's now (%d bytes, written %s; ABA's was %d bytes, written %s)",
+					why = fmt.Sprintf("it changed after Decoyline made it, so it may be something else's now (%d bytes, written %s; Decoyline's was %d bytes, written %s)",
 						fi.Size(), fi.ModTime().UTC().Format(time.RFC3339Nano), f.Size, f.ModTime.UTC().Format(time.RFC3339Nano))
 				}
 				fmt.Println(" " + ui.Warn.Render("!") + " " + ui.Plain.Render("left "+f.Path+" in place: "+why+". Delete it yourself if it's not yours."))
@@ -1295,7 +1295,7 @@ func notifyCmd() *cobra.Command {
 				notify.ShowPopup(a, "")
 				return nil
 			}
-			// Started by the service, the alert arrives on standard input (ABA's
+			// Started by the service, the alert arrives on standard input (Decoyline's
 			// alert files are for administrators only; this runs as you). Given an
 			// ID instead, it's read from the files: that takes admin rights.
 			var env notify.Envelope
@@ -1415,7 +1415,7 @@ func presetCmd() *cobra.Command {
 	var review bool
 	c := &cobra.Command{
 		Use:   "preset [alert|balanced|strict|custom]",
-		Short: "How ABA responds when something takes a bait",
+		Short: "How Decoyline responds when something takes a bait",
 		Long: "alert, balanced or strict; or custom with your own actions for suspicious (--warn) and critical\n" +
 			"(--critical) readers, comma-separated, from: freeze, block-program, kill, isolate, disable-adapters.\n" +
 			"Every reader is alerted on either way; an empty list means only that.\n\n" +
@@ -1554,7 +1554,7 @@ func testReason(a *alerts.Alert) string {
 	return r
 }
 
-// renderTestResult is what `aba test` prints once ABA has reacted.
+// renderTestResult is what `aba test` prints once Decoyline has reacted.
 func renderTestResult(found *alerts.Alert) string {
 	var b strings.Builder
 	rows := [][3]string{{"", "Caught", ui.TierWord(found.Tier) + ui.Dim.Render(": "+testReason(found))}}
@@ -1581,7 +1581,7 @@ func renderTestResult(found *alerts.Alert) string {
 		}
 		fmt.Fprintf(&b, " %s %s %s\n", mark, ui.Plain.Render(fmt.Sprintf("%-11s", r[1])), r[2])
 	}
-	b.WriteString("\n " + ui.Plain.Render("This tests one bait. Network blocking isn't tested.") + ui.Dim.Render(" Everything ABA saw: ") + ui.Code.Render("aba alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]) + "\n")
+	b.WriteString("\n " + ui.Plain.Render("This tests one bait. Network blocking isn't tested.") + ui.Dim.Render(" Everything Decoyline saw: ") + ui.Code.Render("aba alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]) + "\n")
 	return b.String()
 }
 
@@ -1598,6 +1598,6 @@ func checkPriorActions(a *alerts.Alert) error {
 	if len(left) == 0 {
 		return nil
 	}
-	return exitf("You said \"Not mine\" on alert %s and ABA cleaned up after it (%s). Trusting it doesn't put any of that back.\n"+
+	return exitf("You said \"Not mine\" on alert %s and Decoyline cleaned up after it (%s). Trusting it doesn't put any of that back.\n"+
 		"Review the changes to alert %s before trusting it again.", alerts.Visible(a.ID), strings.Join(left, ", "), alerts.Visible(a.ID))
 }

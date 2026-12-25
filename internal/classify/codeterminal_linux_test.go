@@ -3,7 +3,7 @@ package classify
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // Final test phase, Fedora 45 KDE, last look line 9: `code --new-window

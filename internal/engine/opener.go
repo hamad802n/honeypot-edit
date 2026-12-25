@@ -1,9 +1,9 @@
 package engine
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/caught"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/caught"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
 )
 
 // scopeToOpener: the bait was opened by a program that had ended before

@@ -36,7 +36,7 @@ func notifyRecord(name string, last bool) []byte {
 	return b
 }
 
-// Only changes to ABA's two tasks wake the look; the rest of the folder's
+// Only changes to Decoyline's two tasks wake the look; the rest of the folder's
 // goings-on don't.
 func TestWatchHearsOnlyABAsTasks(t *testing.T) {
 	other := append(notifyRecord(`Microsoft\Windows\UpdateOrchestrator\Schedule Scan`, false), notifyRecord("OneDrive Reporting Task", true)...)

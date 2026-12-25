@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 const (
@@ -75,13 +75,13 @@ func InjectedCode(pid uint32) (detail string, found bool) {
 	until := time.Now().Add(injectWalkFor)
 	for i, addr := 0, uintptr(0); ; i++ {
 		if i >= injectRegions {
-			return ManyPieces + " that ABA couldn't look through it all: code could be hiding in it", true
+			return ManyPieces + " that Decoyline couldn't look through it all: code could be hiding in it", true
 		}
 		if i&1023 == 0 && time.Now().After(until) {
 			if i >= injectManyRegions {
-				return fmt.Sprintf(ManyPieces+" (over %d) that ABA couldn't look through it all in time: code could be hiding in it", i/1000*1000), true
+				return fmt.Sprintf(ManyPieces+" (over %d) that Decoyline couldn't look through it all in time: code could be hiding in it", i/1000*1000), true
 			}
-			return "ABA ran out of time looking through its memory for code that isn't from a file", false
+			return "Decoyline ran out of time looking through its memory for code that isn't from a file", false
 		}
 		if err := windows.VirtualQueryEx(h, addr, &mbi, unsafe.Sizeof(mbi)); err != nil {
 			break

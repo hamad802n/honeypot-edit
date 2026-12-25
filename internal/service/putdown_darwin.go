@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/classify"
+	"decoyline/internal/procinfo"
 )
 
 // scriptBehindGone is the script host that ran a reader that had already

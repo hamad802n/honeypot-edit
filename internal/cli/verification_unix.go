@@ -5,7 +5,7 @@ package cli
 import (
 	"os"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 func automaticReady(who config.UserInfo, target string) bool {

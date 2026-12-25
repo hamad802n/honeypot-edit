@@ -152,7 +152,7 @@ func TestInsideRoot(t *testing.T) {
 	}
 }
 
-// What the person is told, per kind: plain words, "Fix it" only where ABA
+// What the person is told, per kind: plain words, "Fix it" only where Decoyline
 // can, Microsoft's download where reinstalling is the answer, and the
 // technical detail kept (not the headline).
 func TestRuntimeMessageChoice(t *testing.T) {

@@ -77,7 +77,7 @@ func holder(t *testing.T, own, target string) int {
 	}
 }
 
-// Live (root, privileged container): a program run, from ABA's own view, from
+// Live (root, privileged container): a program run, from Decoyline's own view, from
 // a file of its own opened through a view of its own where it sits at a
 // package program's name, then deleted, is not named by that name.
 func TestDeletedRunThroughAnotherViewLive(t *testing.T) {
@@ -95,7 +95,7 @@ func TestDeletedRunThroughAnotherViewLive(t *testing.T) {
 	os.Remove(own)
 	pid := uint32(r.Process.Pid)
 	if !sameView(pid) {
-		t.Skip("not run in ABA's own view")
+		t.Skip("not run in Decoyline's own view")
 	}
 	got, err := ImagePath(pid)
 	if err != nil {
@@ -181,7 +181,7 @@ func TestDeletedWithALinkAtItsNameLive(t *testing.T) {
 }
 
 // Live (root): honest, a program in a root folder upgraded by its package
-// while it runs keeps its name in ABA's own view.
+// while it runs keeps its name in Decoyline's own view.
 func TestUpgradedProgramInARootFolderLive(t *testing.T) {
 	if os.Getuid() != 0 {
 		t.Skip("needs root (container only)")
@@ -199,7 +199,7 @@ func TestUpgradedProgramInARootFolderLive(t *testing.T) {
 	}
 	defer func() { c.Process.Kill(); c.Wait() }()
 	pid := uint32(c.Process.Pid)
-	recordStart(t, pid) // (as ABA's record of starts does)
+	recordStart(t, pid) // (as Decoyline's record of starts does)
 	time.Sleep(100 * time.Millisecond)
 	os.Remove(p)
 	os.WriteFile(p, b, 0o755)
@@ -213,7 +213,7 @@ func TestUpgradedProgramInARootFolderLive(t *testing.T) {
 	}
 }
 
-// recordStart stands in for ABA's record of process starts: what pid ran
+// recordStart stands in for Decoyline's record of process starts: what pid ran
 // the moment it started (LookExec), for the test's length.
 func recordStart(t *testing.T, pid uint32) {
 	t.Helper()
@@ -228,7 +228,7 @@ func recordStart(t *testing.T, pid uint32) {
 
 // Live (root, privileged container; re-check 3's N2): a root-owned program
 // held through a view of its own where it sits at another package's name
-// (/usr/bin/yes), deleted by an update, then run from ABA's own view: it was
+// (/usr/bin/yes), deleted by an update, then run from Decoyline's own view: it was
 // never at that name, so it isn't named by it, with or without a record.
 func TestRootProgramHeldUnderAnotherNameUntilUpdatedLive(t *testing.T) {
 	if os.Getuid() != 0 {
@@ -263,9 +263,9 @@ func TestRootProgramHeldUnderAnotherNameUntilUpdatedLive(t *testing.T) {
 	defer func() { r.Process.Kill(); r.Wait() }()
 	pid := uint32(r.Process.Pid)
 	if !sameView(pid) {
-		t.Skip("not run in ABA's own view")
+		t.Skip("not run in Decoyline's own view")
 	}
-	// Re-check 4: nor when ABA notes running programs at their name (its
+	// Re-check 4: nor when Decoyline notes running programs at their name (its
 	// service starting, or a late look).
 	NoteRunningAtName()
 	NoteAtName(pid)
@@ -287,7 +287,7 @@ func TestRootProgramHeldUnderAnotherNameUntilUpdatedLive(t *testing.T) {
 }
 
 // mapFilesReadable skips where this test can't look at the files a process
-// has loaded the way ABA does (map_files: ABA's service has every capability;
+// has loaded the way Decoyline does (map_files: Decoyline's service has every capability;
 // a container may not).
 func mapFilesReadable(t *testing.T) {
 	t.Helper()

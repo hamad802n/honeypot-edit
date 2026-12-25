@@ -3,8 +3,8 @@ package service
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/update"
+	"decoyline/internal/config"
+	"decoyline/internal/update"
 )
 
 func TestSettingsAtUpdateHandover(t *testing.T) {

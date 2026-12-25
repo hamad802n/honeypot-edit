@@ -3,7 +3,7 @@ package baits
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // asPersonHome: nothing to do on Windows (see personhome_unix_test.go).

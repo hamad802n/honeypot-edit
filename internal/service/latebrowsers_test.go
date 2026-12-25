@@ -4,11 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
 )
 
-// A browser installed after ABA gets its fake profile at a later check;
+// A browser installed after Decoyline gets its fake profile at a later check;
 // one you didn't want (present but not chosen, or chosen and removed) never
 // comes back; a check with nothing new changes nothing.
 func TestBrowserInstalledAfterSetup(t *testing.T) {

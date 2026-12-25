@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// `sudo aba install` after a newer package ran ABA's installed copy and set
+// `sudo aba install` after a newer package ran Decoyline's installed copy and set
 // the older version up again (Linux night 2026-12-10, Ubuntu and Fedora).
 // The installed copy hands over to the package's program only when that one
 // is newer, root's alone, and the one running is the installed copy.

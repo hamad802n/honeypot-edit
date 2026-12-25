@@ -1,9 +1,9 @@
 package cli
 
-// `aba install` after a newer .deb or .rpm went in over a set-up ABA.
+// `aba install` after a newer .deb or .rpm went in over a set-up Decoyline.
 //
-// The package puts its program at /usr/bin/aba; once ABA is set up, the
-// `aba` an administrator's PATH finds first is ABA's own copy
+// The package puts its program at /usr/bin/aba; once Decoyline is set up, the
+// `aba` an administrator's PATH finds first is Decoyline's own copy
 // (/usr/local/bin and /usr/local/sbin link to the program folder: sudo's
 // PATH lists them before /usr/bin). So `sudo aba install` after
 // `apt install ./newer.deb` or `dnf install ./newer.rpm` ran the older,
@@ -23,14 +23,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/update"
+	"decoyline/internal/paths"
+	"decoyline/internal/update"
 )
 
 // packagedCLI is where the .deb and .rpm put the program.
 var packagedCLI = "/usr/bin/aba"
 
-// versionLine: what `aba --version` prints ("A Better Antivirus v0.14.84").
+// versionLine: what `aba --version` prints ("Decoyline v0.14.84").
 var versionLine = regexp.MustCompile(`\bv\d+\.\d+\.\d+(?:-beta\.\d+)?\b`)
 
 // packagedVersion asks the program at p for its version ("" if it can't say).
@@ -52,7 +52,7 @@ var rootsAlone = func(fi os.FileInfo) bool {
 }
 
 // handoverTo is the package's program to run `install` with instead of
-// self ("" for none): self is ABA's installed copy (in installDir), and the
+// self ("" for none): self is Decoyline's installed copy (in installDir), and the
 // package's program is root's alone and a newer release than version.
 func handoverTo(self, installDir, pkg, version string) string {
 	if r, err := filepath.EvalSymlinks(self); err == nil {
@@ -85,6 +85,6 @@ func handOver(version string) {
 	if pkg == "" {
 		return
 	}
-	fmt.Println("The package put a newer A Better Antivirus in " + filepath.Dir(pkg) + ": setting that one up.")
+	fmt.Println("The package put a newer Decoyline in " + filepath.Dir(pkg) + ": setting that one up.")
 	syscall.Exec(pkg, append([]string{pkg}, os.Args[1:]...), os.Environ())
 }

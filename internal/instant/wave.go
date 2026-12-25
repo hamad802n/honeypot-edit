@@ -3,18 +3,18 @@ package instant
 // How a guard handles a wave of bait opens (kept apart from the Windows
 // calls, so its tests run anywhere).
 //
-// Round 6 on the emulated PC (2026-12-09): ABA's own 5-minute health check
+// Round 6 on the emulated PC (2026-12-09): Decoyline's own 5-minute health check
 // looks at every bait's tripwire, and each look broke that bait's guard.
 // Every guard then did the full job: two lists of every thread on the PC
 // (finding who's paused), a question to Windows about who has the file
 // open, another list for a known suspect, and a turn behind every other
 // guard to let go and list the threads twice more. On a busy PC each list
-// took longer, the turns queued behind each other, and the opener (ABA's
+// took longer, the turns queued behind each other, and the opener (Decoyline's
 // own health check, which the main loop waits for) was held 1 s, then 44 s.
 // A search indexer, a backup or an antivirus walking the baits gets the
 // same treatment. So:
 //
-//   - ABA's own looks are announced (Watcher.Own) and let go at once.
+//   - Decoyline's own looks are announced (Watcher.Own) and let go at once.
 //   - A reader already judged harmless in full (same process, same start)
 //     is passed after one look at who's paused: Pass.
 //   - When the guards' own answers come slowly, they stop asking: every
@@ -29,10 +29,10 @@ package instant
 // open go before its look has answered.
 //
 // Security review 2026-12-14 (U01): any program can make the PC look slow
-// without running one huge process: by keeping every core busy, so ABA
+// without running one huge process: by keeping every core busy, so Decoyline
 // waits for its turn to run, or by spreading threads over many processes.
-// So only ABA's own work counts (Look): an answer that was slow because
-// ABA got little of the processor while it waited (Work far below Took:
+// So only Decoyline's own work counts (Look): an answer that was slow because
+// Decoyline got little of the processor while it waited (Work far below Took:
 // starved), or because the PC as a whole runs more threads than any PC
 // needs (crowdThreads), never sheds: the guards go on holding and judging
 // every open (the hold cap still lets each go in time), and the programs
@@ -99,9 +99,9 @@ const (
 	// desktop runs 2,000-6,000) makes the list slow for everyone; a slow
 	// answer then isn't taken for a slow PC either.
 	crowdThreads = 30000
-	// starvedPart: a slow answer during which ABA itself ran for less than
+	// starvedPart: a slow answer during which Decoyline itself ran for less than
 	// this part of the time is a PC whose processor something else keeps
-	// busy, not ABA's look being slow: it doesn't count.
+	// busy, not Decoyline's look being slow: it doesn't count.
 	starvedPart = 3
 	// repeatWindow: a program among the busiest at two sheds within this
 	// long is named (Repeat).
@@ -110,7 +110,7 @@ const (
 )
 
 // Look is how one look at who's paused went: how long it took (Took), how
-// much of that ABA itself spent running (Work: zero when not measured, then
+// much of that Decoyline itself spent running (Work: zero when not measured, then
 // all of it counts), a program running more than stormThreads threads
 // (Storm), how many threads the PC ran in all (Threads: zero when not
 // known), and the programs busiest on the processor meanwhile (Busy, most
@@ -134,10 +134,10 @@ type Slowness int
 
 const (
 	NotSlow  Slowness = iota // under slowAnswer
-	Counted                  // ABA's own look was slow: counts towards shedding
+	Counted                  // Decoyline's own look was slow: counts towards shedding
 	Storming                 // one program's threads (Storm): named, not counted
 	Crowded                  // the PC runs more threads than any needs: not counted
-	Starved                  // ABA hardly ran while it waited: not counted
+	Starved                  // Decoyline hardly ran while it waited: not counted
 )
 
 // ShedEvent is a shed beginning (Wave.OnShed): the look that started it,
@@ -258,7 +258,7 @@ func (v *Wave) AnswerBy(d time.Duration, storm Storm) (storming bool) {
 }
 
 // AnswerLook records one look at who's paused (see Look and Slowness), and
-// what it was taken for. Only a slow look of ABA's own (Counted) counts
+// what it was taken for. Only a slow look of Decoyline's own (Counted) counts
 // towards shedding.
 func (v *Wave) AnswerLook(l Look) Slowness {
 	k, _ := v.answerLook(l)
@@ -299,7 +299,7 @@ func (v *Wave) answerLook(l Look) (Slowness, bool) {
 	if l.Work > 0 && l.Work*starvedPart < l.Took {
 		defer v.mu.Unlock()
 		if v.sayOnce(Starved, now) {
-			v.logf("instant: finding who opened a bait took %d ms, but ABA itself ran for only %d ms of it: other programs kept the processor busy (busiest: %s); not taken for a slow PC, bait opens are still held and judged in full",
+			v.logf("instant: finding who opened a bait took %d ms, but Decoyline itself ran for only %d ms of it: other programs kept the processor busy (busiest: %s); not taken for a slow PC, bait opens are still held and judged in full",
 				l.Took.Milliseconds(), l.Work.Milliseconds(), busyWords(l.Busy))
 		}
 		return Starved, false
@@ -316,7 +316,7 @@ func (v *Wave) answerLook(l Look) (Slowness, bool) {
 		v.shedUntil, v.shed, v.shedAt = now.Add(shedFor), 0, now
 		v.slow = nil
 		ev = &ShedEvent{At: now, For: shedFor, Look: l, Repeat: v.repeats(now, l.Busy)}
-		v.logf("instant: finding who opened a bait took %d ms (ABA's own work: %d ms; Windows is slow to answer): letting bait opens go at once for %d s; the event log still reports every read, and judges it at once (busiest: %s)",
+		v.logf("instant: finding who opened a bait took %d ms (Decoyline's own work: %d ms; Windows is slow to answer): letting bait opens go at once for %d s; the event log still reports every read, and judges it at once (busiest: %s)",
 			l.Took.Milliseconds(), l.Work.Milliseconds(), int(shedFor/time.Second), busyWords(l.Busy))
 		if len(ev.Repeat) > 0 {
 			v.logf("instant: %s was among the busiest programs at an earlier time the guards let opens go too", busyWords(ev.Repeat))
@@ -421,7 +421,7 @@ func (v *Wave) Mode() Mode {
 
 // Passable reports whether the readers paused in an open (paused: their
 // threads that began waiting at the open) may all pass: every one judged
-// harmless lately, or ABA itself. Nobody paused isn't passable (the full
+// harmless lately, or Decoyline itself. Nobody paused isn't passable (the full
 // job looks back for a guard that woke late).
 func (v *Wave) Passable(paused []Reader, self uint32) bool {
 	if len(paused) == 0 {
@@ -446,7 +446,7 @@ type Done struct {
 	// open, a known suspect, or the harmless reader passed).
 	PIDs []uint32
 	Mode Mode
-	// How it ended: "judged" (found who woke), "passed", "shed", "ABA
+	// How it ended: "judged" (found who woke), "passed", "shed", "Decoyline
 	// itself", "ghost", "suspect", "all woke", "nobody woke", "capped",
 	// "look", "no turn".
 	How string

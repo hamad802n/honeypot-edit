@@ -31,7 +31,7 @@ func upgradedLive(t *testing.T, p string) (uint32, func()) {
 	}
 	t.Cleanup(func() { c.Process.Kill(); c.Wait() })
 	time.Sleep(100 * time.Millisecond)
-	SetExecRecord(nil) // (no on-time look: running before ABA's service started)
+	SetExecRecord(nil) // (no on-time look: running before Decoyline's service started)
 	forgetAtNames()
 	t.Cleanup(forgetAtNames)
 	return uint32(c.Process.Pid), func() {
@@ -44,29 +44,29 @@ func upgradedLive(t *testing.T, p string) (uint32, func()) {
 	}
 }
 
-// Re-check 4: a program already running when ABA's service starts (after an
-// ABA update or a restart of the service, everything is), then replaced by
-// a routine update while it runs, keeps its name: ABA noted it at its name
+// Re-check 4: a program already running when Decoyline's service starts (after an
+// Decoyline update or a restart of the service, everything is), then replaced by
+// a routine update while it runs, keeps its name: Decoyline noted it at its name
 // when it started looking.
 func TestRunningBeforeABAThenUpgradedLive(t *testing.T) {
 	p := "/usr/local/bin/aba-test-before"
 	pid, upgrade := upgradedLive(t, p)
-	NoteRunningAtName() // ABA's service starts
+	NoteRunningAtName() // Decoyline's service starts
 	upgrade()
 	if got, _ := ImagePath(pid); got != p {
 		t.Fatalf("named %q after a routine update, want %q", got, p)
 	}
-	// ABA's service restarted only after the update: the program already
+	// Decoyline's service restarted only after the update: the program already
 	// runs a deleted file when the new run looks, so nothing is noted and
 	// it has no pass (as before this round).
 	forgetAtNames()
 	NoteRunningAtName()
 	if got, _ := ImagePath(pid); got == p {
-		t.Fatalf("named %s: already replaced when ABA looked", got)
+		t.Fatalf("named %s: already replaced when Decoyline looked", got)
 	}
 }
 
-// The same with ABA's service restarted before the update.
+// The same with Decoyline's service restarted before the update.
 func TestRunningAcrossAServiceRestartThenUpgradedLive(t *testing.T) {
 	p := "/usr/local/bin/aba-test-restart"
 	pid, upgrade := upgradedLive(t, p)
@@ -79,7 +79,7 @@ func TestRunningAcrossAServiceRestartThenUpgradedLive(t *testing.T) {
 	}
 }
 
-// Swapped before ABA starts: nothing.
+// Swapped before Decoyline starts: nothing.
 func TestReplacedBeforeABAStartsLive(t *testing.T) {
 	p := "/usr/local/bin/aba-test-swapped"
 	pid, upgrade := upgradedLive(t, p)
@@ -87,13 +87,13 @@ func TestReplacedBeforeABAStartsLive(t *testing.T) {
 	NoteRunningAtName()
 	NoteAtName(pid) // (a late look the same)
 	if got, _ := ImagePath(pid); got == p {
-		t.Fatalf("named %s: it was already replaced when ABA looked", got)
+		t.Fatalf("named %s: it was already replaced when Decoyline looked", got)
 	}
 }
 
-// Final Linux run, line 10: what was noted before a restart of ABA's
+// Final Linux run, line 10: what was noted before a restart of Decoyline's
 // service (kept in its data folder, netrec's keep.go) is taken back after
-// it, so a program replaced by an update while it ran, then an ABA
+// it, so a program replaced by an update while it ran, then an Decoyline
 // restart, keeps its package's name.
 func TestKeptAcrossARestartThenUpgradedLive(t *testing.T) {
 	p := "/usr/local/bin/aba-test-kept"
@@ -155,7 +155,7 @@ func TestKeptOwnFileDeletedGetsNoPassLive(t *testing.T) {
 }
 
 // A root file swapped at a package's name by something that isn't a routine
-// update (the running copy replaced before ABA ever saw it there): nothing
+// update (the running copy replaced before Decoyline ever saw it there): nothing
 // kept names it, so no pass, restart or not.
 func TestSwappedBeforeABASawItKeepsNothingLive(t *testing.T) {
 	p := "/usr/local/bin/aba-test-swapped-kept"

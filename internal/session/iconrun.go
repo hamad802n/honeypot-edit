@@ -4,7 +4,7 @@ import "strings"
 
 // How the icon (aba-app --tray) ends, for the service that started it.
 const (
-	// IconExitLeft: it went on purpose (hidden, switched off, ABA removed
+	// IconExitLeft: it went on purpose (hidden, switched off, Decoyline removed
 	// or updated). Not started again.
 	IconExitLeft = 0
 	// IconExitThere: another icon runs for this person already. Tried again
@@ -22,7 +22,7 @@ const (
 	IconExitThereOld = 3
 )
 
-// IconRun is ABA's icon as the service started it (LaunchIcon): the
+// IconRun is Decoyline's icon as the service started it (LaunchIcon): the
 // service starts one that died again (internal/service tray.go).
 type IconRun struct {
 	ended func() (bool, int)
@@ -40,7 +40,7 @@ func (r *IconRun) Close() {
 	}
 }
 
-// isIconLine reports whether a command line is ABA's icon's (app --tray).
+// isIconLine reports whether a command line is Decoyline's icon's (app --tray).
 func isIconLine(cl string) bool {
 	f := strings.Fields(cl)
 	if len(f) < 2 {

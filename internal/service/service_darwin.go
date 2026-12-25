@@ -36,21 +36,21 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/eswatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/engine"
+	"decoyline/internal/eswatch"
+	"decoyline/internal/netguard"
+	"decoyline/internal/netrec"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/recorder"
+	"decoyline/internal/session"
+	"decoyline/internal/svcctl"
 )
 
 // Run runs the service: under launchd, or in the foreground when console is
@@ -283,8 +283,8 @@ func (s *server) startWatching(ctx context.Context) {
 				if !told && time.Since(blind) > 2*time.Minute {
 					told = true
 					go s.safe("access alert", func() {
-						s.eng.SystemAlert(alerts.KindAuditDisabled, config.TierCritical, "ABA can't see the baits: Full Disk Access is off",
-							"macOS isn't letting ABA watch files, so nothing that opens a bait is noticed. It happens after an update while ABA isn't signed by a registered developer yet (macOS takes the new version for another program), or when the switch was turned off. Open System Settings > Privacy & Security > Full Disk Access and switch on \""+paths.ServiceDisplayName+"\" (if it's on already, switch it off and on again). `sudo aba doctor --fix` opens the page.", nil)
+						s.eng.SystemAlert(alerts.KindAuditDisabled, config.TierCritical, "Decoyline can't see the baits: Full Disk Access is off",
+							"macOS isn't letting Decoyline watch files, so nothing that opens a bait is noticed. It happens after an update while Decoyline isn't signed by a registered developer yet (macOS takes the new version for another program), or when the switch was turned off. Open System Settings > Privacy & Security > Full Disk Access and switch on \""+paths.ServiceDisplayName+"\" (if it's on already, switch it off and on again). `sudo aba doctor --fix` opens the page.", nil)
 					})
 				}
 			} else if now {
@@ -329,11 +329,11 @@ func (s *server) detectionHealth(startup bool, add func(name string, ok bool, de
 		detail := "on, through Apple's eslogger: whoever opens a bait is frozen a moment later"
 		if n, last := s.es.DroppedSince(); n > 0 {
 			// (Under a heavy load macOS drops events rather than wait: aba doctor says so.)
-			detail += fmt.Sprintf("; macOS dropped %d event(s) since ABA started, the last at %s: what ran in those moments may be unseen", n, last.Format("Jan 2 15:04"))
+			detail += fmt.Sprintf("; macOS dropped %d event(s) since Decoyline started, the last at %s: what ran in those moments may be unseen", n, last.Format("Jan 2 15:04"))
 		}
 		if n, lost, last := s.es.MissedSince(); n > 0 {
-			// (eslogger fell so far behind that ABA swapped it before it caught up.)
-			detail += fmt.Sprintf("; eslogger missed about %s of events in %d swap(s) since ABA started, the last at %s: what ran in those moments may be unseen", lost.Round(time.Second), n, last.Format("Jan 2 15:04"))
+			// (eslogger fell so far behind that Decoyline swapped it before it caught up.)
+			detail += fmt.Sprintf("; eslogger missed about %s of events in %d swap(s) since Decoyline started, the last at %s: what ran in those moments may be unseen", lost.Round(time.Second), n, last.Format("Jan 2 15:04"))
 		}
 		words, bad := s.blindWords()
 		if words != "" {
@@ -342,13 +342,13 @@ func (s *server) detectionHealth(startup bool, add func(name string, ok bool, de
 		add("Watching baits", !bad, detail)
 	case errors.Is(err, eswatch.ErrNoAccess) || !eswatch.HasFullDiskAccess():
 		s.es.Retry()
-		add("Watching baits", false, "macOS hasn't given ABA Full Disk Access: switch on \""+paths.ServiceDisplayName+"\" in System Settings > Privacy & Security > Full Disk Access")
+		add("Watching baits", false, "macOS hasn't given Decoyline Full Disk Access: switch on \""+paths.ServiceDisplayName+"\" in System Settings > Privacy & Security > Full Disk Access")
 	case errors.As(err, new(*eswatch.StuckError)):
 		// (Mac look 3 on 4i: the watch was dead for 15 minutes while this
 		// said "on".)
-		add("Watching baits", false, "the bait watch is down: "+err.Error()+", so a program that opens a bait isn't noticed. If it doesn't recover, ABA's service restarts itself")
+		add("Watching baits", false, "the bait watch is down: "+err.Error()+", so a program that opens a bait isn't noticed. If it doesn't recover, Decoyline's service restarts itself")
 	case err != nil:
-		add("Watching baits", false, "the bait watch is down: Apple's eslogger stopped ("+err.Error()+"), and ABA is starting it again. Until it's back, a program that opens a bait isn't noticed")
+		add("Watching baits", false, "the bait watch is down: Apple's eslogger stopped ("+err.Error()+"), and Decoyline is starting it again. Until it's back, a program that opens a bait isn't noticed")
 	default:
 		add("Watching baits", false, "the bait watch is starting (Apple's eslogger): a bait opened this moment isn't noticed yet")
 	}
@@ -482,7 +482,7 @@ func (s *server) onEvent(ev eswatch.Event) {
 		}
 	} else if known, why := s.lateKnown(pid, created, exited, image, ev.Path); known {
 		// (Ended before its word came, and known for what it is: its read is
-		// its own, judged by what ABA saw of it while it ran: never put down
+		// its own, judged by what Decoyline saw of it while it ran: never put down
 		// to what started it. latereader.go.)
 		s.log.Printf("bait %s was opened by %s (pid %d), which had already exited: judged as itself (%s)", ev.Path, image, pid, why)
 	} else if p, img, ct := scriptBehindGone(pid); p != 0 {
@@ -543,13 +543,13 @@ func (s *server) onEvent(ev eswatch.Event) {
 		// watch is partly blind meanwhile.
 		s.openLine(filepath.Base(image), fmt.Sprintf("too many bait opens at once: dropped one by pid %d (%s)", pid, image))
 		go s.safe("dropped bait opens", func() {
-			s.blindPulse(ev.At, "too many bait opens at once for ABA to judge", floodProducers(s.es.Producers()))
+			s.blindPulse(ev.At, "too many bait opens at once for Decoyline to judge", floodProducers(s.es.Producers()))
 		})
 	}
 }
 
 // lateKnown: the reader pid had ended by the time its event came (exited:
-// readerStart), and ABA knows it for what it is (engine.KnownReader).
+// readerStart), and Decoyline knows it for what it is (engine.KnownReader).
 func (s *server) lateKnown(pid uint32, created int64, exited bool, image, path string) (bool, string) {
 	if !exited || created == 0 || s.eng == nil {
 		return false, ""
@@ -705,15 +705,15 @@ func (s *server) mayPlantWaiting() bool { return eswatch.HasFullDiskAccess() }
 
 // waitingHealth is the "Baits waiting" check's verdict and why: not OK while
 // the service hasn't got Full Disk Access (the person can switch it on).
-// waitingState: what's behind it here is a permission ABA can't work
+// waitingState: what's behind it here is a permission Decoyline can't work
 // without (Full Disk Access), not a choice: nothing to say "I know" about.
 func waitingState(bool) string { return "" }
 
 func (s *server) waitingHealth(*config.Config, *config.State) (bool, string) {
 	if s.mayPlantWaiting() {
-		return true, "macOS still doesn't let ABA make their folders, even with Full Disk Access. ABA tries again every 5 minutes"
+		return true, "macOS still doesn't let Decoyline make their folders, even with Full Disk Access. Decoyline tries again every 5 minutes"
 	}
-	return false, "macOS didn't let setup make their folders. ABA plants them by itself once it has Full Disk Access"
+	return false, "macOS didn't let setup make their folders. Decoyline plants them by itself once it has Full Disk Access"
 }
 
 // floodProducers hands eslogger's producers to the engine.

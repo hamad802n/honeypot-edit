@@ -24,20 +24,20 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/fanwatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/offwatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
-	"github.com/vulnix0x4/a-better-antivirus/internal/selinux"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/fanwatch"
+	"decoyline/internal/netguard"
+	"decoyline/internal/offwatch"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/recorder"
+	"decoyline/internal/selinux"
+	"decoyline/internal/svcctl"
 )
 
 // Run runs the service: under systemd, or in the foreground when console is
@@ -127,8 +127,8 @@ func Run(console bool) error {
 }
 
 // relabelled gives the program files the label SELinux starts an ordinary
-// service from, if they lost it (an install from before ABA labelled them, a
-// full relabel of the system without ABA's rule), and reports whether the
+// service from, if they lost it (an install from before Decoyline labelled them, a
+// full relabel of the system without Decoyline's rule), and reports whether the
 // service should start again to run under it.
 func relabelled(logf func(string, ...any)) bool {
 	bad := selinux.Mislabelled(paths.InstallDir())
@@ -240,14 +240,14 @@ func (s *server) prepare() {
 		baits.Watch, baits.Watched = w.Watch, w.Watched
 		if !w.Held() {
 			if fanwatch.Denied(w.HoldErr()) {
-				s.log.Printf("the system refused ABA fanotify permission events (%v), so bait opens are reported after the fact, not held. %s", w.HoldErr(), policyHint())
+				s.log.Printf("the system refused Decoyline fanotify permission events (%v), so bait opens are reported after the fact, not held. %s", w.HoldErr(), policyHint())
 			} else {
 				s.log.Printf("this kernel has no fanotify permission events (%v): bait opens are reported after the fact, not held", w.HoldErr())
 			}
 		}
 	}
 	if st, err := fanwatch.NewStores(); err != nil {
-		s.recWhy = "the kernel wouldn't let ABA watch the folders your real data is in (" + err.Error() + ")"
+		s.recWhy = "the kernel wouldn't let Decoyline watch the folders your real data is in (" + err.Error() + ")"
 		s.log.Printf("flight recorder: %v", err)
 	} else {
 		st.OnOpen, st.Logf = s.onStoreOpen, s.log.Printf
@@ -445,13 +445,13 @@ func (s *server) watchStores(stores []baits.Store) (why, gap map[string]string) 
 		for _, d := range st.Dirs() {
 			if err := failed[d]; err != nil {
 				if why[st.ID] == "" {
-					why[st.ID] = "ABA couldn't watch " + d + " (" + err.Error() + ")"
+					why[st.ID] = "Decoyline couldn't watch " + d + " (" + err.Error() + ")"
 				}
 				continue
 			}
 			s.storeDirs[d] = true
 			if prev != nil && !prev[d] && gap[st.ID] == "" {
-				gap[st.ID] = "a new folder of it appeared (" + d + "), which ABA only watches from its next check"
+				gap[st.ID] = "a new folder of it appeared (" + d + "), which Decoyline only watches from its next check"
 			}
 		}
 	}
@@ -485,9 +485,9 @@ func (s *server) onStoreOpen(o fanwatch.StoreOpen) {
 // for a freeze to hold.
 func (s *server) detectionHealth(startup bool, add func(name string, ok bool, detail string, lasting ...string)) {
 	if s.fan == nil {
-		why := fmt.Sprintf("this kernel won't let ABA watch files (%v)", s.fanErr)
+		why := fmt.Sprintf("this kernel won't let Decoyline watch files (%v)", s.fanErr)
 		if fanwatch.Denied(s.fanErr) {
-			why = fmt.Sprintf("the system refused ABA a watch on files (%v)", s.fanErr)
+			why = fmt.Sprintf("the system refused Decoyline a watch on files (%v)", s.fanErr)
 			if h := policyHint(); h != "" {
 				why += ": " + h
 			}
@@ -496,15 +496,15 @@ func (s *server) detectionHealth(startup bool, add func(name string, ok bool, de
 	}
 	// (Otherwise watchHealth says, once the baits have been checked and marked.)
 	if s.othersLimited {
-		add("Looking into programs", false, "ABA runs without the power to look into other programs here, so it can't always tell whether another program has been set up to steer one: it goes by their other signs")
+		add("Looking into programs", false, "Decoyline runs without the power to look into other programs here, so it can't always tell whether another program has been set up to steer one: it goes by their other signs")
 	}
 	if err := procinfo.FreezerStatus(); err != nil {
 		if s.once("freezer|"+err.Error(), 24*time.Hour) {
 			s.log.Printf("freezer: %v", err)
 		}
-		add("Freezer", false, "frozen programs are only stopped, which a program of yours could undo (this system doesn't offer ABA its freezer)", "freezer", "stop-only")
+		add("Freezer", false, "frozen programs are only stopped, which a program of yours could undo (this system doesn't offer Decoyline its freezer)", "freezer", "stop-only")
 	} else {
-		add("Freezer", true, "on, nothing running as you can thaw what ABA freezes")
+		add("Freezer", true, "on, nothing running as you can thaw what Decoyline freezes")
 	}
 }
 
@@ -518,11 +518,11 @@ func (s *server) watchHealth(add func(name string, ok bool, detail string, lasti
 	s.watchMu.Lock()
 	werr := s.watchErr
 	s.watchMu.Unlock()
-	how := "the kernel stops whoever opens one until ABA has looked"
+	how := "the kernel stops whoever opens one until Decoyline has looked"
 	if !s.fan.Held() {
 		how = "this kernel can't stop a program inside its open, so readers are frozen a moment after"
 		if fanwatch.Denied(s.fan.HoldErr()) {
-			how = "the system refused to let ABA stop a program inside its open, so readers are frozen a moment after"
+			how = "the system refused to let Decoyline stop a program inside its open, so readers are frozen a moment after"
 			if h := policyHint(); h != "" {
 				how += " (" + h + ")"
 			}
@@ -638,7 +638,7 @@ func (s *server) queueOpen(ev fanwatch.Event, bait string) {
 	// was still there after: a hold on it says (fanwatch.Handle). One that
 	// had quit (an open that wasn't held, or let go already) may have given
 	// its number to another program: that one's file, start and user are
-	// never taken for the reader's. It's judged by ABA's record of process
+	// never taken for the reader's. It's judged by Decoyline's record of process
 	// starts as of the open, as one that had exited.
 	switch {
 	case ev.Proc != nil && ev.Proc.Alive():
@@ -681,9 +681,9 @@ func (s *server) timedOut(ev fanwatch.Event) (deny bool) {
 //
 // It can happen without ill will: a desktop that starts an app asks systemd
 // to give the new process a group of its own, and that request can arrive
-// just after ABA froze it. Put back, it stays put. A helper of a stealer
+// just after Decoyline froze it. Put back, it stays put. A helper of a stealer
 // would ask again and again, and every time the frozen program runs until
-// ABA looks next. So ABA looks often while it holds anything, and a process
+// Decoyline looks next. So Decoyline looks often while it holds anything, and a process
 // that gets out a third time within a minute is ended: nothing asks three
 // times by accident.
 func (s *server) watchEscapes(ctx context.Context) {
@@ -719,16 +719,16 @@ func (s *server) watchEscapes(ctx context.Context) {
 				pid, img := pid, img
 				go s.safe("escape alert", func() {
 					s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Ended a frozen program that something kept un-freezing",
-						fmt.Sprintf("%s (pid %d), which ABA froze, was moved out of the frozen group three times within a minute by another program, and ran for a moment each time. ABA ended it. Something running as you is helping it: look at what else is frozen with `aba alerts`.", img, pid), nil)
+						fmt.Sprintf("%s (pid %d), which Decoyline froze, was moved out of the frozen group three times within a minute by another program, and ran for a moment each time. Decoyline ended it. Something running as you is helping it: look at what else is frozen with `aba alerts`.", img, pid), nil)
 				})
 				continue
 			}
-			s.log.Printf("pid %d (%s) was moved out of the frozen group by something other than ABA; frozen again", pid, img)
+			s.log.Printf("pid %d (%s) was moved out of the frozen group by something other than Decoyline; frozen again", pid, img)
 			if len(recent) == 1 {
 				pid, img := pid, img
 				go s.safe("escape alert", func() {
 					s.eng.SystemAlert(alerts.KindTamper, config.TierWarn, "A frozen program was briefly un-frozen",
-						fmt.Sprintf("%s (pid %d), which ABA froze, was moved out of the frozen group by another program, through the system's service manager. ABA froze it again within moments. A desktop does this to a program it has just started; a stealer's helper does it on purpose, and if it happens again ABA ends the program.", img, pid), nil)
+						fmt.Sprintf("%s (pid %d), which Decoyline froze, was moved out of the frozen group by another program, through the system's service manager. Decoyline froze it again within moments. A desktop does this to a program it has just started; a stealer's helper does it on purpose, and if it happens again Decoyline ends the program.", img, pid), nil)
 				})
 			}
 		}
@@ -754,7 +754,7 @@ func tellTerminal(pid uint32) {
 		var st unix.Stat_t
 		if unix.Fstat(t, &st) == nil && st.Mode&unix.S_IFMT == unix.S_IFCHR {
 			img, _ := procinfo.ImagePath(pid)
-			msg := fmt.Sprintf("\r\n[A Better Antivirus] %s (pid %d) was frozen: it opened a decoy file that only a password stealer has a reason to open.\r\n"+
+			msg := fmt.Sprintf("\r\n[Decoyline] %s (pid %d) was frozen: it opened a decoy file that only a password stealer has a reason to open.\r\n"+
 				"  What happened:  sudo aba alerts\r\n"+
 				"  It was you:     sudo aba trust <id>     Not sure: sudo aba resume <id>     End it: sudo aba kill <id>\r\n",
 				filepath.Base(img), pid)
@@ -825,7 +825,7 @@ func waitingState(bool) string { return "" }
 
 // waitingHealth: nothing waits here (see mayPlantWaiting).
 func (s *server) waitingHealth(*config.Config, *config.State) (bool, string) {
-	return true, "ABA tries again every 5 minutes"
+	return true, "Decoyline tries again every 5 minutes"
 }
 
 // watchProcessedTo: fanotify's events about baits come as they happen (no

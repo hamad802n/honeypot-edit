@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // A program whose file /proc names isn't the one it started running (see
@@ -54,7 +54,7 @@ func liveScriptHost(t *testing.T, dir string, ready func(pid int) bool, args ...
 	return c.Process.Pid
 }
 
-// withRecord makes rec what ABA's record saw of pid (nil: nothing) for the
+// withRecord makes rec what Decoyline's record saw of pid (nil: nothing) for the
 // test's length.
 func withRecord(t *testing.T, pid int, rec *procinfo.Exec) {
 	procinfo.SetExecRecord(func(p uint32, _ int64) (procinfo.Exec, bool) {
@@ -87,7 +87,7 @@ func TestProgramRepointedLive(t *testing.T) {
 
 func itoaPid(n int) string { return strconv.Itoa(n) }
 
-// Re-check 4: a terminal or shell already running when ABA's service
+// Re-check 4: a terminal or shell already running when Decoyline's service
 // started, then replaced by a routine update, is still vouched for (here:
 // root-only, no package in the container) and named by its name: what it
 // starts touching a bait isn't critical for it.
@@ -110,7 +110,7 @@ func TestUpgradedWithoutAnOnTimeRecordLive(t *testing.T) {
 		return l == p
 	}, p, "30")
 	withRecord(t, pid, nil)
-	procinfo.NoteRunningAtName() // ABA's service starts
+	procinfo.NoteRunningAtName() // Decoyline's service starts
 	os.WriteFile(p+".new", b, 0o755)
 	os.Rename(p+".new", p) // the update
 	traceCache = map[uint32]traced{}

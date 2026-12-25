@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/remotelive"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/remotelive"
 )
 
 // U04 round 4 (9): "It was me" on a program caught on its own whose

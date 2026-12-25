@@ -10,11 +10,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/engine"
+	"decoyline/internal/netrec"
+	"decoyline/internal/procinfo"
 )
 
 // strikePoll is how often the watched programs' connections are looked at
@@ -76,7 +76,7 @@ func (s *server) strikeLoop() {
 		strikes.mu.Unlock()
 	}()
 	var (
-		names    = map[netip.Addr]string{} // the upload places' addresses, as ABA looked them up
+		names    = map[netip.Addr]string{} // the upload places' addresses, as Decoyline looked them up
 		namesMu  sync.Mutex
 		resolved time.Time
 		told     = map[string]bool{} // pid|address: said already

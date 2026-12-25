@@ -98,7 +98,7 @@ func Hold(pid uint32, createTime int64) error {
 // holdLocked puts pid in a frozen job of its own (holdMu held).
 func holdLocked(pid uint32, createTime int64, name string) error {
 	if Protected(pid) {
-		return ErrProtected // (a frozen job of ABA's own would stop ABA for good)
+		return ErrProtected // (a frozen job of Decoyline's own would stop Decoyline for good)
 	}
 	job, err := windows.CreateJobObject(nil, nil)
 	if job == 0 {

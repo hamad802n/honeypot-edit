@@ -5,16 +5,16 @@ import (
 	"os"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"decoyline/internal/session"
 )
 
-// ABA in the taskbar's corner (docs/tray.md): the service starts the icon
+// Decoyline in the taskbar's corner (docs/tray.md): the service starts the icon
 // (aba-app.exe --tray, as the person, without administrator rights) in
-// each session someone signs in to, and, when asked for, ABA's window. No
+// each session someone signs in to, and, when asked for, Decoyline's window. No
 // Run key or scheduled task: the setting is the PC's (an administrator's),
-// it holds for everyone who signs in, and it goes with ABA. The icon
+// it holds for everyone who signs in, and it goes with Decoyline. The icon
 // itself goes when it's switched off (it reads that in the public status),
-// when ABA is removed, and makes way for a newer copy after an update.
+// when Decoyline is removed, and makes way for a newer copy after an update.
 
 // iconFresh is how soon after signing in the window still opens: a service
 // that starts later (an update, a restart) doesn't open it in the middle
@@ -154,7 +154,7 @@ func (k *iconKeeper) ended(l iconLogon, code int, iconOn bool, now time.Time) {
 			if r := k.adopt(l.session); r != nil {
 				k.runs[l], k.since[l], k.adopted[l] = r, now, true
 				delete(k.there, l)
-				k.say("tray: ABA's icon (%d) was running already: watching that one", l.session)
+				k.say("tray: Decoyline's icon (%d) was running already: watching that one", l.session)
 				return
 			}
 		}
@@ -175,9 +175,9 @@ func (k *iconKeeper) ended(l iconLogon, code int, iconOn bool, now time.Time) {
 		}
 		if n < len(iconRevive) {
 			k.again[l] = now.Add(iconRevive[n])
-			k.say("tray: ABA's icon (%d) stopped (%s): started again in %v", l.session, how, iconRevive[n])
+			k.say("tray: Decoyline's icon (%d) stopped (%s): started again in %v", l.session, how, iconRevive[n])
 		} else {
-			k.say("tray: ABA's icon (%d) stopped (%s), %d times in a row: not started again until the next sign-in", l.session, how, n+1)
+			k.say("tray: Decoyline's icon (%d) stopped (%s), %d times in a row: not started again until the next sign-in", l.session, how, n+1)
 		}
 	}
 }
@@ -285,12 +285,12 @@ func (k *iconKeeper) restartIcons() {
 	clear(k.there)
 }
 
-// iconUpdatedLine is what the log says when ABA was updated: the icon starts
+// iconUpdatedLine is what the log says when Decoyline was updated: the icon starts
 // again on the new version only when it's shown (iconOn); a hidden one stays
 // hidden.
 func iconUpdatedLine(iconOn bool) string {
 	if iconOn {
-		return "tray: ABA was updated: its icon starts again on the new version"
+		return "tray: Decoyline was updated: its icon starts again on the new version"
 	}
-	return "tray: ABA was updated (its icon is hidden: it stays hidden)"
+	return "tray: Decoyline was updated (its icon is hidden: it stays hidden)"
 }

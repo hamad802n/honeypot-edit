@@ -5,11 +5,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
 )
 
-// WriteList puts b, one of ABA's lists, at dst: closed to everyone but the
+// WriteList puts b, one of Decoyline's lists, at dst: closed to everyone but the
 // service and administrators before a byte goes in, then put in place in
 // one step, so no copy anyone else can read is ever there, not even for a
 // moment.
@@ -48,13 +48,13 @@ func WriteList(dst string, b []byte) error {
 	return config.AdminOnly(dst)
 }
 
-// listCopies are where installed copies of ABA's lists are: the bait places
+// listCopies are where installed copies of Decoyline's lists are: the bait places
 // here; more lists can be added where they are built in.
 var listCopies = []func() []string{
 	func() []string { return append([]string{baits.PlacesFile()}, baits.PackagedPlaces()...) },
 }
 
-// LockLists closes every installed copy of ABA's lists to all but the
+// LockLists closes every installed copy of Decoyline's lists to all but the
 // service and administrators: an install, an update or a repair leaves them
 // that way, and the service does it again as it starts, so an install from
 // before they were closed gets them closed with its first start. It reports

@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/respond"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/respond"
+	"decoyline/internal/trust"
 )
 
 var errBulkReview = errors.New("review the selected alerts again before approving them")

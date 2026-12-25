@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/alerts"
+	"decoyline/internal/paths"
 )
 
 // The script behind a launcher on macOS and Linux (wl-paste --watch x.sh)

@@ -9,7 +9,7 @@ import (
 	"syscall"
 )
 
-// The programs `aba notify` starts on macOS (osascript's dialog, ABA.app's
+// The programs `aba notify` starts on macOS (osascript's dialog, Decoyline.app's
 // notifier) wait for the person. When the service closes the popup (its
 // alert was answered, a newer one replaced it, the service stops), they
 // must go with it: before, `aba notify` ended on SIGTERM and left its

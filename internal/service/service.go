@@ -21,37 +21,37 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/instant"
-	"github.com/vulnix0x4/a-better-antivirus/internal/logx"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/offwatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trusted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/watchdog"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/engine"
+	"decoyline/internal/hosted"
+	"decoyline/internal/install"
+	"decoyline/internal/instant"
+	"decoyline/internal/logx"
+	"decoyline/internal/netguard"
+	"decoyline/internal/netrec"
+	"decoyline/internal/notify"
+	"decoyline/internal/offwatch"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/recorder"
+	"decoyline/internal/safefile"
+	"decoyline/internal/svcctl"
+	"decoyline/internal/trusted"
+	"decoyline/internal/watchdog"
 )
 
 var Version = "dev"
 
 type server struct {
-	// othersLimited: ABA can't look into every program here (Linux: see
+	// othersLimited: Decoyline can't look into every program here (Linux: see
 	// procinfo.CanReadOthers), checked once at start.
 	othersLimited bool
 
-	// trusted: the short record of touches by programs ABA trusts
+	// trusted: the short record of touches by programs Decoyline trusts
 	// outright (trustedtouches.go).
 	trusted *trusted.Recorder
 
@@ -70,7 +70,7 @@ type server struct {
 	// taken back before its first look (firefoxwallets.go).
 	ffFoundOnce sync.Once
 	// updatedTo: this start is the first of a new version (the one before
-	// ran another): ABA's icon is started again from the new app (iconTick).
+	// ran another): Decoyline's icon is started again from the new app (iconTick).
 	updatedTo bool
 	// linkSaid: who linkCheck last told about (so it's told once a change).
 	linkSaid string
@@ -79,7 +79,7 @@ type server struct {
 	notes  noteSet  // the notifications waiting for an answer (see withdraw.go)
 
 	fast fastWatch // the fast watch on your real data (fastwatch.go)
-	// logDown: the system log ABA watches with (Windows' Event Log, Linux's
+	// logDown: the system log Decoyline watches with (Windows' Event Log, Linux's
 	// audit or journal) was stopped, since when (logdown.go).
 	logDown logDown
 
@@ -166,9 +166,9 @@ func newServer(echo bool) *server {
 	s.eng.SetEnvironLimited(s.othersLimited)
 	if runtime.GOOS == "linux" {
 		if s.othersLimited {
-			s.log.Printf("ABA runs without the power to look into other programs here (CAP_SYS_PTRACE): a program whose settings it can't read is judged by its other signs only")
+			s.log.Printf("Decoyline runs without the power to look into other programs here (CAP_SYS_PTRACE): a program whose settings it can't read is judged by its other signs only")
 		} else {
-			s.log.Printf("ABA can look into every program here")
+			s.log.Printf("Decoyline can look into every program here")
 		}
 	}
 	s.eng.LoadAlert = alerts.Load // (the runs you answered: see the engine's answered.go)
@@ -185,7 +185,7 @@ func newServer(echo bool) *server {
 		s.log.Printf("state lock held %v by %s", d.Round(time.Millisecond), caller)
 	}
 	config.StateRecovered = func(why string) {
-		s.log.Printf("ABA's state file was damaged and has been recovered (%s); the damaged file is kept next to it", why)
+		s.log.Printf("Decoyline's state file was damaged and has been recovered (%s); the damaged file is kept next to it", why)
 	}
 	return s
 }
@@ -240,7 +240,7 @@ func (s *server) reload() error {
 // run is the service itself, until ctx is done. ctl carries what the CLI
 // tells it (see svcctl.Signal); nil when run in the foreground.
 func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
-	s.log.Printf("ABA service %s starting (pid %d)", Version, os.Getpid())
+	s.log.Printf("Decoyline service %s starting (pid %d)", Version, os.Getpid())
 	s.healthSoon = make(chan struct{}, 1)
 	// Before anything reads where the baits are (see places.go).
 	s.placesAtStart()
@@ -260,7 +260,7 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 	// something ended the service (package offwatch).
 	s.safe("stop record", s.offStarted)
 	s.safe("sign of life", func() { offwatch.WriteAlive() })
-	go s.safe("ABA's own stop check (watched)", func() { watchdog.Watch(ctx, s.watchersChanged) })
+	go s.safe("Decoyline's own stop check (watched)", func() { watchdog.Watch(ctx, s.watchersChanged) })
 	config.UpdateState(func(st *config.State) error {
 		s.updatedTo = st.ServiceVersion != "" && st.ServiceVersion != Version
 		noteInstallerUpdate(st, st.ServiceVersion, Version, time.Now())
@@ -284,7 +284,7 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 	// were missed. The service only reports "running" once this is live.
 	// The outside stall watch, if on, ends with the service, before it
 	// stops (after subCancel below: deferred calls run last first): every
-	// update and uninstall stops the service before it touches ABA's files.
+	// update and uninstall stops the service before it touches Decoyline's files.
 	defer s.endStallWatch()
 	subCtx, subCancel := context.WithCancel(ctx)
 	defer subCancel()
@@ -303,7 +303,7 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 	go s.accountLoop(subCtx)
 	s.checkAccounts()
 	s.safe("startup health check", func() { s.healthCheck(true, true) })
-	// ABA's icon in the taskbar's corner, in each session (tray.go), once
+	// Decoyline's icon in the taskbar's corner, in each session (tray.go), once
 	// the status it shows is fresh.
 	go s.iconLoop(subCtx)
 	// Times the service itself didn't get to run, and what did (stall.go).
@@ -315,7 +315,7 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 	// A wallet add-on installed in Firefox: guarded within 30 s
 	// (firefoxwallets.go).
 	go s.safe("firefox wallets", func() { s.watchFirefoxWallets(subCtx.Done()) })
-	// The "ABA isn't running" warning, for installs from before it (or with
+	// The "Decoyline isn't running" warning, for installs from before it (or with
 	// it taken away): see package watchdog.
 	go s.safe("watchdog", func() { s.checkWatchers(true) })
 
@@ -402,21 +402,21 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 			s.checkAccounts()
 			s.safe("health check", func() { s.healthCheck(false, true) })
 			s.safe("starts with the computer", s.offCheck)
-			s.safe("ABA's own stop check", s.watchersCheck)
+			s.safe("Decoyline's own stop check", s.watchersCheck)
 			s.safe("notification buttons", s.linkCheck)
 			s.safe("learning mode", s.dropLearningMode)
 		case <-beat.C:
 			if accountSessionChanged() {
 				s.checkAccounts()
 			}
-			// (ABA's sign of life, and a quick look that its stop check is
+			// (Decoyline's sign of life, and a quick look that its stop check is
 			// still there: see offwatch/alive.go, watchdog.Quick.)
 			s.safe("sign of life", s.signOfLife)
 			s.saveProgress()
 			s.safe("who started what", s.lineageSave) // (only a change: keep.go)
 			s.safe("people's homes", s.homeLinks)     // (only when the accounts changed)
 			s.safe("trusted touches", s.trusted.Flush)
-			// (A program ended from outside ABA, Stop-Process or Task
+			// (A program ended from outside Decoyline, Stop-Process or Task
 			// Manager, leaves its frozen console host: let go within a
 			// minute, not at the next health check, and the status says so.)
 			s.safe("console hosts", func() {
@@ -539,7 +539,7 @@ func (s *server) resumePending() {
 	config.UpdateState(func(st *config.State) error {
 		for _, f := range letGo(st.Pending, st.Frozen, procinfo.Alive) {
 			procinfo.Resume(f.PID)
-			s.log.Printf("let go of %s (pid %d): frozen while ABA was deciding about it when the service stopped", f.Image, f.PID)
+			s.log.Printf("let go of %s (pid %d): frozen while Decoyline was deciding about it when the service stopped", f.Image, f.PID)
 		}
 		st.Pending = nil
 		return nil
@@ -614,7 +614,7 @@ func (s *server) dropReleasedHolds() (running []uint32) {
 	return running
 }
 
-// lookAtBaits starts ABA's own look at the baits (atimeTrip.ownLook), and
+// lookAtBaits starts Decoyline's own look at the baits (atimeTrip.ownLook), and
 // first gives the programs let go since the last one their credit
 // (atimeTrip.released). In that order: the app or the CLI thaws a program
 // itself and only then tells the service, so the program has read on
@@ -814,7 +814,7 @@ func (s *server) PendingTest() *engine.TestRequest {
 func (s *server) ClearTest() { os.Remove(paths.TestFile()) }
 
 // retireLimit: more than one decoy "turning out to be installed" within a day
-// isn't someone setting up their PC, it's something clearing ABA's baits out
+// isn't someone setting up their PC, it's something clearing Decoyline's baits out
 // of its way (running the genuine apps is enough to make that happen).
 const retireLimit = 24 * time.Hour
 
@@ -826,7 +826,7 @@ func (s *server) mayRetire(recent int, id, name string) bool {
 	}
 	if s.once("retire|"+id, retireLimit) {
 		s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Kept a decoy that something tried to get retired: "+name,
-			"A second app in one day looks installed, which would make ABA remove its fake "+name+" data. That's how you'd clear baits out of the way before stealing, so ABA kept this one. If you really installed it, remove the decoy yourself with `aba configure`.", nil)
+			"A second app in one day looks installed, which would make Decoyline remove its fake "+name+" data. That's how you'd clear baits out of the way before stealing, so Decoyline kept this one. If you really installed it, remove the decoy yourself with `aba configure`.", nil)
 	}
 	return false
 }
@@ -1042,7 +1042,7 @@ func (s *server) decideOpenAlone(path string, op detect.Op, at time.Time, pid ui
 		}
 		if why == engine.WhyExited || procinfo.Exited(pid) {
 			// It read the bait and left before it could be looked at: reported
-			// like a reader whose freeze failed (reportUnfrozen), when ABA's
+			// like a reader whose freeze failed (reportUnfrozen), when Decoyline's
 			// record of process starts knows what it was. Otherwise Windows'
 			// own word of the read is all there is (and in the test none came).
 			// (Exited: a reader that quit while its starter still holds its
@@ -1052,7 +1052,7 @@ func (s *server) decideOpenAlone(path string, op detect.Op, at time.Time, pid ui
 			if oa, known := exitedOpener(pid, path, op, at, s.startOrSeen); known {
 				s.reportUnfrozen(oa)
 			} else {
-				s.log.Printf("instant: pid %d had exited and ABA's record of process starts doesn't know it: left to the event log", pid)
+				s.log.Printf("instant: pid %d had exited and Decoyline's record of process starts doesn't know it: left to the event log", pid)
 			}
 		}
 		return false, false
@@ -1101,7 +1101,7 @@ func (s *server) freezeOpener(path string, op detect.Op, at time.Time, pid uint3
 			procinfo.SettleHold(p)
 		}
 		s.eng.Unclaim(pid)
-		s.log.Printf("instant: pid %d had quit and its number was another program's when ABA froze it: let go of %d process(es) at once; judged as a reader that had exited", pid, len(frozen))
+		s.log.Printf("instant: pid %d had quit and its number was another program's when Decoyline froze it: let go of %d process(es) at once; judged as a reader that had exited", pid, len(frozen))
 		s.reportUnfrozen(&detect.Access{PID: pid, Path: path, Op: op, Time: at, Created: ct, Image: img, Exited: true})
 		return false
 	}
@@ -1154,7 +1154,7 @@ func (s *server) cutsCaught() bool {
 
 // exitedOpener is the open of path by pid, which had exited before the
 // instant path could look at it, as the event log's handlers take it: the
-// process it was, from ABA's record of process starts (startOf). known is
+// process it was, from Decoyline's record of process starts (startOf). known is
 // false when the record doesn't know it.
 func exitedOpener(pid uint32, path string, op detect.Op, at time.Time, startOf func(uint32, time.Time) (int64, string)) (oa *detect.Access, known bool) {
 	ct, img := startOf(pid, at)
@@ -1164,7 +1164,7 @@ func exitedOpener(pid uint32, path string, op detect.Op, at time.Time, startOf f
 	return &detect.Access{PID: pid, Path: path, Op: op, Time: at, Created: ct, Image: img}, true
 }
 
-// startOrSeen is pid's start time and program as of at: from ABA's record of
+// startOrSeen is pid's start time and program as of at: from Decoyline's record of
 // process starts, else as the bait's guard read it while it was paused in
 // its open (instant.SeenImage; Windows).
 func (s *server) startOrSeen(pid uint32, at time.Time) (int64, string) {
@@ -1198,7 +1198,7 @@ func (s *server) reportUnfrozen(oa *detect.Access) {
 }
 
 // registerOwn tells the engine that p, just started by the service from
-// ABA's own verified file, is ABA itself while it runs (engine's own.go:
+// Decoyline's own verified file, is Decoyline itself while it runs (engine's own.go:
 // by its process number and start time, never by its file).
 func (s *server) registerOwn(p *os.Process) {
 	if p == nil || s.eng == nil {
@@ -1208,7 +1208,7 @@ func (s *server) registerOwn(p *os.Process) {
 	s.eng.RegisterOwn(pid, s.CreateTime(pid))
 }
 
-// IsSelf reports whether image is a copy of ABA's own executable (see
+// IsSelf reports whether image is a copy of Decoyline's own executable (see
 // isSelf in filesafety_<os>.go). (A path check isn't enough: the CLI may run
 // from Downloads or a build folder.)
 func (s *server) IsSelf(image string) bool { return image != "" && s.isSelf(image) }
@@ -1305,7 +1305,7 @@ func (s *server) checkSoon(d time.Duration) {
 }
 
 // upkeep does the bait upkeep the command line asked for (install.Upkeep):
-// as the service, the one process of ABA's own let go reading a bait
+// as the service, the one process of Decoyline's own let go reading a bait
 // (round 2, 2026-12-14). Each on the configuration as it is now.
 func (s *server) upkeep() {
 	for _, ask := range install.TakeUpkeep() {

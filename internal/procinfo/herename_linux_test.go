@@ -67,7 +67,7 @@ func TestHostPathIn(t *testing.T) {
 	if got := hostPathIn(theirs, []mount{{dev: "0:7", root: "/", point: "/"}}, "/app/bin/borg", &running); got != "" {
 		t.Fatalf("unreachable: got %q", got)
 	}
-	// A process in ABA's own view: the name it gives is the file.
+	// A process in Decoyline's own view: the name it gives is the file.
 	if got := HereName(uint32(os.Getpid()), file); got != file {
 		t.Fatalf("HereName(self) = %q", got)
 	}

@@ -8,9 +8,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // teamOps records what's frozen with a catch (SuspendMore).
@@ -20,7 +20,7 @@ type teamOps struct {
 	more []uint32
 	env  map[uint32][]string // (its environment; none: a few ordinary values)
 	hide map[uint32]bool     // (its environment can't be read)
-	// limited: ABA can't look into every program here (SetEnvironLimited)
+	// limited: Decoyline can't look into every program here (SetEnvironLimited)
 	limited bool
 	put     map[uint32]bool // (code put into it from outside)
 }
@@ -300,7 +300,7 @@ func TestSplitSweepAnEditorsOwnHelper(t *testing.T) {
 	}
 }
 
-// An environment that can't be read is the careful case where ABA reads
+// An environment that can't be read is the careful case where Decoyline reads
 // every ordinary program's (Windows, Linux): the app goes with the catch.
 // On macOS Apple's own apps don't show theirs: left running.
 func TestSplitSweepEnvironmentUnreadable(t *testing.T) {
@@ -312,7 +312,7 @@ func TestSplitSweepEnvironmentUnreadable(t *testing.T) {
 	}
 }
 
-// Where ABA can't look into every program (Linux without the power to:
+// Where Decoyline can't look into every program (Linux without the power to:
 // a container, a locked-down service), an environment it can't read is
 // only unknown: the app is left running unless another sign drives it.
 func TestSplitSweepEnvironmentUnreadableWithoutThePower(t *testing.T) {

@@ -12,7 +12,7 @@ import (
 )
 
 // A thread number from an old list of a frozen program's threads, given
-// since to a thread of ABA's own service (2026-12-10 stall), must never be
+// since to a thread of Decoyline's own service (2026-12-10 stall), must never be
 // suspended by the re-freeze. Here the "frozen program" is another process
 // (a busy child), and the number is one of this process's own threads.
 // (Before openThreadOf, refreeze suspended this thread: the test saw a
@@ -56,7 +56,7 @@ func TestRefreezeNeverSuspendsAReusedThreadNumber(t *testing.T) {
 	}
 }
 
-// Freeze, Suspend and Hold refuse ABA's own process and a helper marked
+// Freeze, Suspend and Hold refuse Decoyline's own process and a helper marked
 // with Protect, which goes on running.
 func TestFreezeRefusesProtected(t *testing.T) {
 	if err := Freeze(uint32(os.Getpid())); !errors.Is(err, ErrProtected) {

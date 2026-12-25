@@ -15,7 +15,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"decoyline/internal/install"
 )
 
 // hasApp: Windows, macOS and Linux have the desktop app (tests switch it).
@@ -71,9 +71,9 @@ func keepApp(ctx context.Context, version string, logf func(string, ...any), ins
 		case errors.Is(err, errNoApp):
 			return
 		case err != nil:
-			logf("app: fetching the ABA app of %s: %v (next try in %v)", version, err, wait)
+			logf("app: fetching the Decoyline app of %s: %v (next try in %v)", version, err, wait)
 		case done:
-			logf("app: installed the ABA app of %s (signature and checksum verified)", version)
+			logf("app: installed the Decoyline app of %s (signature and checksum verified)", version)
 			if installed != nil {
 				installed()
 			}

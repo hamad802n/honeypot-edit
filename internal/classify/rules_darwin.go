@@ -40,9 +40,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // What kind of program a name stands for.
@@ -240,7 +240,7 @@ var protected = set("launchd", "kernel_task", "WindowServer", "loginwindow", "Fi
 	"Spotlight", "WindowManager", "universalaccessd", "talagentd", "ScreenTimeAgent", "lsd")
 
 // ProtectedProcess reports whether image is one of macOS's processes that
-// ABA must never freeze, because the desktop or the system would go down with
+// Decoyline must never freeze, because the desktop or the system would go down with
 // it. The name alone doesn't count: it has to be Apple's own code. (Terminal
 // apps too: freezing one would freeze every shell in it with the stealer.)
 func (c *Classifier) ProtectedProcess(image string) bool {
@@ -351,7 +351,7 @@ type procView struct {
 	Started func(pid uint32) int64 // 0 once it's gone
 	// Began is Started, and for a process that has exited lately, when it
 	// started as the watcher reported it (0: not known). Only for asking
-	// ABA's record of process starts (recorded_unix.go): it never makes a
+	// Decoyline's record of process starts (recorded_unix.go): it never makes a
 	// process that's gone look as if it still ran.
 	Began  func(pid uint32) int64
 	Verify func(path string) provenance.Result
@@ -361,7 +361,7 @@ type procView struct {
 	RootOnly func(path string) bool
 	Environ  func(pid uint32) []string // NAME=value
 	Resolve  func(path string) string  // with its links followed
-	// Recorded: what started pid (created at createTime), from ABA's
+	// Recorded: what started pid (created at createTime), from Decoyline's
 	// record of process starts (see recorded_unix.go).
 	Recorded func(pid uint32, createTime int64) []procinfo.Ancestor
 	// Born is when a file arrived, Siblings the names in a folder (see
@@ -443,9 +443,9 @@ type link struct {
 	terminal string // the terminal its input comes from, if it's one someone types into
 	unheld   string // … or the one it comes from that nobody sits at (see heldTerminals)
 	rc       bool   // the script is a file of commands run before its first prompt (--rcfile)
-	ran      bool   // code is known from the command ABA's record kept: it had exited (recordedCode)
+	ran      bool   // code is known from the command Decoyline's record kept: it had exited (recordedCode)
 	tty      int    // the terminal it's controlled from
-	// rec: it had exited, and this is ABA's record of process starts on
+	// rec: it had exited, and this is Decoyline's record of process starts on
 	// it (exitedLink): its PID then (perhaps someone else's by now) and
 	// when it started. nil for a link that was running.
 	rec *procinfo.Ancestor
@@ -744,7 +744,7 @@ type origin struct {
 	// where it is, something shows it wasn't installed normally (see
 	// installed_unix.go): the programs in it.
 	installed *InstallMark
-	// starter: the culprit had exited, found through ABA's record of
+	// starter: the culprit had exited, found through Decoyline's record of
 	// process starts (see Verdict.ExitedStarter).
 	starter *procinfo.Ancestor
 	// fileStarter: the culprit is a program whose own file nobody vouches
@@ -789,7 +789,7 @@ func trace(image string, pid uint32) origin { return traceKept(image, pid, "") }
 func rejudge(links []link) origin { return judge(links, true) }
 
 // traceKept is trace for a reader that may have exited, with the command
-// line ABA's record kept for it (kept, "" none: see recordedCode).
+// line Decoyline's record kept for it (kept, "" none: see recordedCode).
 func traceKept(image string, pid uint32, kept string) origin {
 	started := view.Started(pid)
 	traceMu.Lock()
@@ -855,7 +855,7 @@ func exitedLink(a procinfo.Ancestor) link {
 	l.kind = kinds[l.name]
 	l.sig = view.Verify(image)
 	l.rootOnly = !l.sig.Valid && view.RootOnly(image)
-	recordedCode(&l, a.CmdLine) // (as ABA's record kept it: see recordedCode)
+	recordedCode(&l, a.CmdLine) // (as Decoyline's record kept it: see recordedCode)
 	return l
 }
 
@@ -888,7 +888,7 @@ func downloaded(p string) bool {
 
 func judge(links []link, gone bool) origin {
 	if len(links) == 0 {
-		return origin{tier: config.TierWarn, reasons: []string{"ABA couldn't see which program this was"}}
+		return origin{tier: config.TierWarn, reasons: []string{"Decoyline couldn't see which program this was"}}
 	}
 	endedTerminalShells(links)
 	me := &links[0]
@@ -1017,12 +1017,12 @@ func judge(links []link, gone bool) origin {
 			o = origin{tier: config.TierInfo, reasons: []string{"installed program", vouchNote(me)}}
 		}
 	case gone && len(links) == 1:
-		o = origin{tier: config.TierWarn, reasons: []string{me.name + " reads whatever it's told to, and it had finished before ABA could see what started it", vouchNote(me)}}
+		o = origin{tier: config.TierWarn, reasons: []string{me.name + " reads whatever it's told to, and it had finished before Decoyline could see what started it", vouchNote(me)}}
 	case typed != nil && me.tty != 0:
 		o = origin{tier: config.TierWarn, sweeps: true, typed: true, session: typed.as(), reasons: []string{
 			me.name + " was run from a terminal (" + typed.name + " on " + typed.terminal + "): fine if you typed that yourself, but a script can read your files the same way", vouchNote(me)}}
 	case me.code == codeHidden || me.code == codeGiven && me.kind == kindInterp:
-		o = origin{tier: config.TierWarn, reasons: []string{me.name + " ran code that isn't in a file ABA can check (an AppleScript or program given on its command line, or a module)", vouchNote(me)}}
+		o = origin{tier: config.TierWarn, reasons: []string{me.name + " ran code that isn't in a file Decoyline can check (an AppleScript or program given on its command line, or a module)", vouchNote(me)}}
 	case req == nil:
 		o = origin{tier: config.TierWarn, reasons: []string{
 			me.name + " was started in the background (by " + by + "), not typed at a terminal: it reads whatever it's told to", vouchNote(me)}}
@@ -1133,7 +1133,7 @@ func Surrogate(image string) bool { return false }
 func hereName(pid uint32, p string) string { return p }
 
 // startedArgs: on macOS what the process shows now (rules_linux.go goes by
-// ABA's record of process starts instead).
+// Decoyline's record of process starts instead).
 func startedArgs(pid uint32) (args []string, cwd string, sure bool) {
 	return view.Args(pid), view.Cwd(pid), true
 }

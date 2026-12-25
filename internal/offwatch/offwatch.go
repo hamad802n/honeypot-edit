@@ -5,24 +5,24 @@ import (
 	"sort"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 const (
 	// grace: a stop shorter than this is a restart (a repair, a moment
 	// between an update's two steps), not worth a word.
 	grace = 90 * time.Second
-	// expectFor: ABA's own stops noted before they promised a time
+	// expectFor: Decoyline's own stops noted before they promised a time
 	// (config.OffExpect.Within) are over well within this.
 	expectFor = 5 * time.Minute
 	// clockSlack: the wall clock and the system's own clock may drift
 	// this far apart over a stop before it counts as the date and time
 	// having been changed.
 	clockSlack = time.Minute
-	// expectBind: ABA notes its own stop right before it stops the service
+	// expectBind: Decoyline notes its own stop right before it stops the service
 	// (svcctl.StopFor), so the stop follows within moments. A note this old
 	// when the service stops was for some other stop: it doesn't cover this
-	// one (a program that had ABA note a stop, and stopped it some other way
+	// one (a program that had Decoyline note a stop, and stopped it some other way
 	// later, is told about).
 	expectBind = 2 * time.Minute
 	// bootSlack: how far two looks at when the computer started may differ
@@ -49,7 +49,7 @@ const (
 	HowDisabled = "disabled"
 	HowRemoved  = "removed"
 	HowPerson   = "person"
-	// HowNotBack: ABA's own restart stopped the service and couldn't start
+	// HowNotBack: Decoyline's own restart stopped the service and couldn't start
 	// it again (told at once, by the restart itself).
 	HowNotBack = "notBack"
 )
@@ -77,7 +77,7 @@ type Now struct {
 	Hung time.Time
 }
 
-// within is how long ABA's own stop e promised to leave it off.
+// within is how long Decoyline's own stop e promised to leave it off.
 func within(e *config.OffExpect) time.Duration {
 	if e.Within > 0 {
 		return e.Within
@@ -88,7 +88,7 @@ func within(e *config.OffExpect) time.Duration {
 	return expectFor
 }
 
-// offFor is how long ABA was off from from (the system's clocks then: c)
+// offFor is how long Decoyline was off from from (the system's clocks then: c)
 // until n: awake time, the computer's sleep left out. sure: the wall clock
 // agrees with the system's own; else the date and time were changed
 // meanwhile, and from and n.At can't be trusted (only "a while" is said).
@@ -116,7 +116,7 @@ func sameBoot(a, b time.Time) bool {
 	return d < bootSlack && d > -bootSlack
 }
 
-// expected: a stop was asked for, by ABA itself lately, or by the person
+// expected: a stop was asked for, by Decoyline itself lately, or by the person
 // (who was told then).
 func expected(w *config.OffWatch, at time.Time) bool {
 	e := w.Expect
@@ -139,8 +139,8 @@ func open(w *config.OffWatch) *config.OffGap {
 // add records g, and says whether to tell about it (claiming the message:
 // whoever sends it marks nothing more). Never more than one message in
 // quietFor (a service ended over and over is one message), except the
-// catch-up when ABA starts again after a stop nobody told (late, once per
-// stop, and each needs ABA to have been off longer than a restart: a stop
+// catch-up when Decoyline starts again after a stop nobody told (late, once per
+// stop, and each needs Decoyline to have been off longer than a restart: a stop
 // right after another told one must not go unsaid).
 func add(w *config.OffWatch, g config.OffGap, n Now) *config.OffGap { return addAs(w, g, n, true) }
 
@@ -178,7 +178,7 @@ func prune(w *config.OffWatch, at time.Time) {
 // and says how its last run ended. A run that neither stopped cleanly nor
 // went down with the computer was ended (killed, or it crashed): that's
 // told, even though the system started it again at once. A clean stop that
-// nothing explains (the person's own, or ABA's own back within its
+// nothing explains (the person's own, or Decoyline's own back within its
 // promise) is told now, whether or not the stop check said anything
 // (something may have taken the check away): it's the one look that can't
 // be skipped. What it returns, if anything, is the message to send.
@@ -207,7 +207,7 @@ func Started(w *config.OffWatch, n Now) *config.OffGap {
 		}
 	case ranBefore && !w.ShutdownKnown && !n.ShutAt.IsZero() && !sameBoot(w.Boot, n.Boot):
 		// This system doesn't say when it's going down, but keeps a
-		// record of it (macOS): ABA stopped (or its last sign of life
+		// record of it (macOS): Decoyline stopped (or its last sign of life
 		// was) well before that shutdown: off, then the computer went
 		// down.
 		tell = offBeforeShutdown(w, n, cleanly)
@@ -229,16 +229,16 @@ func Started(w *config.OffWatch, n Now) *config.OffGap {
 	return tell
 }
 
-// shutSlack: how much earlier than the computer's shutdown ABA must have
-// stopped to have been off before it: a shutdown stops ABA itself a
+// shutSlack: how much earlier than the computer's shutdown Decoyline must have
+// stopped to have been off before it: a shutdown stops Decoyline itself a
 // moment before the record is written, and the record is to the minute.
 const shutSlack = 3 * time.Minute
 
 // offBeforeShutdown: the service stopped cleanly at w.Ended, or else was
 // last seen alive at n.Sign, more than shutSlack before the shutdown that
 // came before this start (n.ShutAt): it was off from then until the
-// computer went down. Never for a shutdown that stopped ABA itself, nor
-// for one before ABA started (an older record), nor for ABA's own stop
+// computer went down. Never for a shutdown that stopped Decoyline itself, nor
+// for one before Decoyline started (an older record), nor for Decoyline's own stop
 // that kept its promise.
 func offBeforeShutdown(w *config.OffWatch, n Now, cleanly bool) *config.OffGap {
 	from, how := w.Ended, HowStopped
@@ -259,7 +259,7 @@ func offBeforeShutdown(w *config.OffWatch, n Now, cleanly bool) *config.OffGap {
 }
 
 // unexplained: a clean stop that left the service off for off (awake time)
-// is neither the person's (`aba stop`, told then) nor ABA's own that ended
+// is neither the person's (`aba stop`, told then) nor Decoyline's own that ended
 // as promised, and is longer than a restart.
 func unexplained(w *config.OffWatch, off time.Duration) bool {
 	if e := w.Expect; e != nil {
@@ -282,8 +282,8 @@ func drop(w *config.OffWatch, g *config.OffGap) {
 }
 
 // Stopped is the service stopping cleanly; shutdown: because the computer
-// is shutting down or restarting. ABA's own note of a stop covers only the
-// stop right after it (expectBind); the person's covers until they start ABA.
+// is shutting down or restarting. Decoyline's own note of a stop covers only the
+// stop right after it (expectBind); the person's covers until they start Decoyline.
 func Stopped(w *config.OffWatch, at time.Time, shutdown bool) {
 	StoppedNow(w, Now{At: at}, shutdown, false)
 }
@@ -305,7 +305,7 @@ func StoppedNow(w *config.OffWatch, n Now, shutdown, known bool) {
 
 // Responding: the service gives signs of life again: a time it was left
 // stuck (HowStuck) ends now (round 7: Home said "not protecting" until the
-// next restart, while ABA was watching again).
+// next restart, while Decoyline was watching again).
 func Responding(w *config.OffWatch, at time.Time) {
 	if g := open(w); g != nil && g.How == HowStuck {
 		g.To = at
@@ -327,7 +327,7 @@ const (
 )
 
 // Check is the stop check (and the running service's health check): it
-// says whether ABA isn't protecting when it should be, and whether to tell
+// says whether Decoyline isn't protecting when it should be, and whether to tell
 // (once per stop). enabled: the service starts with the computer.
 func Check(w *config.OffWatch, n Now, svc Service, enabled bool) *config.OffGap {
 	if w.Since.IsZero() {
@@ -387,7 +387,7 @@ func offFrom(w *config.OffWatch, n Now) time.Time {
 		}
 	}
 	if e := w.Expect; e != nil && e.At.After(from) {
-		from = e.At // ABA stopped it, and left it off for too long
+		from = e.At // Decoyline stopped it, and left it off for too long
 	}
 	return from
 }
@@ -400,7 +400,7 @@ func Due(w *config.OffWatch, n Now) time.Time {
 	}
 	if expected(w, n.At) {
 		if e := w.Expect; e.Why != config.StopByPerson {
-			// ABA's own stop: looked at again once its promise is up.
+			// Decoyline's own stop: looked at again once its promise is up.
 			return e.At.Add(within(e))
 		}
 		return time.Time{}
@@ -409,10 +409,10 @@ func Due(w *config.OffWatch, n Now) time.Time {
 }
 
 // Unwatched is the running service's look at its own watchers (the stop
-// check and the "ABA isn't running" warning): inPlace, as the system lists
+// check and the "Decoyline isn't running" warning): inPlace, as the system lists
 // them. It says whether one went missing in a way only something switching
-// ABA off quietly does: seen in place before on this install, and not
-// during ABA's own update, Setup or repair (which may put them back anew).
+// Decoyline off quietly does: seen in place before on this install, and not
+// during Decoyline's own update, Setup or repair (which may put them back anew).
 // Uninstalling takes the service away first, so it never gets here.
 //
 // Told once per time it goes missing: the service looks every minute, and
@@ -429,7 +429,7 @@ func Unwatched(w *config.OffWatch, at time.Time, inPlace bool) bool {
 	return true
 }
 
-// NotBack is ABA's own restart that stopped the service and couldn't start
+// NotBack is Decoyline's own restart that stopped the service and couldn't start
 // it again: no promise covers it any more, and it's told now, by the
 // restart (the stop check, if it's there, has nothing more to add).
 func NotBack(w *config.OffWatch, n Now) *config.OffGap {
@@ -455,7 +455,7 @@ func Person(w *config.OffWatch, n Now) *config.OffGap {
 	return add(w, config.OffGap{From: n.At, How: HowPerson}, n)
 }
 
-// Expect notes a stop ABA asks for itself (or the person, why), unless the
+// Expect notes a stop Decoyline asks for itself (or the person, why), unless the
 // person's own stop is noted already (an update after `aba stop` keeps it).
 func Expect(w *config.OffWatch, why string, at time.Time) { w.ExpectStop(why, at) }
 

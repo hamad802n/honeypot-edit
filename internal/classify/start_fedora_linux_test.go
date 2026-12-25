@@ -8,15 +8,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // The final test phase on Fedora 45 KDE: "It's mine" on a command a
 // script, `make`, `npm run` or a user timer ran never lasted. Each next
 // run was refused for what Fedora itself sets in every session:
 // SSH_ASKPASS (kde-settings and openssh-askpass), ~/.local/bin and ~/bin
-// before the system's folders on PATH (/etc/skel/.bashrc), or ABA's record
+// before the system's folders on PATH (/etc/skel/.bashrc), or Decoyline's record
 // of process starts having no command line for a cat that ended at once.
 // Those are accepted now; what really differs from the run you answered
 // for still isn't.

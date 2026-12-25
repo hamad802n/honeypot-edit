@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/provenance"
 )
 
 // An administrator's tool is software that has been where only
@@ -58,7 +58,7 @@ func TestFileBornReadsTheFile(t *testing.T) {
 	}
 }
 
-// floorSeen is ABA's record of what it saw run, made up: by signer.
+// floorSeen is Decoyline's record of what it saw run, made up: by signer.
 type floorSeen map[string]time.Time
 
 func (f floorSeen) Unsigned(p string) time.Time { return f.Signed(p, "") }
@@ -71,7 +71,7 @@ func (f floorSeen) Signed(p, signer string) time.Time {
 
 // A signed program (a stolen or bought certificate) copied, as
 // administrator, where only administrators put things, its times set
-// years back: no administrator's pass until ABA has seen a program its
+// years back: no administrator's pass until Decoyline has seen a program its
 // signer signs run there for a day. A signed app that updates itself in
 // place keeps its pass (its signer's time there goes on).
 func TestAdminToolFloor(t *testing.T) {

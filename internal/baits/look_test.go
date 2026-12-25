@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // lookAt (never opening the file: look.go) says what os.Lstat says: the
@@ -45,7 +45,7 @@ func TestLookAtSaysWhatLstatSays(t *testing.T) {
 }
 
 // The Baits screen's replant check (ReplantableShown) decides as the one
-// asked right before ABA writes (Replantable): same file, same answer.
+// asked right before Decoyline writes (Replantable): same file, same answer.
 func TestReplantableShownDecidesAsReplantable(t *testing.T) {
 	dir := t.TempDir()
 	f := filepath.Join(dir, "keepass.kdbx")

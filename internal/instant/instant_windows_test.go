@@ -95,10 +95,10 @@ func TestDeleteAndWriteOpensAreReported(t *testing.T) {
 	}
 }
 
-// ABA reading its own bait (the health check does) must not be blamed on
+// Decoyline reading its own bait (the health check does) must not be blamed on
 // whatever other program happens to wake at that moment. Since the bait-open
-// wave fix, ABA alone paused in an open is let go at once without asking
-// who opened it (Done "ABA itself", no OnOpen): either way, nobody else.
+// wave fix, Decoyline alone paused in an open is let go at once without asking
+// who opened it (Done "Decoyline itself", no OnOpen): either way, nobody else.
 func TestOwnReadIsNotBlamedOnOthers(t *testing.T) {
 	for i := 0; i < 5; i++ {
 		dir := t.TempDir()
@@ -107,7 +107,7 @@ func TestOwnReadIsNotBlamedOnOthers(t *testing.T) {
 		got := make(chan []uint32, 4)
 		w := &Watcher{Self: uint32(os.Getpid()), OnOpen: func(_ string, _ time.Time, _ Intent, pids []uint32) { got <- pids },
 			OnDone: func(d Done) {
-				if d.How == "ABA itself" {
+				if d.How == "Decoyline itself" {
 					got <- nil
 				}
 			}}
@@ -189,7 +189,7 @@ func TestSuspectDecidedBeforeTheRead(t *testing.T) {
 
 // The CI hang taught us an innocent thread can start a long wait at the same
 // moment as the opener (e.g. a runner reading a pipe). Only the opener wakes
-// when ABA lets go, so only it may be reported.
+// when Decoyline lets go, so only it may be reported.
 func TestPinpointsOpenerNotBystander(t *testing.T) {
 	const runs = 10
 	exact := 0
@@ -383,7 +383,7 @@ func TestReleaseTwice(t *testing.T) {
 
 // skewedClock is the real clock, except that every reading after the first
 // is skew later: to a cap started on it, its timer comes skew late, as after
-// a stop of ABA or of the PC.
+// a stop of Decoyline or of the PC.
 type skewedClock struct {
 	realClock
 	skew  time.Duration

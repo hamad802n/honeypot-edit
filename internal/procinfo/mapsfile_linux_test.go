@@ -204,7 +204,7 @@ func TestProgramOnOverlayIsNotChangedLive(t *testing.T) {
 	}
 }
 
-// Where ABA can't read the kernel's handles (an ordinary user): an honest
+// Where Decoyline can't read the kernel's handles (an ordinary user): an honest
 // program is never called changed.
 func TestProgramWithoutRightsToTheHandlesLive(t *testing.T) {
 	cmd := runFrom(t, t.TempDir())

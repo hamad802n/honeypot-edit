@@ -1,5 +1,5 @@
 // Package safefile looks at a file a caught program named (the DLL it ran,
-// a module it loaded) without letting that program steer ABA's service:
+// a module it loaded) without letting that program steer Decoyline's service:
 //
 //   - only a plain path on a local drive: never another computer (a UNC or
 //     WebDAV path would make Windows sign in there as this computer), a
@@ -11,7 +11,7 @@
 //     (a frozen stealer would never let go) is left alone;
 //   - one handle, opened once: what is fingerprinted and checked for a
 //     signature is the file that was opened, whatever happens to the name;
-//   - ABA's own baits are recognised by the file itself (its ID), not its
+//   - Decoyline's own baits are recognised by the file itself (its ID), not its
 //     name, before anything is read: a hard link or another path to a bait
 //     is still a bait.
 //
@@ -25,7 +25,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // Facts is what a look found.
@@ -38,7 +38,7 @@ type Facts struct {
 	Bait      string
 	SHA256    string             // "" when not read (too big, too slow, or Skip)
 	Signature *provenance.Result // nil when not checked
-	// Skip says in words why ABA didn't look at it ("" when it did).
+	// Skip says in words why Decoyline didn't look at it ("" when it did).
 	Skip string
 	// Missing: there's no such file.
 	Missing bool
@@ -97,27 +97,27 @@ type Options struct {
 
 // Words for Facts.Skip.
 const (
-	SkipLink    = "it's reached through a link, so ABA didn't follow it"
-	SkipHeld    = "another program is holding it, so ABA didn't wait for it"
+	SkipLink    = "it's reached through a link, so Decoyline didn't follow it"
+	SkipHeld    = "another program is holding it, so Decoyline didn't wait for it"
 	SkipBig     = "too big to fingerprint"
 	SkipSlow    = "reading it took too long"
-	SkipRemote  = "on another computer (or not a plain file): ABA didn't look at it"
-	SkipNoDrive = "not on a drive letter, so ABA didn't look at it"
-	SkipStream  = "a hidden part (a stream) of another file, so ABA didn't look at it"
-	SkipCloud   = "stored in the cloud, not downloaded, so ABA didn't read it"
-	SkipOldWin  = "ABA can't look at it safely on this version of Windows"
+	SkipRemote  = "on another computer (or not a plain file): Decoyline didn't look at it"
+	SkipNoDrive = "not on a drive letter, so Decoyline didn't look at it"
+	SkipStream  = "a hidden part (a stream) of another file, so Decoyline didn't look at it"
+	SkipCloud   = "stored in the cloud, not downloaded, so Decoyline didn't read it"
+	SkipOldWin  = "Decoyline can't look at it safely on this version of Windows"
 	SkipNotFile = "not a plain file"
-	SkipFailed  = "ABA couldn't open it"
+	SkipFailed  = "Decoyline couldn't open it"
 	SkipGone    = "it isn't there"
-	SkipBusy    = "ABA had too many other files to look at just then"
-	SkipCrashed = "ABA's own look at it failed"
+	SkipBusy    = "Decoyline had too many other files to look at just then"
+	SkipCrashed = "Decoyline's own look at it failed"
 )
 
 // Unchecked is the signature result for a file whose look was skipped
 // for skip's reason. What a program can cause itself (holding the file, a
 // link, a stream, another computer, a file it deleted or made unreadable)
 // is taken as no signature: a stealer could otherwise choose to be
-// "unknown". What it can't (a slow disk, ABA too busy, contents in the
+// "unknown". What it can't (a slow disk, Decoyline too busy, contents in the
 // cloud) is provenance's Unknown.
 func Unchecked(skip string) provenance.Result {
 	why := ""
@@ -236,7 +236,7 @@ func Go(fn func()) bool {
 		now := time.Now().Unix()
 		if last := loggedAt.Load(); now-last >= 60 && loggedAt.CompareAndSwap(last, now) {
 			if f := logf.Load(); f != nil && *f != nil {
-				(*f)("ABA's file looks are all taken (%d under way, some stuck: a file that never answers): new ones are refused until they end", MaxInFlight)
+				(*f)("Decoyline's file looks are all taken (%d under way, some stuck: a file that never answers): new ones are refused until they end", MaxInFlight)
 			}
 		}
 		return false

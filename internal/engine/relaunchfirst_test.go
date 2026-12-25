@@ -3,12 +3,12 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
 )
 
 // Mac look on 4h, line 3: a copy of a program you had ended read a bait
-// and quit before ABA heard it start; the read was put down to Terminal
+// and quit before Decoyline heard it start; the read was put down to Terminal
 // and only noted quietly. Now said first, and told.
 func TestRelaunchFirst(t *testing.T) {
 	v := classify.Verdict{Tier: config.TierInfo, Reasons: []string{"typed at a terminal"}}

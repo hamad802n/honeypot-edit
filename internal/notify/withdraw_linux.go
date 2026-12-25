@@ -6,7 +6,7 @@ package notify
 // (notesFile, in their runtime folder, gone at sign-out), and Withdraw
 // closes the ones of its alert and crosses them off. Anything running as
 // the person could write that file, or close notifications on its own:
-// it gets nothing from ABA it didn't have.
+// it gets nothing from Decoyline it didn't have.
 
 import (
 	"bufio"

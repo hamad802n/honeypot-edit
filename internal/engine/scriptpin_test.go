@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/provenance"
+	"decoyline/internal/trust"
 )
 
 // pinOps is quitOps with the service's script pin and record of command
@@ -127,7 +127,7 @@ func TestOldScriptRulePinnedAtFirstUse(t *testing.T) {
 	o.logMu.Lock()
 	logs := strings.Join(o.logs, "\n")
 	o.logMu.Unlock()
-	if !strings.Contains(logs, "rule from an older ABA for") {
+	if !strings.Contains(logs, "rule from an older Decoyline for") {
 		t.Fatalf("one line in the log: %s", logs)
 	}
 	// Once: the next run doesn't ask again.
@@ -139,7 +139,7 @@ func TestOldScriptRulePinnedAtFirstUse(t *testing.T) {
 	}
 }
 
-// A copy tool that quit before ABA looked: its command as the record kept
+// A copy tool that quit before Decoyline looked: its command as the record kept
 // it when it started, so It's mine makes the backup rule (tool, sources,
 // destination).
 func TestExitedCopyToolHasItsRecordedCommand(t *testing.T) {

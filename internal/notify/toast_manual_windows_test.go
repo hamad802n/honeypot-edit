@@ -13,7 +13,7 @@ func TestToastManual(t *testing.T) {
 	}
 	toastRun = func(cmd *exec.Cmd) ([]byte, error) { return cmd.CombinedOutput() }
 	for _, style := range Styles {
-		Show(Words{Style: style, Head: "DEMO: " + style, Body: "A notification from ABA's real code path. Nothing happened.",
+		Show(Words{Style: style, Head: "DEMO: " + style, Body: "A notification from Decoyline's real code path. Nothing happened.",
 			Reason: "Only a demo.", Stay: style == StyleStopped, Alarm: style != StyleNote})
 	}
 	if lastToastErr != "" {

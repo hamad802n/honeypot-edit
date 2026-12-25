@@ -5,12 +5,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
+	"decoyline/internal/baits"
 )
 
 // The bait places an install puts in place are for the service and
 // administrators alone, and so is a copy an older install left readable by
-// everyone, once ABA has been set up (or its service started) again.
+// everyone, once Decoyline has been set up (or its service started) again.
 func TestListsAreAdminOnly(t *testing.T) {
 	real, err := os.ReadFile(filepath.Join("..", "baits", baits.PlacesFileName))
 	if err != nil {

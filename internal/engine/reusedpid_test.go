@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/alerts"
+	"decoyline/internal/detect"
 )
 
-// reuseOps: the reader quits partway through ABA's judging and its number
+// reuseOps: the reader quits partway through Decoyline's judging and its number
 // goes straight to another program (an innocent one, started by root):
 // after `after` look-ups of the number's start time, the number is that
 // program's. A reader frozen before then can't quit (it stays the reader).
@@ -101,8 +101,8 @@ func (r *reuseOps) CutProcesses(pids []uint32) (bool, error) {
 }
 
 // Test 2026-12-10 (Linux, instant freeze off): cat read a bait and quit, and
-// sleep got its number 4.7 ms later; ABA named sleep as the reader, froze
-// it and cut it off. Whenever the number changes hands while ABA judges the
+// sleep got its number 4.7 ms later; Decoyline named sleep as the reader, froze
+// it and cut it off. Whenever the number changes hands while Decoyline judges the
 // read (at every look-up of it in turn), nothing of the other program is
 // frozen and left frozen, ended, cut off, looked into or named.
 func TestReusedNumberNeverTouched(t *testing.T) {

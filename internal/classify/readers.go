@@ -6,22 +6,22 @@ package classify
 // the genuine program. It doesn't say whether the genuine program has any
 // business with the bait it opened: Notepad opening the password list on
 // your Desktop is you reading a file; Notepad opening Chrome's saved
-// passwords is something running inside Notepad. So a program ABA knows the
+// passwords is something running inside Notepad. So a program Decoyline knows the
 // kind of (a text editor, a web browser, a chat app, a backup or antivirus
 // tool) is judged by both: each kind has the secrets it has a reason to
 // open, and the ones it never has.
 //
 // The reasoning here is the same on every operating system; which programs
-// are which kind, and how ABA makes sure it's the genuine one (by its
+// are which kind, and how Decoyline makes sure it's the genuine one (by its
 // signature and where it's installed, never by its name alone), is in
-// readers_<os>.go. A program of no kind ABA knows is judged as before.
+// readers_<os>.go. A program of no kind Decoyline knows is judged as before.
 
 import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // What kind of secret a bait stands for (Bait.Secret).
@@ -38,7 +38,7 @@ const (
 var chatBaits = set("discord", "discord-ptb", "discord-canary", "telegram")
 
 // SecretOf is what kind of secret a catalog bait stands for, by its
-// category and ID ("" for a bait of no kind ABA knows: one you added
+// category and ID ("" for a bait of no kind Decoyline knows: one you added
 // yourself may be anything).
 func SecretOf(category, id string) string {
 	switch category {
@@ -93,7 +93,7 @@ func SweepGroup(secret string) string {
 type readerKind int
 
 const (
-	readerNone    readerKind = iota // none ABA knows: judged as before
+	readerNone    readerKind = iota // none Decoyline knows: judged as before
 	readerEditor                    // a text or document editor
 	readerBrowser                   // a web browser
 	readerChat                      // a chat app
@@ -195,11 +195,11 @@ func excused(k readerKind, secret string) bool {
 }
 
 // SweepCounts reports whether this program reading a bait of kind secret
-// counts when ABA weighs whether it's going through several kinds of
+// counts when Decoyline weighs whether it's going through several kinds of
 // secrets (the engine's sweep of kinds): every kind does, but what the
 // program is for and does for a good reason (a text editor and your
 // password list, a browser and another browser's data). A secret of no
-// kind ABA knows never does. sig may be nil (not checked yet): then
+// kind Decoyline knows never does. sig may be nil (not checked yet): then
 // nothing is excused.
 func (c *Classifier) SweepCounts(image string, pid uint32, sig *provenance.Result, secret string) bool {
 	if secret == "" {
@@ -208,7 +208,7 @@ func (c *Classifier) SweepCounts(image string, pid uint32, sig *provenance.Resul
 	return !excused(c.readerOf(image, pid, sig).kind, secret)
 }
 
-// ReaderName is what people call the program, when ABA knows its kind and
+// ReaderName is what people call the program, when Decoyline knows its kind and
 // it's the genuine one ("Notepad"); else its file's name.
 func (c *Classifier) ReaderName(image string, pid uint32, sig *provenance.Result) string {
 	if r := c.readerOf(image, pid, sig); r.kind != readerNone {
@@ -217,7 +217,7 @@ func (c *Classifier) ReaderName(image string, pid uint32, sig *provenance.Result
 	return filepath.Base(image)
 }
 
-// How sure ABA is that you opened a bait yourself (see openedByYou).
+// How sure Decoyline is that you opened a bait yourself (see openedByYou).
 const (
 	notYou    = iota
 	likelyYou // started by the system's app launcher, the file not on its command line (macOS)
@@ -225,7 +225,7 @@ const (
 )
 
 // byReader turns verdict v, the one for who the program is, into one for
-// what it touched too, when ABA knows what the program is for (see the top
+// what it touched too, when Decoyline knows what the program is for (see the top
 // of this file), or when you opened the bait yourself. A verdict that's
 // already critical, a rule's, the real app's at its own decoy, a browser
 // going through a fake profile, a trick or a coding agent at work stays
@@ -266,7 +266,7 @@ func (c *Classifier) byReader(v Verdict, image string, pid uint32, bait Bait, si
 	case you != notYou && (st == odd || st == never):
 		// The desktop opened it in this program for you, but it's not a
 		// file this program has any reason to: said, not kept quiet.
-		out := with(config.TierWarn, "it looks like you opened "+file+" yourself, in "+who+" ("+how+"): if you did, that's fine, it's one of ABA's fakes. But "+
+		out := with(config.TierWarn, "it looks like you opened "+file+" yourself, in "+who+" ("+how+"): if you did, that's fine, it's one of Decoyline's fakes. But "+
 			who+" has no reason to open "+secretWords(bait.Secret)+", so if you didn't, something made it open the file")
 		out.Unusual = st == never
 		return out
@@ -322,9 +322,9 @@ func jobWords(r reader) string {
 func fakeWords(secret string) string {
 	switch secret {
 	case SecretFiles, SecretDev:
-		return "it's a fake file ABA keeps as a trap, and nothing in it is real"
+		return "it's a fake file Decoyline keeps as a trap, and nothing in it is real"
 	}
-	return "it's one of ABA's fakes, and nothing in it is real"
+	return "it's one of Decoyline's fakes, and nothing in it is real"
 }
 
 // containsExact reports whether xs has x, exactly (case and all).

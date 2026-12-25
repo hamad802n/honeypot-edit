@@ -17,7 +17,7 @@ import (
 // ErrGone means the process isn't running (any more).
 var ErrGone = errors.New("the process has exited")
 
-// ErrUnsupported means this system doesn't tell ABA these facts.
+// ErrUnsupported means this system doesn't tell Decoyline these facts.
 var ErrUnsupported = errors.New("not available on this system")
 
 // BrowserInstance is one running browser: its main process and what it started.

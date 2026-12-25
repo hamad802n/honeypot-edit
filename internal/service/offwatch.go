@@ -6,10 +6,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/offwatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/watchdog"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/offwatch"
+	"decoyline/internal/watchdog"
 )
 
 // goingDown: the system said it's shutting down or restarting (Windows
@@ -19,7 +19,7 @@ var goingDown atomic.Bool
 // shutdownKnown: this system says when it's going down (Windows through
 // the service's control, Linux when asked), so a clean stop without that
 // wasn't the computer's: one followed by a restart of the computer is
-// still told when ABA starts again (package offwatch). macOS says nothing
+// still told when Decoyline starts again (package offwatch). macOS says nothing
 // of the kind to the service.
 const shutdownKnown = runtime.GOOS != "darwin"
 
@@ -52,7 +52,7 @@ func (s *server) offCheck() {
 
 const (
 	watcherLine    = "Stopped warning"
-	watcherProblem = "ABA couldn't verify that it can warn you if protection stops. It will retry automatically. Open Settings > Upkeep and run Health check, or run aba doctor --fix."
+	watcherProblem = "Decoyline couldn't verify that it can warn you if protection stops. It will retry automatically. Open Settings > Upkeep and run Health check, or run aba doctor --fix."
 )
 
 func watcherFailed(health []config.HealthItem) bool {
@@ -86,7 +86,7 @@ func recordWatchers(st *config.State, at time.Time, present, verified bool) stri
 	if !verified {
 		return watcherProblem
 	}
-	return "ABA verified that both checks are back in place."
+	return "Decoyline verified that both checks are back in place."
 }
 
 func (s *server) watchersCheck() { s.checkWatchers(false) }
@@ -113,14 +113,14 @@ func (s *server) checkWatchers(startup bool) {
 	verified := repairErr == nil
 	if !verified {
 		s.watcherRetry = time.Now().Add(30 * time.Second)
-		s.log.Printf("putting back ABA's stop check: %v", repairErr)
+		s.log.Printf("putting back Decoyline's stop check: %v", repairErr)
 	}
 	var summary string
 	if err := config.UpdateState(func(st *config.State) error {
 		summary = recordWatchers(st, now, present, verified)
 		return nil
 	}); err != nil {
-		s.log.Printf("recording ABA's stop check: %v", err)
+		s.log.Printf("recording Decoyline's stop check: %v", err)
 		return
 	}
 	if verified {
@@ -130,13 +130,13 @@ func (s *server) checkWatchers(startup bool) {
 	if summary == "" {
 		return
 	}
-	s.log.Printf("ABA's stop check was missing (%s), repair verified: %t", detail, verified)
-	s.eng.SystemAlert(alerts.KindTamper, config.TierWarn, "ABA found a problem with its stop warning", summary, nil)
+	s.log.Printf("Decoyline's stop check was missing (%s), repair verified: %t", detail, verified)
+	s.eng.SystemAlert(alerts.KindTamper, config.TierWarn, "Decoyline found a problem with its stop warning", summary, nil)
 }
 
 // signOfLife writes the service's sign of life (every minute: package
 // offwatch counts a time off from it when something ended the service), and
-// takes a quick look that ABA's stop check and warning are still there:
+// takes a quick look that Decoyline's stop check and warning are still there:
 // one taken away is put back, and told, within a minute rather than at the
 // next health check. On Windows the look is the full one every minute
 // (watchdog.FullEveryMinute): a task can be switched off where no file
@@ -149,13 +149,13 @@ func (s *server) signOfLife() {
 		return
 	}
 	if err := offwatch.WriteAlive(); err != nil {
-		s.log.Printf("writing ABA's sign of life: %v", err)
+		s.log.Printf("writing Decoyline's sign of life: %v", err)
 	}
 	if watchdog.FullEveryMinute || !watchdog.Quick() {
 		s.watchersCheck()
 	}
 }
 
-// watchersChanged: the system's list of scheduled tasks changed where ABA's
+// watchersChanged: the system's list of scheduled tasks changed where Decoyline's
 // stop check and warning are kept (Windows: watchdog.Watch): looked at now.
-func (s *server) watchersChanged() { s.safe("ABA's own stop check (changed)", s.watchersCheck) }
+func (s *server) watchersChanged() { s.safe("Decoyline's own stop check (changed)", s.watchersCheck) }

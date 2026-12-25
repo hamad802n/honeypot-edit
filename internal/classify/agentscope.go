@@ -6,19 +6,19 @@ package classify
 // commands, MCP servers) and an editor runs whatever add-ons are in its
 // add-on folder: files any program of the person's can write. Seen from
 // here, a command or an add-on put there by such a program is the agent at
-// work. ABA can't reliably tell those apart from what the agent does for
+// work. Decoyline can't reliably tell those apart from what the agent does for
 // the person, so it judges by what is read:
 //
-//   - Never covered, whoever reads them: a secrets store, real or ABA's
+//   - Never covered, whoever reads them: a secrets store, real or Decoyline's
 //     decoy of one (browsers', chat apps', wallets', password files, keys
-//     and cloud or package-manager logins: every bait of a kind ABA knows,
+//     and cloud or package-manager logins: every bait of a kind Decoyline knows,
 //     and the real-data guard's reads).
 //   - Covered (quiet): a read by the agent's own process, or by an ordinary
 //     look-and-search tool it started (lookTools) that is the system's own
 //     (a program in folders only root can change, not a copy elsewhere
 //     with that name), inside the agent's workspace.
 //   - The workspace is fixed by the agent or editor itself: the folder it
-//     started in (as ABA first saw it), the folders named on its command
+//     started in (as Decoyline first saw it), the folders named on its command
 //     line, and, for an editor, the folders it has open. Never the folder
 //     the reading program chose for itself (it can change into any folder
 //     first). The home folder, folders above it, and folders that hold apps'
@@ -33,7 +33,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // lookTools only look at files and search them: they don't copy, pack,
@@ -161,7 +161,7 @@ func agentScope(v Verdict, image string, pid uint32, bait Bait) Verdict {
 	if bait.Secret != "" {
 		what = secretWords(bait.Secret) + ": a coding agent's trust never covers those"
 	}
-	why := who + " read " + bait.Path + ": " + what + ". ABA's trust in coding agents covers the agent and the system's search tools in its workspace only, so this is judged like any program reading a bait"
+	why := who + " read " + bait.Path + ": " + what + ". Decoyline's trust in coding agents covers the agent and the system's search tools in its workspace only, so this is judged like any program reading a bait"
 	out := v
 	out.Tier = config.TierCritical
 	out.Agent, out.NoStop, out.NativeAgentPID, out.AgentScoped = "", false, 0, v.Agent

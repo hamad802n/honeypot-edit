@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // Windows recorder rules. The account comes from the same qualified ID
@@ -95,7 +95,7 @@ func (ops recorderAuditOps) reconcile(cfg *config.Config, state *config.State, s
 		for _, dir := range store.Dirs() {
 			k := strings.ToLower(dir)
 			if t, ok := busy[k]; ok && now.Sub(t) < 24*time.Hour {
-				why[store.ID] = "Windows was logging too many opens of " + dir + ", so ABA isn't watching it until " + t.Add(24*time.Hour).Format("Jan 2 15:04")
+				why[store.ID] = "Windows was logging too many opens of " + dir + ", so Decoyline isn't watching it until " + t.Add(24*time.Hour).Format("Jan 2 15:04")
 				continue
 			}
 			u := recorderDirUser(users, store, dir)
@@ -146,7 +146,7 @@ func (ops recorderAuditOps) reconcile(cfg *config.Config, state *config.State, s
 	for k, d := range want {
 		if d.conflict {
 			for _, id := range d.ids {
-				why[id] = "ABA couldn't confirm which protected account owns this folder"
+				why[id] = "Decoyline couldn't confirm which protected account owns this folder"
 			}
 			continue
 		}
@@ -178,7 +178,7 @@ func (ops recorderAuditOps) reconcile(cfg *config.Config, state *config.State, s
 		if err != nil {
 			for _, id := range d.ids {
 				if why[id] == "" {
-					why[id] = "ABA couldn't put its audit rule on " + d.path + " (" + err.Error() + ")"
+					why[id] = "Decoyline couldn't put its audit rule on " + d.path + " (" + err.Error() + ")"
 				}
 			}
 			continue
@@ -189,7 +189,7 @@ func (ops recorderAuditOps) reconcile(cfg *config.Config, state *config.State, s
 				if _, was := prev[k]; was {
 					gap[id] = "the audit rule on " + d.path + " was gone (taken off, or the folder made anew), and was put back"
 				} else if len(prev) > 0 && gap[id] == "" {
-					gap[id] = "a new folder of it appeared (" + d.path + "), which ABA only watches from its next check"
+					gap[id] = "a new folder of it appeared (" + d.path + "), which Decoyline only watches from its next check"
 				}
 			}
 		}

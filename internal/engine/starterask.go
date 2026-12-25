@@ -37,10 +37,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // The kinds of starter a question can be about (classify.BudgetMark.Ask).
@@ -48,7 +48,7 @@ const (
 	askCommand = "command" // a command typed in a terminal: a script, a runner (npm run, make), a program of yours
 	askJob     = "job"     // a scheduled job the person set up
 	askApp     = "app"     // an installed app, and what runs inside it (plug-ins, extensions)
-	askUserApp = "userapp" // an app installed just for you, whose maker ABA verifies (round 7)
+	askUserApp = "userapp" // an app installed just for you, whose maker Decoyline verifies (round 7)
 )
 
 // An installed app's limit: its owners may read this many kinds of
@@ -59,9 +59,9 @@ const (
 // back to back (six kinds in 30 seconds). Per day there is no limit for an
 // app: a working day of pushes and deploys from an editor is many reads of
 // a few kinds.
-// unknownWho is who the reads whose starter ABA couldn't see are, in an
+// unknownWho is who the reads whose starter Decoyline couldn't see are, in an
 // alert: one count for each account (B1 of re-check 5).
-const unknownWho = "a program whose starter ABA couldn't see"
+const unknownWho = "a program whose starter Decoyline couldn't see"
 
 const (
 	appBurstKinds  = 4
@@ -336,7 +336,7 @@ func runnerName(base, script string) string {
 	return base
 }
 
-// cmdlineOf is p's command line, from its process or ABA's record when
+// cmdlineOf is p's command line, from its process or Decoyline's record when
 // it has exited.
 func (e *Engine) cmdlineOf(p procinfo.Ancestor) string {
 	if p.CreateTime != 0 && e.Ops.CreateTime(p.PID) != p.CreateTime {
@@ -418,7 +418,7 @@ func appName(image string) string {
 
 // jobRunner names the scheduler a is, when it is one that runs jobs the
 // person sets up ("" otherwise): cron and its kin, the service managers
-// (launchd, systemd: only where ABA's record saw them start the job, see
+// (launchd, systemd: only where Decoyline's record saw them start the job, see
 // ownerStarter), Windows' Task Scheduler.
 func (e *Engine) jobRunner(cls *classify.Classifier, a procinfo.Ancestor) string {
 	if a.Image == "" || (cls != nil && !cls.SystemBinary(a.Image) && !vouchedPlace(cls, a.Image, e.ancestorSig(a))) {
@@ -444,7 +444,7 @@ func (e *Engine) jobRunner(cls *classify.Classifier, a procinfo.Ancestor) string
 
 // reparenter reports whether a is what takes over a process whose parent
 // went away (init, launchd, a user's systemd): a chain that ends there
-// says nothing about who started the process unless ABA's record does.
+// says nothing about who started the process unless Decoyline's record does.
 func reparenter(a procinfo.Ancestor) bool {
 	n := strings.ToLower(baseName(a.Image))
 	return a.PID == 1 || n == "launchd" || n == "init" || n == "systemd"
@@ -511,7 +511,7 @@ func askWords(kind, name, where string, read []string) string {
 	}
 	switch kind {
 	case askJob:
-		return "Your scheduled job " + name + " (" + where + ") used " + kinds + ". If you set up this job, press \"This is my scheduled job: always allow\": ABA asks again only if the job or its script changes. If you didn't, kill it and remove the job"
+		return "Your scheduled job " + name + " (" + where + ") used " + kinds + ". If you set up this job, press \"This is my scheduled job: always allow\": Decoyline asks again only if the job or its script changes. If you didn't, kill it and remove the job"
 	case askUserApp:
 		return name + " (" + where + "), installed just for you, used " + what + ". If that was you, press Always allow for this app"
 	case askApp:
@@ -521,7 +521,7 @@ func askWords(kind, name, where string, read []string) string {
 	if where != "" {
 		in = " in " + where
 	}
-	return "A script you started, " + name + in + ", used " + kinds + " today. If that's what it does, press Always allow: ABA asks again if it changes. If you didn't start it, kill it"
+	return "A script you started, " + name + in + ", used " + kinds + " today. If that's what it does, press Always allow: Decoyline asks again if it changes. If you didn't start it, kill it"
 }
 
 // askTitle is the alert's title for a's question.

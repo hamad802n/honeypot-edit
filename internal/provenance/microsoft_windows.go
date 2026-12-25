@@ -16,7 +16,7 @@ import (
 // included), not just any root this PC trusts (which a person, and so any
 // program running as them, can add to), and that isn't revoked. Revocation
 // is looked up online; when that can't be done (offline), it isn't held
-// against the program. ABA-Setup.exe runs this (`aba signed-by-microsoft`) on the
+// against the program. Decoyline-Setup.exe runs this (`aba signed-by-microsoft`) on the
 // WebView2 installer it downloads, before it runs it as administrator.
 func VerifyMicrosoft(path string) error {
 	p, err := windows.UTF16PtrFromString(path)

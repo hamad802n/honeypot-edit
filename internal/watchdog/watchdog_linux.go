@@ -6,13 +6,13 @@ import (
 	"os/user"
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/paths"
+	"decoyline/internal/svcctl"
 )
 
 // The check is a systemd user timer for everyone (in /etc/systemd/user, as
 // `systemctl --global enable` makes it: only root can change it), running a
-// script next to ABA's program folder.
+// script next to Decoyline's program folder.
 const (
 	unitName  = "file-access-monitor-check"
 	userUnits = "/etc/systemd/user"
@@ -31,16 +31,16 @@ func wantsLink() string {
 func script() string {
 	return "#!/bin/sh\n" + checkScript(`systemctl is-active --quiet `+svcctl.Unit,
 		`if command -v notify-send >/dev/null 2>&1; then
-	notify-send -u critical -a "A Better Antivirus" "`+Message+`" "$msg"
+	notify-send -u critical -a "Decoyline" "`+Message+`" "$msg"
 elif command -v gdbus >/dev/null 2>&1; then
 	gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
-		--method org.freedesktop.Notifications.Notify "A Better Antivirus" 0 dialog-warning "`+Message+`" "$msg" "[]" "{'urgency': <byte 2>}" 0 >/dev/null
+		--method org.freedesktop.Notifications.Notify "Decoyline" 0 dialog-warning "`+Message+`" "$msg" "[]" "{'urgency': <byte 2>}" 0 >/dev/null
 fi`, serviceFile())
 }
 
 func serviceText() string {
 	return `[Unit]
-Description=` + Name + ` (tells you when A Better Antivirus isn't running)
+Description=` + Name + ` (tells you when Decoyline isn't running)
 ConditionPathExists=` + scriptFile() + `
 
 [Service]
@@ -82,7 +82,7 @@ func install() (string, error) {
 			return "", err
 		}
 	}
-	return "systemd checks ABA at login and every 2 minutes, and says if it isn't running", nil
+	return "systemd checks Decoyline at login and every 2 minutes, and says if it isn't running", nil
 }
 
 func remove() error {
@@ -116,7 +116,7 @@ func status() (bool, string) {
 			return false, "missing " + p
 		}
 	}
-	return true, "a systemd user timer checks ABA at login and every 2 minutes (" + unitName + ".timer)"
+	return true, "a systemd user timer checks Decoyline at login and every 2 minutes (" + unitName + ".timer)"
 }
 
 func current() bool {

@@ -11,7 +11,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // readQuit is the helper's "read-quit": read path, leave path+".got" behind,
@@ -52,9 +52,9 @@ func armed(t *testing.T, w *Watcher, n int) {
 }
 
 // (a) A tool that reads a one-line bait and exits at once is still there,
-// stopped, while ABA decides about it, and hasn't read the bait: the order
+// stopped, while Decoyline decides about it, and hasn't read the bait: the order
 // is hold, name, decide, and only then go on. Test 2026-12-10: findstr.exe
-// was named after 80 ms and had read and exited by the time ABA looked.
+// was named after 80 ms and had read and exited by the time Decoyline looked.
 func TestReaderHeldAcrossTheDecision(t *testing.T) {
 	const runs = 5
 	for i := 0; i < runs; i++ {
@@ -94,7 +94,7 @@ func TestReaderHeldAcrossTheDecision(t *testing.T) {
 			t.Fatalf("run %d: reported %v, want the reader %d", i, s.pids, c.Process.Pid)
 		}
 		if !s.alive || s.gotYet {
-			t.Fatalf("run %d: while ABA decided, the reader was alive %v and had read the bait %v; want alive, not read", i, s.alive, s.gotYet)
+			t.Fatalf("run %d: while Decoyline decided, the reader was alive %v and had read the bait %v; want alive, not read", i, s.alive, s.gotYet)
 		}
 		if _, err := os.Stat(bait + ".got"); err != nil {
 			t.Fatalf("run %d: the reader never went on after the decision", i)
@@ -145,7 +145,7 @@ func TestToolNamedNotItsWaitingStarter(t *testing.T) {
 }
 
 // (b) A reader that quit before it was handed over (here: not held, and
-// ABA slow to hand it over), while the program that started it still holds
+// Decoyline slow to hand it over), while the program that started it still holds
 // it (Windows keeps the process, with its start time, but no longer says its
 // program): handed over as a reader that quit, with its program as read
 // while it was paused, never as an unknown one.
@@ -211,7 +211,7 @@ func TestReaderThatQuitIsHandedOverWithItsName(t *testing.T) {
 	}
 }
 
-// A thread held while ABA decides stays suspended if ABA's service dies
+// A thread held while Decoyline decides stays suspended if Decoyline's service dies
 // before it lets go (Windows lets go of an oplock then, not of a
 // suspension): the record lets the next service let go of it, and only of
 // that very thread.

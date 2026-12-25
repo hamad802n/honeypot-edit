@@ -7,7 +7,7 @@ import (
 )
 
 func defenderLine(ok bool, state string) HealthItem {
-	h := HealthItem{Name: "Defender status", OK: ok, Key: "defender", State: state, Detail: "Windows Defender is off on this PC, so ABA can't watch it for tampering"}
+	h := HealthItem{Name: "Defender status", OK: ok, Key: "defender", State: state, Detail: "Windows Defender is off on this PC, so Decoyline can't watch it for tampering"}
 	if ok {
 		h.Detail, h.State = "on", ""
 	}

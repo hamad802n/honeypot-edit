@@ -1,6 +1,6 @@
 package netrec
 
-// Keeping the record of who started what across a restart of ABA's
+// Keeping the record of who started what across a restart of Decoyline's
 // service (an update stops it too). Without it, the record that begins
 // again knows only what runs and the parent each one names now: the
 // script that started a tool and has ended since is gone, an orphan on
@@ -37,7 +37,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // keptVersion is the file's format; maxKept is the most processes kept.
@@ -76,7 +76,7 @@ type KeptProc struct {
 	// administrators can write.
 	Made    bool   `json:"made,omitempty"`
 	CmdLine string `json:"cmdline,omitempty"`
-	// AtName: the file it runs was seen at its name, in ABA's own view
+	// AtName: the file it runs was seen at its name, in Decoyline's own view
 	// (Linux: the start record's look, or NoteAtName's for one running
 	// before), so a routine update that replaces it while it runs still
 	// leaves it its package's name after the service restarts (only for
@@ -201,7 +201,7 @@ func DecodeKept(b []byte, boot string) (Kept, error) {
 	}
 	sum := sha256.Sum256(f.Body)
 	if f.Sum == "" || f.Sum != hex.EncodeToString(sum[:]) {
-		return Kept{}, errors.New("it was changed after ABA wrote it")
+		return Kept{}, errors.New("it was changed after Decoyline wrote it")
 	}
 	var k Kept
 	d := json.NewDecoder(bytes.NewReader(f.Body))
@@ -211,7 +211,7 @@ func DecodeKept(b []byte, boot string) (Kept, error) {
 	}
 	switch {
 	case k.Version != keptVersion:
-		return Kept{}, errors.New("another version of ABA wrote it")
+		return Kept{}, errors.New("another version of Decoyline wrote it")
 	case boot == "" || k.Boot != boot:
 		return Kept{}, errors.New("it is from before the computer last started")
 	case len(k.Procs) > maxKept:

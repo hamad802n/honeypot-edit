@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/loopback"
+	"decoyline/internal/loopback"
 )
 
 func TestShareCloseVerification(t *testing.T) {

@@ -145,7 +145,7 @@ func TestBackupCommandWords(t *testing.T) {
 		}
 	}
 	// What that means for a backup: the trap's two folders are one word to
-	// robocopy, so ABA can't name where it copies to; a path with blanks is
+	// robocopy, so Decoyline can't name where it copies to; a path with blanks is
 	// one word; a dated folder with blanks still the same backup.
 	if p := BackupPlace(`C:\Windows\System32\Robocopy.exe "C:\Users\jake\Documents\" "D:\Backup\"`); p != "" {
 		t.Errorf("the trap: place %q", p)

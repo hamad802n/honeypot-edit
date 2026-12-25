@@ -22,10 +22,10 @@ var words = struct {
 	noRules:           "No ignore rules (Defender and Windows Search are always ignored).",
 	ignoreExample:     `  aba ignore add "C:\Program Files\Backblaze\bztransmit64.exe" --signer Backblaze`,
 	tricks:            "--allow-tricks needs --signer for a program outside Program Files and Windows: anything could be put at that path later",
-	catalogShort:      "Every bait ABA knows and whether it fits this PC",
+	catalogShort:      "Every bait Decoyline knows and whether it fits this PC",
 	renameShort:       "Give the baits new file names, this PC's own",
 	instantLong: "Instant freeze holds every bait with a Windows oplock. When a program opens one, Windows\n" +
-		"pauses it inside the open; ABA works out who it is and, if it's suspicious, freezes it\n" +
+		"pauses it inside the open; Decoyline works out who it is and, if it's suspicious, freezes it\n" +
 		"before it reads anything. The normal detection keeps running as a backup.",
 	demoTitle:   "Possible stealer: FreeRobux.exe read your bait",
 	demoSummary: `DEMO: unsigned program running from a user-writable folder (C:\Users\you\Downloads): typical of stealers`,

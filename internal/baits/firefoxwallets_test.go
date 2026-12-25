@@ -80,7 +80,7 @@ func TestWalletUUIDs(t *testing.T) {
 
 // A Firefox profile's wallet add-on folder is guarded and named as the
 // wallet once its prefs.js says which folder it is, including a wallet
-// installed after ABA started (the stamp changes, the store is worked out
+// installed after Decoyline started (the stamp changes, the store is worked out
 // again); the profile's other add-ons and its own files are not the
 // wallet's.
 func TestFirefoxWalletFolders(t *testing.T) {
@@ -114,7 +114,7 @@ func TestFirefoxWalletFolders(t *testing.T) {
 		t.Fatalf("no wallet yet, but %v", st.Files)
 	}
 
-	// MetaMask installed while ABA runs: Firefox rewrites prefs.js.
+	// MetaMask installed while Decoyline runs: Firefox rewrites prefs.js.
 	time.Sleep(20 * time.Millisecond)
 	write(`user_pref("a", 1);` + "\n" + prefsLine(map[string]string{"uBlock0@raymondhill.net": "11111111-2222-4333-8444-555555555555",
 		"webextension@metamask.io": mmUUID}) + "\n")
@@ -197,9 +197,9 @@ func forgetFound(t *testing.T) {
 
 // prefs.js, user.js and profiles.ini are the person's files: a program
 // running as them can change them for a moment to take a wallet out of
-// ABA's sight, read it, and put them back. A change can add a guard and
+// Decoyline's sight, read it, and put them back. A change can add a guard and
 // never takes one away while the wallet's folder (or the profile) is there,
-// across a restart of ABA too; once the folder is gone (the add-on
+// across a restart of Decoyline too; once the folder is gone (the add-on
 // removed), so is its guard.
 func TestWalletGuardKept(t *testing.T) {
 	forgetFound(t)
@@ -274,8 +274,8 @@ func TestWalletGuardKept(t *testing.T) {
 		write(prefs, mm+"\n")
 	}
 
-	// A restart of ABA with the line taken out meanwhile: what was found is
-	// taken back from ABA's own file.
+	// A restart of Decoyline with the line taken out meanwhile: what was found is
+	// taken back from Decoyline's own file.
 	found, changed := TakeFirefoxFound()
 	if !changed || found.Wallets[filepath.Clean(prof)][mmUUID] != "MetaMask" {
 		t.Fatalf("found %+v (changed %v)", found, changed)
@@ -301,7 +301,7 @@ func TestWalletGuardKept(t *testing.T) {
 		t.Errorf("still remembered: %+v", f.Wallets)
 	}
 
-	// ABA's file in a shape it never writes: nothing taken back.
+	// Decoyline's file in a shape it never writes: nothing taken back.
 	forgetFound(t)
 	KeepFirefoxFound(FirefoxFound{
 		Wallets:  map[string]map[string]string{"relative/profile": {mmUUID: "MetaMask"}, filepath.Clean(prof): {"../../etc": "MetaMask", solUUID: ""}},

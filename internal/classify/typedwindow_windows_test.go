@@ -3,8 +3,8 @@ package classify
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // F4 of the PC test night (2026-12-10): a program typed into a shell
@@ -84,7 +84,7 @@ func TestTypedWindow(t *testing.T) {
 		{name: "a cmd under a script host", chain: []proc{{image: cmdExe, cmd: `cmd.exe`}, {image: wscript, cmd: `wscript.exe C:\Users\bob\Downloads\a.js`}, {image: explorer}}},
 		{name: "a copy of cmd.exe in Temp", chain: []proc{{image: tempCmd, cmd: `cmd.exe`}, {image: explorer}}},
 		{name: "the shell has exited", chain: []proc{{image: cmdExe, exited: true}, {image: explorer}}},
-		{name: "nothing above it ABA can see", chain: []proc{{image: cmdExe, cmd: `cmd.exe`}}},
+		{name: "nothing above it Decoyline can see", chain: []proc{{image: cmdExe, cmd: `cmd.exe`}}},
 
 		// More windows a person opens.
 		{name: "PowerShell typed into cmd", chain: []proc{{image: ps, cmd: `powershell`}, {image: cmdExe, cmd: `"C:\Windows\system32\cmd.exe"`}, {image: explorer}}, typed: true, where: "powershell.exe in explorer.exe"},

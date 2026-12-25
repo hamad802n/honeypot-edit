@@ -15,7 +15,7 @@ package engine
 // (on Windows with its time too: CopyFile keeps it). Each copy explains one
 // read: code running inside the browser that reads the fake profile at the
 // same moment is a second read, which nothing explains. A stealer that knew
-// all this could make such a copy itself; one that knows ABA can as well
+// all this could make such a copy itself; one that knows Decoyline can as well
 // skip the profiles the browser doesn't list. Only the browser's main
 // process, just started, can have made it, and only a browser that ran as a
 // browser: never one created suspended, started hidden, driven by another
@@ -26,15 +26,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
-// snapshotWait is the most ABA spends on one read looking for the copy that
+// snapshotWait is the most Decoyline spends on one read looking for the copy that
 // explains it, waiting included (the event log usually brings word of the
 // read after the copy is made). The browser's decision lock is held meanwhile.
 const snapshotWait = 2 * time.Second
@@ -53,10 +53,10 @@ const snapshotRun = 2 * time.Minute
 // snapshot, before any copy is looked for: the browser's main process, which
 // started moments before (oa.Time is when it read: word from the event log
 // can come minutes late), ran as a browser (not created suspended, started
-// hidden or by a program ABA would stop) and isn't driven by another program
+// hidden or by a program Decoyline would stop) and isn't driven by another program
 // (--headless, remote debugging, a window far off screen; started without a
-// window at sign-in is fine). Windows tells ABA all this about the browser
-// (host); on a Mac, ABA asks about the reader itself; elsewhere, never.
+// window at sign-in is fine). Windows tells Decoyline all this about the browser
+// (host); on a Mac, Decoyline asks about the reader itself; elsewhere, never.
 func (e *Engine) snapshotReader(oa *detect.Access, host *hostPlan) bool {
 	at := oa.Time
 	if at.IsZero() {
@@ -214,7 +214,7 @@ func (e *Engine) useSnapshot(key string) bool {
 	return true
 }
 
-// fileInfo is what ABA needs to know about a file to tell a copy of a bait
+// fileInfo is what Decoyline needs to know about a file to tell a copy of a bait
 // from the bait itself (see fileFacts).
 type fileInfo struct {
 	size  int64
@@ -223,7 +223,7 @@ type fileInfo struct {
 	id    string // the file itself, whatever its name: two names for one file share it
 }
 
-// snapshotWhy says what the browser did, for ABA's log.
+// snapshotWhy says what the browser did, for Decoyline's log.
 func snapshotWhy(image, path, copyPath string) string {
 	return alerts.BrowserName(image) + " copied " + path + " to " + copyPath + ": its own backup of every profile folder on its first start after a version update (work or school PCs), not code running inside it; no alert"
 }

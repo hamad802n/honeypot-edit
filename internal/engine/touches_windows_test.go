@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // Every bait touch is counted for the 30-day chart (the activity chart):
 // quietly ignored ones (Defender, a program you trust), quiet notes, and
-// alerts; never ABA itself, files that aren't baits, or a safe test.
+// alerts; never Decoyline itself, files that aren't baits, or a safe test.
 func TestTouchesAreCounted(t *testing.T) {
 	e, f := setup("balanced")
 	var quiet, loud int

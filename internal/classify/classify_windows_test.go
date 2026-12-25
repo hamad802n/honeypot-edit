@@ -3,8 +3,8 @@ package classify
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 var env = Env{
@@ -289,7 +289,7 @@ func TestWindowsFolderBeforeTheSignatureIsKnown(t *testing.T) {
 }
 
 // The few folders inside the Windows folder a standard user can write to
-// are user folders: an elevated program there with a signature ABA
+// are user folders: an elevated program there with a signature Decoyline
 // couldn't check earns no pass for being "where only administrators
 // write" (see engine).
 func TestUserWritableWindowsFolders(t *testing.T) {
@@ -315,11 +315,11 @@ func TestUserWritableWindowsFolders(t *testing.T) {
 	}
 }
 
-// When ABA had too many files under way to check a signature (busy), that
+// When Decoyline had too many files under way to check a signature (busy), that
 // isn't held against a program where it can't hurt: the genuine app at
 // home reading its decoy (Warn, decoy kept), the search indexer (its
 // admin-only path), a program in an admin-only Windows folder. A program
-// in your folders is still judged unsigned (else a stealer could make ABA
+// in your folders is still judged unsigned (else a stealer could make Decoyline
 // busy and walk past).
 func TestBusySignature(t *testing.T) {
 	c := &Classifier{Env: env, UserSession: func(uint32) bool { return true }}

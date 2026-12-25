@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // startOps is originOps whose processes in gone have exited.
@@ -71,7 +71,7 @@ func TestStarterRuleTable(t *testing.T) {
 		systemReparents = func() bool { return unix }
 		kernels, reportKinds, fakes := []string{"on", "off", "late", "restarted", "stopped"}, []string{"honest", "contradicting", "missing"}, []bool{false, true}
 		if system != "windows" {
-			// (macOS, Linux: ABA's record is the system's own word, so every
+			// (macOS, Linux: Decoyline's record is the system's own word, so every
 			// link it has is confirmed; no program can name its parent; a
 			// program whose parent quit is launchd's or init's in the running
 			// tree)

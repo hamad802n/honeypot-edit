@@ -5,9 +5,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/platform"
 )
 
 var plantingWaiting sync.Mutex

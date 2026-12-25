@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
-// handOverOps: ABA's record of process starts (starts), what's left of
+// handOverOps: Decoyline's record of process starts (starts), what's left of
 // exited processes still on the system's books (exited), and the
 // processes running (running: their starts).
 type handOverOps struct {
@@ -50,7 +50,7 @@ func (e handOverErr) Error() string { return string(e) }
 
 // A reader that had exited while the program that started it still holds
 // it (test beta.19: findstr.exe, started on the bait by photo-sync.exe, which
-// kept running), with no line in ABA's record of process starts: its start
+// kept running), with no line in Decoyline's record of process starts: its start
 // and program are read off what's left of it, once, while it's still
 // there, so the event log's line (no start time) is the same process as
 // the guard's hand-over. Never for another process's start; and never

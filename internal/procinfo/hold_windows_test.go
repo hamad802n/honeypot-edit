@@ -42,7 +42,7 @@ func busyChild(t *testing.T) (*exec.Cmd, func() bool) {
 
 // accomplice is what another program of the same user can do to a frozen
 // process: NtResumeProcess, and ResumeThread on each of its threads. Never
-// procinfo.Resume: that is ABA letting go, and since the freeze holds
+// procinfo.Resume: that is Decoyline letting go, and since the freeze holds
 // (bc14bde5) it lets go of this process's own hold first, by design.
 func accomplice(pid uint32) {
 	ntCall(procNtResumeProc, pid)

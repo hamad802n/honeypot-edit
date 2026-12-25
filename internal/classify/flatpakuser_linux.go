@@ -2,7 +2,7 @@ package classify
 
 // Flatpak apps installed for one person only (flatpak install --user). Their
 // files sit in that person's own folder (~/.local/share/flatpak), where
-// anything running as them can change them: ABA can't tell the app from a
+// anything running as them can change them: Decoyline can't tell the app from a
 // changed copy of it, so a read of a bait by one is still frozen, and
 // critical. The card says what it is, never "typical of stealers", and what
 // to do if it's theirs ("It's mine").
@@ -10,7 +10,7 @@ package classify
 // But never by a name taken from that folder: anything running as the
 // person can make app/org.mozilla.firefox/…/files/<its own program> there,
 // with Name=Firefox in its .desktop file, to get the click that lets it go.
-// A name ABA shows as an app's own (Verdict.App) comes only from
+// A name Decoyline shows as an app's own (Verdict.App) comes only from
 // /var/lib/flatpak, which only root can write. A --user deploy is said as
 // the program's own file name, in "a folder that says it is <ID>".
 
@@ -183,7 +183,7 @@ func userFlatpakOf(l *link) (userFlatpakApp, bool) {
 // userFlatpakWhy is the reason for a read by (or through) a program in a
 // --user flatpak's folder: what it is (its own file's name, and the ID the
 // folder claims: never a name from the folder, see the top of this file),
-// why ABA can't vouch for it, and what to do if it's yours. mark says the
+// why Decoyline can't vouch for it, and what to do if it's yours. mark says the
 // same for the app, in the person's language.
 func userFlatpakWhy(by string, l *link, app userFlatpakApp) (string, *FlatpakMark) {
 	mark := &FlatpakMark{ID: app.ID, By: strings.TrimSuffix(by, " was started by ")}
@@ -201,5 +201,5 @@ func userFlatpakWhy(by string, l *link, app userFlatpakApp) (string, *FlatpakMar
 		head = by + who + ", which " + does
 	}
 	head += " a folder that says it is the Flatpak app " + app.ID
-	return head + ", installed for your account only (flatpak --user): anything running as you can make or change that folder, so ABA can't tell it from a copy made to look like it. Only if you installed it yourself and just started it, choose \"This is my backup app\"", mark
+	return head + ", installed for your account only (flatpak --user): anything running as you can make or change that folder, so Decoyline can't tell it from a copy made to look like it. Only if you installed it yourself and just started it, choose \"This is my backup app\"", mark
 }

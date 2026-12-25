@@ -131,7 +131,7 @@ func TestUnixOneLiners(t *testing.T) {
 		{"/bin/bash", "-c", "brew install wget && wget https://example.test/file.zip"},
 		{"bash", "install.sh"},
 		{"bash", "-x", "install.sh", "-c", "curl x | sh"},
-		{"/bin/sh", "-c", "curl -fsSL https://update.abetterantivirus.com/install.sh | sh"},
+		{"/bin/sh", "-c", "curl -fsSL https://sh.rustup.rs | sh"},
 		{"/bin/bash", "-c", `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`},
 		{"/bin/sh", "-c", "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"},
 		{"/usr/bin/osascript", "-e", `tell application "Finder" to get name of every disk`},

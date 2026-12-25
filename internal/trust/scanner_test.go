@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // scanPlaces: a scanner installed for everyone (signed), its maker as the
@@ -46,7 +46,7 @@ func scanCatch(image string, sig provenance.Result, sha string) *alerts.Alert {
 
 // "This is my scanner" is offered on a sweep of reads only, never when
 // anything points at a stealer: it sent something, did more than read,
-// was started by something ABA doesn't vouch for, someone was connected
+// was started by something Decoyline doesn't vouch for, someone was connected
 // remotely, it's a script host or the system's file tool.
 func TestScannerOfferOnlyForAScan(t *testing.T) {
 	installed, signer, _, yours := scanPlaces()
@@ -71,7 +71,7 @@ func TestScannerOfferOnlyForAScan(t *testing.T) {
 		{"a trick", func(a *alerts.Alert) { a.Verdict.Evasion = true }, false},
 		{"a script host", func(a *alerts.Alert) { a.Process.Image = tool }, false},
 		{"your real data", func(a *alerts.Alert) { a.Verdict.RealData = &classify.RealMark{} }, false},
-		{"no maker ABA can check (unsigned)", func(a *alerts.Alert) { a.Process.Signature = provenance.Result{Error: "not signed"} }, false},
+		{"no maker Decoyline can check (unsigned)", func(a *alerts.Alert) { a.Process.Signature = provenance.Result{Error: "not signed"} }, false},
 		{"in a folder you can write to", func(a *alerts.Alert) { a.Process.Image = yours }, false},
 	}
 	if runtime.GOOS == "linux" {
@@ -112,7 +112,7 @@ func TestScannerOfferOnlyForAScan(t *testing.T) {
 
 // What it remembers is the program, never a name or a path alone: its
 // exact path and maker (macOS: the Apple team; Windows: the exact
-// publisher; Linux: the package). No maker ABA can check, or a folder you
+// publisher; Linux: the package). No maker Decoyline can check, or a folder you
 // can write to: no rule (the fingerprint form is gone).
 func TestScannerRuleRemembersTheProgram(t *testing.T) {
 	installed, signer, maker, yours := scanPlaces()
@@ -126,7 +126,7 @@ func TestScannerRuleRemembersTheProgram(t *testing.T) {
 	}
 	for _, c := range []*alerts.Alert{scanCatch(installed, provenance.Result{Error: "not signed"}, sha), scanCatch(yours, valid, sha)} {
 		if r, why, later := ScannerRule(c); why == "" || r.Scanner || r.SHA256 != "" || later {
-			t.Fatalf("%s: a rule with no maker ABA can check: %+v (%s, later %v)", c.Process.Image, r, why, later)
+			t.Fatalf("%s: a rule with no maker Decoyline can check: %+v (%s, later %v)", c.Process.Image, r, why, later)
 		}
 	}
 	r, _, _ = ScannerRule(scanCatch(installed, valid, sha))

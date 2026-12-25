@@ -4,7 +4,7 @@ package service
 // noFastRealWatch, the app's switch under "Protect my
 // real data"; Windows only: macOS and Linux hear of reads as they happen
 // anyway): file opens heard through Windows' event tracing (the Kernel-File provider's Create event, handed over every
-// 100 ms) instead of only through the Security log, which tells ABA of them
+// 100 ms) instead of only through the Security log, which tells Decoyline of them
 // 0.3-1.3 s late (docs/test-runs/2026-12-10-realdata-fast.md). It feeds the
 // same guard (realRead) and changes nothing about who is judged or how.
 //
@@ -33,16 +33,16 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/fastread"
-	"github.com/vulnix0x4/a-better-antivirus/internal/loopback"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/engine"
+	"decoyline/internal/fastread"
+	"decoyline/internal/loopback"
+	"decoyline/internal/platform"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/recorder"
 )
 
 // viaFast is how a read heard by the fast watch is named in the log.
@@ -300,7 +300,7 @@ func (f *fastWatch) ended(gen uint64, err error) {
 	f.mu.Lock()
 	if f.running == nil || f.gen != gen {
 		f.mu.Unlock()
-		return // (stopped by ABA, or an older one)
+		return // (stopped by Decoyline, or an older one)
 	}
 	close(f.done)
 	f.running, f.done = nil, nil
@@ -549,7 +549,7 @@ func fastWanted(cfg *config.Config) bool {
 
 // fastHealth is Upkeep's line about the fast watch (Windows; "Protect my
 // real data" on): on, switched off, paused on a busy PC, or couldn't start
-// and why, each saying what ABA does instead. Never silent.
+// and why, each saying what Decoyline does instead. Never silent.
 func (s *server) fastHealth(cfg *config.Config, add func(name string, ok bool, detail string, lasting ...string)) {
 	if fastStart == nil || cfg == nil || cfg.RealDataLevel() == config.RealDataOff {
 		return
@@ -561,7 +561,7 @@ func (s *server) fastHealth(cfg *config.Config, add func(name string, ok bool, d
 // fastHealthLine is fastHealth's line.
 func fastHealthLine(off bool, turnOn string, state func() (string, string)) config.HealthItem {
 	const name0 = "Fast watch"
-	const instead = "ABA hears reads of your real data through the Security log instead, about a second later"
+	const instead = "Decoyline hears reads of your real data through the Security log instead, about a second later"
 	if off {
 		return config.HealthItem{Name: name0, OK: true, Detail: "off (turn it on " + turnOn + "): reads of your real data are heard through the Security log, about a second later"}
 	}
@@ -573,7 +573,7 @@ func fastHealthLine(off bool, turnOn string, state func() (string, string)) conf
 	case "idle":
 		return config.HealthItem{Name: name0, OK: true, Detail: "no folders to watch yet"}
 	case "stopped":
-		return config.HealthItem{Name: name0, Detail: "stopped. " + instead + ". ABA will retry at the next check"}
+		return config.HealthItem{Name: name0, Detail: "stopped. " + instead + ". Decoyline will retry at the next check"}
 	case "on":
 		return config.HealthItem{Name: name0, OK: true, Detail: "on: hears reads of your real data as they happen (the Security log still checks it)"}
 	default:
@@ -595,7 +595,7 @@ func (s *server) fastReadSync(cfg *config.Config, stores []baits.Store) {
 			// A backup can cause this too. Report degraded coverage without
 			// attributing it to whichever process happened to open the last file.
 			if s.once("fast-watch-busy", 30*time.Minute) {
-				s.eng.SystemAlert(alerts.KindWatchBusy, config.TierWarn, "Fast watch paused", "A lot of files opened at once. ABA is still checking reads through Windows. Fast watch will retry automatically.", nil)
+				s.eng.SystemAlert(alerts.KindWatchBusy, config.TierWarn, "Fast watch paused", "A lot of files opened at once. Decoyline is still checking reads through Windows. Fast watch will retry automatically.", nil)
 			}
 		}
 		s.fast.toNT = fastNT
@@ -674,7 +674,7 @@ func (s *server) fastHeard(o fastOpen) {
 // fastImage names the program of an open (tests: a stand-in).
 var fastImage = procinfo.ImagePath
 
-// ownWebViewLook is the engine's rule for the WebView2 of ABA's own app
+// ownWebViewLook is the engine's rule for the WebView2 of Decoyline's own app
 // (tests: a stand-in).
 var ownWebViewLook = (*engine.Engine).OwnWebViewLook
 
@@ -685,7 +685,7 @@ func (s *server) ownWebViewOpen(st baits.Store, op recorder.Open) bool {
 		return false
 	}
 	if s.once("own-webview|"+itoa(uint64(op.PID))+"|"+st.ID, 10*time.Minute) {
-		s.log.Printf("fast real-data watch: %s (pid %d) opened %s at %s: the WebView2 of ABA's own app; counted only if the Security log reports a read", op.Image, op.PID, op.Path, op.At.Local().Format("15:04:05.000"))
+		s.log.Printf("fast real-data watch: %s (pid %d) opened %s at %s: the WebView2 of Decoyline's own app; counted only if the Security log reports a read", op.Image, op.PID, op.Path, op.At.Local().Format("15:04:05.000"))
 	}
 	return true
 }

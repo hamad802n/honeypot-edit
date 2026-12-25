@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 func FreshDataDir() (string, error) { return freshDataDir() }
@@ -14,7 +14,7 @@ func FreshDataDir() (string, error) { return freshDataDir() }
 // settingsNames are what's read as settings in the data folder.
 var settingsNames = []string{"config.json", "state.json", "secrets.json", "seal", "whats-new.json", "welcome-tour.json", "page-marks.json"}
 
-// genuineDataDir says why dir isn't shown to be an earlier ABA's (nil: it
+// genuineDataDir says why dir isn't shown to be an earlier Decoyline's (nil: it
 // is): check must pass for dir and each of settingsNames that's there, and
 // for everything in the seal's folders (the timed trust is in it).
 func genuineDataDir(dir string, check func(string) error) error {
@@ -65,7 +65,7 @@ func checkTree(p string, check func(string) error, depth int) error {
 // began isn't trusted to be what's there now. Set by freshDataDir on a
 // first install (nil otherwise).
 var (
-	// recheckFresh says why the data folder can't be shown to be ABA's
+	// recheckFresh says why the data folder can't be shown to be Decoyline's
 	// now (nil: it can).
 	recheckFresh func() error
 	// redoDataDir moves a folder that failed recheckFresh aside and makes
@@ -77,15 +77,15 @@ var (
 )
 
 // settingsToKeep is the settings setup starts from: the current ones, or
-// none (config.ErrNotInstalled: ABA's defaults) when a first install finds
-// the data folder isn't ABA's any more.
+// none (config.ErrNotInstalled: Decoyline's defaults) when a first install finds
+// the data folder isn't Decoyline's any more.
 func settingsToKeep() (*config.Config, error) {
 	beforeSettings()
 	if recheckFresh != nil {
 		if why := recheckFresh(); why != nil {
 			if redoDataDir != nil {
 				if err := redoDataDir(); err != nil {
-					return nil, fmt.Errorf("ABA's data folder changed during setup (%v), and couldn't be moved aside: %w", why, err)
+					return nil, fmt.Errorf("Decoyline's data folder changed during setup (%v), and couldn't be moved aside: %w", why, err)
 				}
 			}
 			return nil, config.ErrNotInstalled

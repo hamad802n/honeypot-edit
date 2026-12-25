@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
 )
 
 // setupKinds is setup with each bait one of the catalog's, so each says
@@ -79,7 +79,7 @@ func TestWindowsProgramsStayCalmWhereTheyHaveBusiness(t *testing.T) {
 	}
 }
 
-// What the test saw after the first open: the program was held while ABA's
+// What the test saw after the first open: the program was held while Decoyline's
 // record of what started it caught up, let go as a warning, and its next
 // five bait opens went through as "already being handled", unjudged, for
 // the claim's two seconds. Once that hold is let go, the next open is

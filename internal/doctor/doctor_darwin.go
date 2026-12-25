@@ -1,9 +1,9 @@
 package doctor
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/svcctl"
 )
 
 // checkDetection checks what macOS needs for bait opens to be noticed: the
@@ -15,7 +15,7 @@ func checkDetection(admin bool, st *config.State, add func(l Level, name, detail
 }
 
 func detectionStatus(st *config.State, watching bool, add func(l Level, name, detail, fix string)) {
-	const fix = "System Settings > Privacy & Security > Full Disk Access: switch on \"" + paths.ServiceDisplayName + "\" (ABA's background service; `sudo aba doctor --fix` opens it)"
+	const fix = "System Settings > Privacy & Security > Full Disk Access: switch on \"" + paths.ServiceDisplayName + "\" (Decoyline's background service; `sudo aba doctor --fix` opens it)"
 	seen := false
 	if st != nil {
 		for _, h := range st.Health {
@@ -28,7 +28,7 @@ func detectionStatus(st *config.State, watching bool, add func(l Level, name, de
 					if watching {
 						add(OK, h.Name, "the service is watching again", "")
 					} else {
-						add(Problem, h.Name, "ABA couldn't confirm that the service is still watching the baits", fix)
+						add(Problem, h.Name, "Decoyline couldn't confirm that the service is still watching the baits", fix)
 					}
 					continue
 				}
@@ -54,7 +54,7 @@ func detectionStatus(st *config.State, watching bool, add func(l Level, name, de
 	if watching {
 		add(OK, "Watching baits", "the service is watching. Its first check is pending", "")
 	} else {
-		add(Problem, "Watching baits", "ABA couldn't confirm that the service is watching the baits", fix)
+		add(Problem, "Watching baits", "Decoyline couldn't confirm that the service is watching the baits", fix)
 	}
 }
 
@@ -65,10 +65,10 @@ func fixDetection() []string {
 		return nil
 	}
 	if err := svcctl.OpenFullDiskAccess(); err != nil {
-		return []string{"couldn't open Full Disk Access (" + err.Error() + "): open System Settings > Privacy & Security > Full Disk Access and switch on \"" + paths.ServiceDisplayName + "\" (ABA's background service)"}
+		return []string{"couldn't open Full Disk Access (" + err.Error() + "): open System Settings > Privacy & Security > Full Disk Access and switch on \"" + paths.ServiceDisplayName + "\" (Decoyline's background service)"}
 	}
 	svcctl.Send(svcctl.CheckNow)
-	return []string{"opened Full Disk Access in System Settings: switch on \"" + paths.ServiceDisplayName + "\" (ABA's background service)"}
+	return []string{"opened Full Disk Access in System Settings: switch on \"" + paths.ServiceDisplayName + "\" (Decoyline's background service)"}
 }
 
 // syncTools are sync and backup programs (process name, lowercase -> product):
@@ -98,14 +98,14 @@ func recentFolder(u config.UserInfo) string { return "" }
 func checkAppControl(running bool, add func(l Level, name, detail, fix string)) {}
 
 // waitingWhy says why the baits in the "Baits waiting" check aren't planted
-// yet, and what lets ABA plant them: Full Disk Access, unless the service
+// yet, and what lets Decoyline plant them: Full Disk Access, unless the service
 // has it already (then it's up to macOS: the service keeps trying).
 func waitingWhy(*config.Config, *config.State) (why, fix string) {
 	if svcctl.Watching() {
-		return "macOS still doesn't let ABA make their folders, even with Full Disk Access. ABA tries again every 5 minutes", ""
+		return "macOS still doesn't let Decoyline make their folders, even with Full Disk Access. Decoyline tries again every 5 minutes", ""
 	}
-	return "macOS didn't let ABA make their folders. ABA plants them by itself once it has Full Disk Access",
-		"System Settings > Privacy & Security > Full Disk Access: switch on \"" + paths.ServiceDisplayName + "\" (ABA's background service)"
+	return "macOS didn't let Decoyline make their folders. Decoyline plants them by itself once it has Full Disk Access",
+		"System Settings > Privacy & Security > Full Disk Access: switch on \"" + paths.ServiceDisplayName + "\" (Decoyline's background service)"
 }
 
 func detectionRepair() repairPlan {

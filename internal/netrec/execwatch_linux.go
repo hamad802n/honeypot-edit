@@ -107,9 +107,9 @@ func WatchExecFiles(ctx context.Context, r *Record, logf func(string, ...any)) e
 // ones.
 const remarkEvery = 30 * time.Second
 
-// hostPathOf is the path, as ABA sees the files, of the file an exec
+// hostPathOf is the path, as Decoyline sees the files, of the file an exec
 // report's descriptor is open on (a deleted file by the name it had): ""
-// when the file was reached through a mount that isn't one of ABA's own
+// when the file was reached through a mount that isn't one of Decoyline's own
 // (ours, by mount ID): a program run inside its own sandbox or container,
 // reported by the name it sees there (/app/bin/…), which here is
 // something else, or nothing. Never a wrong name.
@@ -144,7 +144,7 @@ func mountIDOf(fd int) int {
 
 // markExecFilesystems marks every filesystem programs can be run from that
 // isn't marked yet (by its device number): n is how many are marked in all.
-// ours gets the ID of every mount ABA sees (see hostPathOf).
+// ours gets the ID of every mount Decoyline sees (see hostPathOf).
 func markExecFilesystems(fd int, marked map[uint64]bool, ours map[int]bool) (n int, err error) {
 	f, err := os.Open("/proc/self/mountinfo")
 	if err != nil {

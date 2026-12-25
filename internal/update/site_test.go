@@ -133,12 +133,12 @@ func (s *fakeSite) signedManifest(m Manifest, key ed25519.PrivateKey) []byte {
 }
 
 // wrapUnchecked is WrapManifest without its signature check, to serve
-// manifests ABA must refuse.
+// manifests Decoyline must refuse.
 func wrapUnchecked(payload, sig []byte) ([]byte, error) {
 	return []byte(fmt.Sprintf(`{"manifest": %q, "signature": %q}`, b64(payload), strings.TrimSpace(string(sig)))), nil
 }
 
-// stranger is a key ABA doesn't trust.
+// stranger is a key Decoyline doesn't trust.
 func stranger(t *testing.T) ed25519.PrivateKey {
 	_, priv, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {

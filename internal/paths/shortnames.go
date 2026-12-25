@@ -5,7 +5,7 @@ package paths
 // name, LOGIND~1, and "User Data" USERDA~1; a program can open a file by
 // either, in any mix along the path, and Windows reports the open by the
 // name it was given (the Security log, event tracing, folder change
-// notices). Everything ABA compares a reported path with is kept in the
+// notices). Everything Decoyline compares a reported path with is kept in the
 // long form, so a reported path is made long first (LongName), and the
 // fast watch, which matches folders on every file open on the PC, is given
 // every spelling of each folder it watches up front (Spellings).
@@ -72,7 +72,7 @@ func spellings(long string, short func(prefix string) string) []string {
 	return out
 }
 
-// shortMemo: the short names of files and folders ABA watches, by their
+// shortMemo: the short names of files and folders Decoyline watches, by their
 // folder's long form and their short name (lower case), for a reported
 // path whose file is gone by the time it's looked at (a bait deleted by
 // its short name, say).

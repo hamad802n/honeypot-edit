@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Each install's fake person has a made-up domain of its own, under the
-// reserved ending, kept with the persona; one kept by an older ABA (no
+// reserved ending, kept with the persona; one kept by an older Decoyline (no
 // "honey") gets the same one every time it's read.
 func TestHoneyDomain(t *testing.T) {
 	a, b := NewGen(), NewGen()

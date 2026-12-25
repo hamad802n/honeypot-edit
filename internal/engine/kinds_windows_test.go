@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 const (
@@ -162,7 +162,7 @@ func TestYouOpenedYourOwnBait(t *testing.T) {
 	a := only(f)
 	if a == nil || a.Tier != config.TierInfo || !a.Verdict.Yours || len(f.desktop) != 0 ||
 		a.Title != "You opened passwords.txt in Notepad" ||
-		a.Summary != "You opened passwords.txt in Notepad yourself (from File Explorer). That's fine: it's a fake file ABA keeps as a trap, and nothing in it is real" {
+		a.Summary != "You opened passwords.txt in Notepad yourself (from File Explorer). That's fine: it's a fake file Decoyline keeps as a trap, and nothing in it is real" {
 		t.Fatalf("%+v (told %v)", a, f.desktop)
 	}
 }

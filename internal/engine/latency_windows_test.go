@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/detect"
 )
 
-// "ABA froze it 0.1 s later" is when the instant path's freeze was done,
+// "Decoyline froze it 0.1 s later" is when the instant path's freeze was done,
 // not when the alert was put together (test 2026-12-10, R4: frozen 107 ms
 // after the open, said as 0.62 s on the card, the report, History).
 func TestInstantLatencyIsTheFreeze(t *testing.T) {

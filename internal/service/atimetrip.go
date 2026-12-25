@@ -12,12 +12,12 @@ import (
 // the event source dropped events (security review 2026-12-14, U02; round
 // 2 after the re-check).
 //
-// What ABA keeps is its own record, in the service's memory (nothing on the
+// What Decoyline keeps is its own record, in the service's memory (nothing on the
 // bait): each bait's last-read and last-status-change times (atime, ctime)
 // as of the last look. A bait whose last-read time moved since, or whose
 // status changed (its times put back by hand, a second name made for it:
 // both change ctime, which no program can set), with no open of it seen
-// since and no work of ABA's own on it, was read or tampered with unseen.
+// since and no work of Decoyline's own on it, was read or tampered with unseen.
 // Noticed late, not never.
 //
 // The baits look like any used file. Nothing is stamped on them at each
@@ -44,8 +44,8 @@ type atimeTrip struct {
 	// a bait open reads on through that open once it's let go, with no new
 	// open to see (released).
 	openers map[string][]uint32
-	own     int // ABA's own work on the baits under way
-	// ownDone: the baits ABA changed during its own work (ownChange while
+	own     int // Decoyline's own work on the baits under way
+	// ownDone: the baits Decoyline changed during its own work (ownChange while
 	// own > 0), taken as they are at its end (ownLook).
 	ownDone   map[string]bool
 	noAtime   []string // baits on a disk that records no reads
@@ -60,19 +60,19 @@ type atimeTrip struct {
 	processedTo func() time.Time
 	pending     map[string]pendingHit
 	strict      bool // the watch is partly blind: see duePending
-	// touched (optional): ABA wrote f's times itself (a re-arm): its
+	// touched (optional): Decoyline wrote f's times itself (a re-arm): its
 	// record of the bait's last write follows, or the health check would
 	// take it for a changed bait.
 	touched func(f string, written time.Time)
 	// toTell are the write-touches made under mu, told (touched) only once
-	// mu is let go: touched takes the state's lock, and ABA's own changes
+	// mu is let go: touched takes the state's lock, and Decoyline's own changes
 	// to the baits take mu while holding that lock (hide and show,
 	// planting: ownChange). Told under mu, the two wait for each other for
 	// good, and the watch stops (round 5).
 	toTell []touchNote
-	// wrote: when ABA last wrote each bait's times itself (a re-arm).
+	// wrote: when Decoyline last wrote each bait's times itself (a re-arm).
 	wrote map[string]time.Time
-	// quiet: when each bait was last read by a program ABA ignores
+	// quiet: when each bait was last read by a program Decoyline ignores
 	// (QuietRead): it's made sensitive again only much later (round 5).
 	quiet map[string]time.Time
 	// later (optional) asks for one more check after d: a read waiting for
@@ -80,12 +80,12 @@ type atimeTrip struct {
 	later func(d time.Duration)
 }
 
-// ownWriteQuiet: a bait ABA wrote less than this ago isn't blamed on a
+// ownWriteQuiet: a bait Decoyline wrote less than this ago isn't blamed on a
 // flood when a read of it turns up (FloodReadFound): Spotlight, iCloud or a
 // backup reads a file that was just written.
 const ownWriteQuiet = 10 * time.Minute
 
-// wroteLately reports whether ABA wrote bait f's times itself within d.
+// wroteLately reports whether Decoyline wrote bait f's times itself within d.
 func (t *atimeTrip) wroteLately(f string, d time.Duration) bool {
 	t.mu.Lock()
 	defer t.mu.Unlock()
@@ -128,10 +128,10 @@ type fileStamp struct {
 	links                      uint64 // its names (0: not known)
 }
 
-// baseTimes is a bait's times as of ABA's last look.
+// baseTimes is a bait's times as of Decoyline's last look.
 type baseTimes struct {
 	atime, mtime, ctime time.Time
-	at                  time.Time // when ABA looked
+	at                  time.Time // when Decoyline looked
 	rearmAt             time.Time // made sensitive again then (zero: it is)
 }
 
@@ -156,7 +156,7 @@ const (
 	rearmMax    = 2 * time.Minute
 	readBackMin = 2 * time.Second
 	readBackMax = 5 * time.Minute
-	// After a read by a program ABA ignores (Spotlight, Quick Look,
+	// After a read by a program Decoyline ignores (Spotlight, Quick Look,
 	// iCloud, a backup), a bait is left as it is until the next blind
 	// spell starts, or for quietRearmMin to quietRearmMax (round 5): a
 	// re-arm right after it would tell anyone who can have such a reader
@@ -253,7 +253,7 @@ func (t *atimeTrip) baseline(f string, fresh bool) {
 func spent(st fileStamp) bool { return !st.atime.Before(st.mtime) }
 
 // rearm makes a read bait record the next read again (see atimeTrip): a
-// write-touch, last written now and last read a little before. ABA's own
+// write-touch, last written now and last read a little before. Decoyline's own
 // record of the bait's last write follows (touched).
 func (t *atimeTrip) rearm(f string) {
 	st, err := t.stat(f)
@@ -328,7 +328,7 @@ func (t *atimeTrip) rearmSpentLocked() []atimeHit {
 	return append(hits, t.duePending(now)...)
 }
 
-// quietRead: bait f was read by a program ABA ignores (the engine's
+// quietRead: bait f was read by a program Decoyline ignores (the engine's
 // QuietRead). It isn't made sensitive again soon (see quietRearmMin).
 func (t *atimeTrip) quietRead(f string) {
 	t.mu.Lock()
@@ -373,12 +373,12 @@ func (t *atimeTrip) saw(path string, at time.Time, pid uint32) {
 	}
 }
 
-// released: ABA let go of the frozen processes pids (It's mine, Unfreeze,
+// released: Decoyline let go of the frozen processes pids (It's mine, Unfreeze,
 // a trust, or ended them). A bait one of them was seen opening counts as
 // seen opened again now: a program frozen while it held the bait open reads
 // on through that same open once it runs again, and nothing new is opened
 // for the watch to see (final test phase, Linux line 3b: VS Code, answered
-// "It's mine", gave a "read without ABA's watch seeing who read it" notice
+// "It's mine", gave a "read without Decoyline's watch seeing who read it" notice
 // for the very bait it was caught opening, re-armed while it was frozen).
 // Only those baits, and only from now: the next read of any other bait is
 // judged as before.
@@ -402,11 +402,11 @@ func (t *atimeTrip) released(pids []uint32) {
 	}
 }
 
-// ownLook notes that ABA itself is about to work on the baits (a health
+// ownLook notes that Decoyline itself is about to work on the baits (a health
 // check, a repair). What was found before it is reported first. The func it
-// returns ends it: every bait whose last-write time ABA didn't change
-// meanwhile is judged then as at any check (a read during ABA's own work is
-// no less a read: security review 2026-12-14, U02 round 3); only a bait ABA
+// returns ends it: every bait whose last-write time Decoyline didn't change
+// meanwhile is judged then as at any check (a read during Decoyline's own work is
+// no less a read: security review 2026-12-14, U02 round 3); only a bait Decoyline
 // rewrote is taken as it is now. Nothing is stamped on the baits.
 func (t *atimeTrip) ownLook() (done func()) {
 	t.mu.Lock()
@@ -432,7 +432,7 @@ func (t *atimeTrip) ownLook() (done func()) {
 				was, ok := t.base[f]
 				st, err := t.stat(f)
 				if !ok || err != nil || !st.mtime.Equal(was.mtime) || t.ownDone[f] {
-					t.baseline(f, true) // (rewritten or changed by ABA, or new)
+					t.baseline(f, true) // (rewritten or changed by Decoyline, or new)
 					continue
 				}
 				if h, ok := t.checkOne(f, was, st, now); ok {
@@ -450,7 +450,7 @@ func (t *atimeTrip) ownLook() (done func()) {
 	}
 }
 
-// ownChange: ABA itself is about to change bait f's attributes, times or
+// ownChange: Decoyline itself is about to change bait f's attributes, times or
 // contents (baits.OwnChange: hide and show, Blend, an app file's rewrite).
 // f is judged now, as it is before the change; the func it returns takes
 // the file as it is after it as its new normal. That file only: a read of
@@ -459,8 +459,8 @@ func (t *atimeTrip) ownChange(f string) (done func()) {
 	t.mu.Lock()
 	t.init()
 	if t.own > 0 {
-		// Within ABA's own look (a decoys refresh planting again, a
-		// health check's repair): f is ABA's, taken as it is at the look's
+		// Within Decoyline's own look (a decoys refresh planting again, a
+		// health check's repair): f is Decoyline's, taken as it is at the look's
 		// end. Judged now it would be the new file against the old decoy's
 		// times (final Linux smoke on 4k: a "read without the watch seeing
 		// who" per refreshed decoy).
@@ -493,9 +493,9 @@ func (t *atimeTrip) ownChange(f string) (done func()) {
 	}
 }
 
-// check looks at every bait: a read or change since ABA last looked that
+// check looks at every bait: a read or change since Decoyline last looked that
 // the watch didn't see is returned (each once). Read baits due are made
-// sensitive again. While ABA itself is working on the baits it judges none
+// sensitive again. While Decoyline itself is working on the baits it judges none
 // (its end does: ownLook).
 func (t *atimeTrip) check() []atimeHit {
 	t.mu.Lock()
@@ -534,7 +534,7 @@ func (t *atimeTrip) checkLocked() []atimeHit {
 	return append(hits, t.duePending(now)...)
 }
 
-// checkOne judges f, as it is now (st), against ABA's last look (was): a
+// checkOne judges f, as it is now (st), against Decoyline's last look (was): a
 // hit now, or none (a read waits in pending while the watch may still be
 // catching up with its event).
 func (t *atimeTrip) checkOne(f string, was baseTimes, st fileStamp, now time.Time) (atimeHit, bool) {
@@ -554,7 +554,7 @@ func (t *atimeTrip) checkOne(f string, was baseTimes, st fileStamp, now time.Tim
 	// nothing can have been hidden, it waits for the watch like a read, and
 	// an open the watch saw explains it: the file has one name, and either
 	// its last-read time moved on (the read shows: nothing was put back) or
-	// it recorded no reads already at ABA's last look (spent: a read leaves
+	// it recorded no reads already at Decoyline's last look (spent: a read leaves
 	// no time to put back). Never while the watch is partly blind.
 	hidden := changed && st.mtime.Equal(was.mtime)
 	if hidden {
@@ -602,7 +602,7 @@ const (
 )
 
 // duePending judges the reads that waited long enough: one with no open of
-// it seen since ABA's look before it is a hit; one with an open seen is a
+// it seen since Decoyline's look before it is a hit; one with an open seen is a
 // hit too while the watch is partly blind (strict: a seen open then doesn't
 // rule out an unseen read before it), marked Seen.
 func (t *atimeTrip) duePending(now time.Time) []atimeHit {

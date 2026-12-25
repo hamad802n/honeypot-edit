@@ -7,9 +7,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/ui"
 )
 
 // allowCmd shows and takes back the "Always allow this program for these
@@ -19,9 +19,9 @@ func allowCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "allow",
 		Short: "The programs you always allowed to read your logins",
-		Long: "When ABA holds a program that read more of your logins than it needs, \"Always allow\" lets\n" +
+		Long: "When Decoyline holds a program that read more of your logins than it needs, \"Always allow\" lets\n" +
 			"it read those from now on. `aba allow list` shows each one; `aba allow remove <number>` takes\n" +
-			"it back (the next time it reads them, ABA holds it again).",
+			"it back (the next time it reads them, Decoyline holds it again).",
 		Example: "  aba allow list\n  aba allow remove 2",
 		Args:    cobra.NoArgs,
 		RunE:    func(cmd *cobra.Command, args []string) error { return allowList() },
@@ -99,7 +99,7 @@ func allowRemove(arg string) error {
 		return err
 	}
 	if err := allowReload(); err != nil {
-		fmt.Println(ui.Warn.Render(ui.IconWarn) + " ABA's service didn't pick it up yet: " + err.Error())
+		fmt.Println(ui.Warn.Render(ui.IconWarn) + " Decoyline's service didn't pick it up yet: " + err.Error())
 	}
 	logAnswer("Take back Always allow", gone.AlertID, allowWords(gone), "taken back")
 	fmt.Println(ui.Good.Render(ui.IconOK) + " Taken back: " + allowWords(gone) + ui.Dim.Render(" is held again when it reads them."))

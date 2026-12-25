@@ -51,9 +51,9 @@ func TestWavePassesAReaderJudgedHarmless(t *testing.T) {
 	if v.Passable([]Reader{indexer, stealer}, 7) {
 		t.Fatal("an unknown reader paused next to the harmless one passed")
 	}
-	// ABA itself paused alongside the harmless reader: passes.
+	// Decoyline itself paused alongside the harmless reader: passes.
 	if !v.Passable([]Reader{indexer, {PID: 7}}, 7) {
-		t.Fatal("ABA's own thread next to the harmless reader stopped the pass")
+		t.Fatal("Decoyline's own thread next to the harmless reader stopped the pass")
 	}
 	// Nobody paused: not passable (the full job looks back for a late guard).
 	if v.Passable(nil, 7) {

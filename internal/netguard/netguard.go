@@ -1,5 +1,5 @@
 // Package netguard cuts network access: for one program, or for the whole PC
-// except ABA's own alerts ("isolation").
+// except Decoyline's own alerts ("isolation").
 //
 // What it puts in place is persistent: it survives reboots and a stopped
 // service, so a stealer can't wait out the isolation. `aba release` removes it.
@@ -9,7 +9,7 @@
 // Linux and macOS.
 package netguard
 
-// Status reports what ABA currently enforces.
+// Status reports what Decoyline currently enforces.
 type Status struct {
 	Isolated bool
 	Rules    int

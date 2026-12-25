@@ -8,8 +8,8 @@ import (
 )
 
 // A planted bait's NTFS change time (readable by any program without
-// opening the file) is as old as its last write, not the moment ABA made
-// it, even after ABA's later steps on it (hiding it here; its owner and
+// opening the file) is as old as its last write, not the moment Decoyline made
+// it, even after Decoyline's later steps on it (hiding it here; its owner and
 // audit rule in a real install), which each move it to now.
 func TestBaitChangeTimeLooksUsed(t *testing.T) {
 	u := testUser(t)
@@ -34,7 +34,7 @@ func TestBaitChangeTimeLooksUsed(t *testing.T) {
 	if d := c.Sub(w); d < 0 || d > 2*time.Second || time.Since(c) < 24*time.Hour {
 		t.Fatalf("change time %v, last written %v", c, w)
 	}
-	// A folder ABA made: the same.
+	// A folder Decoyline made: the same.
 	dir := filepath.Join(u.LocalAppData, "Fake", "User Data")
 	if _, err := f.mkdirAll(dir); err != nil {
 		t.Fatal(err)

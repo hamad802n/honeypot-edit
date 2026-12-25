@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // stillFrozen reports whether the record f of a frozen process is still
@@ -35,7 +35,7 @@ const orphanGrace = 2 * time.Minute
 // holds and the orphans: frozen for a catch whose file is gone (deleted from
 // History by hand, or never saved: a full disk). Nothing in the app shows an
 // orphan, or lets it go, so the health check lets it run again: a frozen
-// program nobody can see or answer is the one outcome ABA must never leave
+// program nobody can see or answer is the one outcome Decoyline must never leave
 // behind. An entry with no alert ID is left as it is.
 func orphanFrozen(frozen []config.FrozenProcess, now time.Time, gone func(alertID string) bool) (keep, orphans []config.FrozenProcess) {
 	for _, f := range frozen {

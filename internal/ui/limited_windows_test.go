@@ -9,13 +9,13 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/svcctl"
 )
 
-// Without admin rights ABA's own files can't be read (they list every bait).
+// Without admin rights Decoyline's own files can't be read (they list every bait).
 // The dashboard must still say whether you're protected, from the summary the
 // service publishes, and must not show what it can't know.
 func TestDashboardWithoutAdminRights(t *testing.T) {

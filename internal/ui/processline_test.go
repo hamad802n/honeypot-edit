@@ -3,10 +3,10 @@ package ui
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"decoyline/internal/alerts"
 )
 
-// The Reader's process line never says "(pid 0)": a program ABA knows only
+// The Reader's process line never says "(pid 0)": a program Decoyline knows only
 // by its file (a starter that had quit) had exited (Linux night 2026-12-10).
 func TestProcessLine(t *testing.T) {
 	for _, c := range []struct {

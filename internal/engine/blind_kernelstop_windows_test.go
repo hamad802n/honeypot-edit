@@ -6,19 +6,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
 )
 
 // The kernel's record of program starts stopped by something other than
-// ABA: a warning that says ABA can't confirm which program started which
-// until it runs, and whether ABA started it again.
+// Decoyline: a warning that says Decoyline can't confirm which program started which
+// until it runs, and whether Decoyline started it again.
 func TestProcessRecordStopIsAWarning(t *testing.T) {
 	for _, back := range []bool{true, false} {
 		e, f := blindSetup("balanced")
-		done := "ABA started it again"
+		done := "Decoyline started it again"
 		if !back {
-			done = "ABA couldn't start it again (Windows refused it): it keeps trying"
+			done = "Decoyline couldn't start it again (Windows refused it): it keeps trying"
 		}
 		e.HandleAccess(&detect.Access{Time: time.Now(), Op: detect.OpBlind, Blind: &detect.Blind{Kind: ProcessRecordKind, Key: "processrecord-stop",
 			Target: "the system's record of program starts", What: "stopped the system's record of program starts", Done: done}})
@@ -40,7 +40,7 @@ func TestProcessRecordStoppedAgainIsCritical(t *testing.T) {
 	stop := func(n int, strong bool) {
 		e.HandleAccess(&detect.Access{Time: time.Now(), Op: detect.OpBlind, Blind: &detect.Blind{Kind: ProcessRecordKind,
 			Key: fmt.Sprintf("processrecord-stop-%d", n), Strong: strong, What: "stopped the system's record of program starts",
-			Done: "ABA started it again"}})
+			Done: "Decoyline started it again"}})
 	}
 	stop(1, false)
 	stop(2, true)

@@ -10,8 +10,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/appsec"
+	"decoyline/internal/sysenv"
 )
 
 // AppLaunch is how the desktop app was started in one session. It holds the
@@ -181,7 +181,7 @@ func sessionRole(user windows.Token) (TokenPick, error) {
 // the elevated app's browser engine), and with the machine's own Windows,
 // Program Files and ProgramData folders, PATH, and the person's folders
 // from the machine's list of profiles, whatever HKCU\Environment says
-// (sysenv.Clean: an elevated app reading ABA's data from a folder the person
+// (sysenv.Clean: an elevated app reading Decoyline's data from a folder the person
 // chose is theirs to steer). The app cleans its own environment too.
 func appEnvironment(tok windows.Token) ([]uint16, error) {
 	env, err := tok.Environ(false)

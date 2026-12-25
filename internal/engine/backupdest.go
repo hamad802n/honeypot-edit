@@ -1,8 +1,8 @@
 package engine
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
 )
 
 type backupDestinations interface {

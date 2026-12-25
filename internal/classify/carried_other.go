@@ -2,7 +2,7 @@
 
 package classify
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+import "decoyline/internal/provenance"
 
 // byCarried: on macOS and Linux a runtime is judged by the chain that led
 // to the read (byOrigin), the script it runs included: a script in a folder

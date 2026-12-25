@@ -15,13 +15,13 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/people"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/people"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/sysenv"
+	"decoyline/internal/winsec"
 )
 
 // CurrentUser is the person being protected: the person at this computer,
@@ -30,7 +30,7 @@ import (
 func CurrentUser() (config.UserInfo, error) { return people.Current() }
 
 // removeOldVersions run right after the first check: clearing away what earlier
-// generations of ABA left behind.
+// generations of Decoyline left behind.
 func removeOldVersions() []Step {
 	return []Step{{Name: "Cleaning up older versions", Soft: true, Run: migrateLegacy}}
 }
@@ -53,7 +53,7 @@ func detectionSteps() []Step {
 			return "", err
 		}
 		_, err = winsec.EnsureFileSystemAudit()
-		return "how ABA sees who opens a bait", err
+		return "how Decoyline sees who opens a bait", err
 	}}}
 }
 
@@ -83,7 +83,7 @@ func restoreSteps() []Step {
 	return steps
 }
 
-// ClearClientRules takes ABA's audit rule off the Discord modules folders it
+// ClearClientRules takes Decoyline's audit rule off the Discord modules folders it
 // put one on (only that rule: see winsec.ClearClientAudit), each as its own
 // person's folder (see baits.HoldDir).
 func ClearClientRules(st *config.State) (string, error) {
@@ -147,7 +147,7 @@ func ClearRecorderRules(st *config.State) (string, error) {
 // deleteProgramFiles removes the install folder on uninstall, including the
 // program that's doing the uninstalling.
 //
-// Every ABA program still running from the folder is ended first, old copies
+// Every Decoyline program still running from the folder is ended first, old copies
 // an update renamed (aba.exe.old-<n>) included: one left running keeps its
 // file, and with it the folder (test run 3, B16). Spared: this program, the
 // programs that started it (a terminal's aba.exe that asked for
@@ -513,5 +513,5 @@ func labelSteps() []Step { return nil }
 // nothing to label here.
 func LabelProgramFiles() (string, error) { return "", nil }
 
-// tidyAfterData: the data folder has nothing around it of ABA's to remove.
+// tidyAfterData: the data folder has nothing around it of Decoyline's to remove.
 func tidyAfterData() {}

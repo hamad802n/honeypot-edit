@@ -3,10 +3,10 @@ package service
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/trusted"
+	"decoyline/internal/trusted"
 )
 
-// startTrusted opens the short record of bait touches by programs ABA
+// startTrusted opens the short record of bait touches by programs Decoyline
 // trusts outright (package trusted) and has the engine note them into it:
 // in memory, written out with the counts every minute (main loop) and as
 // the service stops. Before the watchers start. In every build: `aba alerts

@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/trusted"
+	"decoyline/internal/trusted"
 )
 
-// `aba alerts --all` lists the touches by programs ABA trusts in a short
+// `aba alerts --all` lists the touches by programs Decoyline trusts in a short
 // section under the table: the program, the reason in words, the count,
 // its file and the baits.
 func TestAlertsAllListsTrustedTouches(t *testing.T) {

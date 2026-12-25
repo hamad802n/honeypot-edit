@@ -9,7 +9,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // IsHidden reports whether the file at p is hidden: Linux has no hidden flag,
@@ -39,10 +39,10 @@ func readHiddenList(dir string) (string, error) {
 		return "", err
 	}
 	if !fi.Mode().IsRegular() {
-		return "", fmt.Errorf("%s isn't an ordinary file: ABA leaves it alone", hp)
+		return "", fmt.Errorf("%s isn't an ordinary file: Decoyline leaves it alone", hp)
 	}
 	if fi.Size() > maxHiddenList {
-		return "", fmt.Errorf("%s is too big to be a list of names: ABA leaves it alone", hp)
+		return "", fmt.Errorf("%s is too big to be a list of names: Decoyline leaves it alone", hp)
 	}
 	f, err := paths.OpenRegular(hp)
 	if err != nil {
@@ -54,7 +54,7 @@ func readHiddenList(dir string) (string, error) {
 		return "", err
 	}
 	if len(b) > maxHiddenList {
-		return "", fmt.Errorf("%s is too big to be a list of names: ABA leaves it alone", hp)
+		return "", fmt.Errorf("%s is too big to be a list of names: Decoyline leaves it alone", hp)
 	}
 	return string(b), nil
 }
@@ -63,7 +63,7 @@ func readHiddenList(dir string) (string, error) {
 // takes it off. Run with the person's own rights (see asPerson), so the list
 // is theirs and a link swapped in leads nowhere they couldn't write anyway.
 // The other names on it stay as they are; a list left with nothing on it
-// that ABA would have made is removed. The bait itself isn't touched.
+// that Decoyline would have made is removed. The bait itself isn't touched.
 func (*bfs) setHidden(p string, on bool) error {
 	dir, name := filepath.Dir(p), filepath.Base(p)
 	list, err := readHiddenList(dir)
@@ -92,7 +92,7 @@ func (*bfs) setHidden(p string, on bool) error {
 	}
 	if fi, err := f.Stat(); err != nil || !fi.Mode().IsRegular() {
 		f.Close()
-		return fmt.Errorf("%s isn't an ordinary file: ABA leaves it alone", hp)
+		return fmt.Errorf("%s isn't an ordinary file: Decoyline leaves it alone", hp)
 	}
 	_, err = f.WriteString(next)
 	if e := f.Close(); err == nil {

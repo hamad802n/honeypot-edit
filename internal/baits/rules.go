@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // AppRule is a setting for a protected target, independent of the program

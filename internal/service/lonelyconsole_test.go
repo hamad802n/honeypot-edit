@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Test beta.19: conhost.exe (pid 11068) stayed frozen for half an hour after

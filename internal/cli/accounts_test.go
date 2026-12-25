@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 func TestAccountChoicesAndSafeTest(t *testing.T) {

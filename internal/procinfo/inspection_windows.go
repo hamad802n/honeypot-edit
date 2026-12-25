@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/safefile"
 )
 
 // StartedAt says when a process started.
@@ -141,7 +141,7 @@ func OpenFiles(pid uint32) ([]string, error) {
 
 // queryFile takes ownership of the duplicate. A slow lookup may still
 // be using it when the caller gives up. The worker must close it even
-// then, or ABA itself can keep the file open and prevent rearming.
+// then, or Decoyline itself can keep the file open and prevent rearming.
 func queryFile[T any](h windows.Handle, read func(windows.Handle) T) (T, bool) {
 	done := make(chan T, 1)
 	go func() {

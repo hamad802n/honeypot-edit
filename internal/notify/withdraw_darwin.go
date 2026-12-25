@@ -5,11 +5,11 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
-// Withdraw takes down the notifications of alert id that ABA.app posted
-// (withdraw.go): only ABA.app may, so it's asked to (aba-app --notify with
+// Withdraw takes down the notifications of alert id that Decoyline.app posted
+// (withdraw.go): only Decoyline.app may, so it's asked to (aba-app --notify with
 // a withdrawal). One shown through AppleScript stays: it's Script Editor's.
 func Withdraw(id string) {
 	if !ValidWithdraw(id) || !AppAvailable() {

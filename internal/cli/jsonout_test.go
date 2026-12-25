@@ -56,7 +56,7 @@ func TestJSONSuccess(t *testing.T) {
 		t.Fatalf("want exactly one line (the result), got %q", lines)
 	}
 	res := lastResult(t, lines)
-	if !res.OK || !strings.Contains(res.Message, "A Better Antivirus") {
+	if !res.OK || !strings.Contains(res.Message, "Decoyline") {
 		t.Fatalf("got %+v", res)
 	}
 }
@@ -110,7 +110,7 @@ func TestScanModes(t *testing.T) {
 }
 
 func TestPlainMessage(t *testing.T) {
-	if got := plainMessage("▄▀█ █▄▄ ▄▀█   A Better Antivirus\n█▀█ █▄█ █▀█   doctor\nService running\n"); got != "Service running" {
+	if got := plainMessage("▄▀█ █▄▄ ▄▀█   Decoyline\n█▀█ █▄█ █▀█   doctor\nService running\n"); got != "Service running" {
 		t.Fatalf("banner kept: %q", got)
 	}
 	in := "\x1b[32m✓\x1b[0m killed NitroGen-Free.exe (pid 9120)\n\n ✗ kill pid 9188: access denied\n  Press Enter to close this window…\n"
@@ -129,7 +129,7 @@ func TestStepOnlyWithJSON(t *testing.T) {
 		t.Fatal("step printed without --json")
 	}
 	jsonMode = true
-	step("Waiting for ABA to catch it…")
+	step("Waiting for Decoyline to catch it…")
 	var ev JSONEvent
 	if err := json.Unmarshal([]byte(strings.TrimSpace(b.String())), &ev); err != nil || ev.Event != "step" || ev.Text == "" {
 		t.Fatalf("got %q", b.String())

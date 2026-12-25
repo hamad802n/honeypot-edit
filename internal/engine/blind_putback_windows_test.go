@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
 )
 
 // putBackCounter is a change whose putting back is counted.
@@ -72,11 +72,11 @@ func TestDefenderChangeUnconfirmedStarterPutBack(t *testing.T) {
 				if !strings.Contains(r, "unconfirmed") || !strings.Contains(r, c.want) {
 					t.Fatalf("reasons: %v", a.Verdict.Reasons)
 				}
-				if c.putBack != strings.Contains(r, "ABA put the change back") || c.putBack != strings.Contains(a.Summary, "ABA put it back") {
+				if c.putBack != strings.Contains(r, "Decoyline put the change back") || c.putBack != strings.Contains(a.Summary, "Decoyline put it back") {
 					t.Fatalf("words don't match what was done: summary %q reasons %v", a.Summary, a.Verdict.Reasons)
 				}
 				if c.putBack && strings.Contains(r, "if that wasn't you") {
-					t.Fatalf("advice to undo what ABA undid: %v", a.Verdict.Reasons)
+					t.Fatalf("advice to undo what Decoyline undid: %v", a.Verdict.Reasons)
 				}
 			})
 		}
@@ -84,7 +84,7 @@ func TestDefenderChangeUnconfirmedStarterPutBack(t *testing.T) {
 }
 
 // The same program making the change again and again: each new change is
-// put back once and joins the one alert; ABA's own putting back is never
+// put back once and joins the one alert; Decoyline's own putting back is never
 // itself a change to answer, so it can't loop.
 func TestDefenderChangeUnconfirmedPutBackOncePerChange(t *testing.T) {
 	e, f := blindSetup("balanced")
@@ -105,7 +105,7 @@ func TestDefenderChangeUnconfirmedPutBackOncePerChange(t *testing.T) {
 	self.Image = ""
 	e.HandleAccess(self)
 	if n != 2 {
-		t.Fatalf("ABA's own change was answered: %d", n)
+		t.Fatalf("Decoyline's own change was answered: %d", n)
 	}
 }
 
@@ -133,7 +133,7 @@ func TestDefenderRunningStarterBehindRecordLink(t *testing.T) {
 }
 
 // Tamper Protection already kept the setting, or putting it back failed:
-// the alert never says ABA put it back.
+// the alert never says Decoyline put it back.
 func TestDefenderUnconfirmedPutBackWordsSayWhatHappened(t *testing.T) {
 	for _, c := range []struct {
 		name    string
@@ -143,7 +143,7 @@ func TestDefenderUnconfirmedPutBackWordsSayWhatHappened(t *testing.T) {
 	}{
 		{"blocked by Tamper Protection", true, false, ""},
 		{"putting back failed", false, true, "tried to put the change back but couldn't"},
-		{"put back", false, false, "ABA put the change back"},
+		{"put back", false, false, "Decoyline put the change back"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			e, f := blindSetup("balanced")
@@ -159,8 +159,8 @@ func TestDefenderUnconfirmedPutBackWordsSayWhatHappened(t *testing.T) {
 			e.HandleAccess(oa)
 			a := only(f)
 			r := strings.Join(a.Verdict.Reasons, "|")
-			if strings.Contains(r, "ABA put the change back") != (c.want == "ABA put the change back") ||
-				(c.want != "" && !strings.Contains(r, c.want)) || strings.Contains(a.Summary, "ABA put it back") != (c.want == "ABA put the change back") {
+			if strings.Contains(r, "Decoyline put the change back") != (c.want == "Decoyline put the change back") ||
+				(c.want != "" && !strings.Contains(r, c.want)) || strings.Contains(a.Summary, "Decoyline put it back") != (c.want == "Decoyline put the change back") {
 				t.Fatalf("summary %q reasons %v", a.Summary, a.Verdict.Reasons)
 			}
 			if c.blocked && n != 0 {
@@ -170,7 +170,7 @@ func TestDefenderUnconfirmedPutBackWordsSayWhatHappened(t *testing.T) {
 	}
 }
 
-// A program that makes the change again right after ABA put it back: put
+// A program that makes the change again right after Decoyline put it back: put
 // back every time (once per report) where a first change by it would be,
 // judged as a first change (here: an unconfirmed starter, so no one is
 // critical, frozen or cut off); the alert says it was made again. The

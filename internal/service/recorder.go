@@ -16,13 +16,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
+	"decoyline/internal/config"
+	"decoyline/internal/engine"
+	"decoyline/internal/netrec"
+	"decoyline/internal/paths"
+	"decoyline/internal/platform"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/recorder"
 )
 
 // recorderState is what the service keeps about the recorder.
@@ -94,7 +94,7 @@ func (s *server) netOff(why string) {
 	}
 }
 
-// Lineage is what started pid (created at createTime), as ABA's record of
+// Lineage is what started pid (created at createTime), as Decoyline's record of
 // process starts saw it: see engine.Ops. On Windows the network record
 // keeps it, with processes' creation times as FILETIMEs (100 ns since
 // 1601); on macOS and Linux the start record (recordedStarters).
@@ -120,7 +120,7 @@ func forebearAncestor(f netrec.Forebear) procinfo.Ancestor {
 }
 
 // Origin is how the process pid created at createTime came to be, as
-// ABA's record of process starts saw it (Windows: see netrec's origin.go):
+// Decoyline's record of process starts saw it (Windows: see netrec's origin.go):
 // real is what really started it, where that isn't the parent it named
 // (faked; real.PID 0 when the record can't name it), with that parent's
 // name in real.Claimed; confirmed is false where the record didn't see it
@@ -160,7 +160,7 @@ func (s *server) LineageNow(pid uint32, createTime int64) (out []procinfo.Ancest
 }
 
 // StartOf is when the process pid that was running at at started (its
-// create time, as procinfo gives it), and its program, as ABA's record of
+// create time, as procinfo gives it), and its program, as Decoyline's record of
 // process starts saw it: see engine.Ops. 0 where the record can't say for
 // sure. A reader of your keys that ended within a millisecond is named by
 // it (Linux: from the exec report, see netrec.Record.Execed).
@@ -178,7 +178,7 @@ func (s *server) StartOf(pid uint32, at time.Time) (int64, string) {
 	return toFileTime(start), image
 }
 
-// RecordedCommandLine is the command line ABA's record of process starts
+// RecordedCommandLine is the command line Decoyline's record of process starts
 // kept for the process pid created at createTime ("" if none): the script
 // an interpreter that has ended ran. See engine.Ops.
 func (s *server) RecordedCommandLine(pid uint32, createTime int64) string {
@@ -194,7 +194,7 @@ func (s *server) RecordedCommandLine(pid uint32, createTime int64) string {
 }
 
 // Offspring is what the process pid (created at createTime) started, and
-// what those started, as ABA's record of process starts saw it, whoever
+// what those started, as Decoyline's record of process starts saw it, whoever
 // their parent is now: see engine.Ops. A running one is only said to run
 // where its live start matches the record's (a PID used again since is
 // someone else).
@@ -291,7 +291,7 @@ func (s *server) syncRecorder(st *config.State) {
 			// data" only: the network record as with the recorder off.)
 			s.netOff("it's switched off (turn it on " + "in Settings > Traps" + ")")
 		}
-		var made []string // folders ABA made for its decoys
+		var made []string // folders Decoyline made for its decoys
 		for _, bs := range st.Baits {
 			if bs.Status != "retired" {
 				made = append(made, bs.CreatedDirs...)
@@ -307,10 +307,10 @@ func (s *server) syncRecorder(st *config.State) {
 		s.fastReadSync(cfg, stores)
 		check := recorder.NewStoreCheck()
 		for _, store := range stores {
-			// Only the real files count: where ABA planted a decoy of an app
+			// Only the real files count: where Decoyline planted a decoy of an app
 			// that isn't installed (a Brave profile on a Mac without Brave),
 			// its folder holds baits (and their decoy's other files) alone,
-			// and the report mustn't say ABA was watching "your Brave"
+			// and the report mustn't say Decoyline was watching "your Brave"
 			// (Mac VM pass, 2026-12-09).
 			real := realFiles(store.Resolve(), isBait, made)
 			watched := false
@@ -340,9 +340,9 @@ func (s *server) syncRecorder(st *config.State) {
 }
 
 // realFiles counts the files of a store that are the app's own: not a bait,
-// and not beside one in a folder ABA made (made: the folders it created for
+// and not beside one in a folder Decoyline made (made: the folders it created for
 // its decoys). A decoy's other files, such as the lock and log files of a
-// wallet's database, sit in the bait's folder: ABA made them too. A bait put
+// wallet's database, sit in the bait's folder: Decoyline made them too. A bait put
 // into a folder of yours is another matter: the spare SSH key sits among your
 // real keys in ~/.ssh, and counting those as the decoy's made the report say
 // "your SSH keys: absent" on every machine with that bait (Linux night,
@@ -436,7 +436,7 @@ func (s *server) recorderHealth(add func(name string, ok bool, detail string, la
 	switch {
 	case cfg == nil:
 	case cfg.NoRecorder:
-		add("Flight recorder", true, "off (turn it on "+"in Settings > Traps"+"): after a catch, ABA can't say whether the program had been at your real data")
+		add("Flight recorder", true, "off (turn it on "+"in Settings > Traps"+"): after a catch, Decoyline can't say whether the program had been at your real data")
 	case s.recWhy != "":
 		add("Flight recorder", false, s.recWhy, "recorder", config.StateOf(s.recWhy))
 	default:
@@ -446,12 +446,12 @@ func (s *server) recorderHealth(add func(name string, ok bool, detail string, la
 		ns := s.netRec.Status()
 		switch {
 		case ns.Running:
-			add("Network record", true, fmt.Sprintf("on since %s: notes which programs send data off this %s, so after a catch ABA can say whether anything left (it never alerts on its own)",
+			add("Network record", true, fmt.Sprintf("on since %s: notes which programs send data off this %s, so after a catch Decoyline can say whether anything left (it never alerts on its own)",
 				ns.Since.Local().Format("Jan 2 15:04"), platform.PC))
 		case runtime.GOOS != "windows":
 			// Not there yet: nothing to check.
 		default:
-			add("Network record", false, "not running: "+ns.Why+". After a catch, ABA can't say whether anything left this "+platform.PC, "network-record", config.StateOf(ns.Why))
+			add("Network record", false, "not running: "+ns.Why+". After a catch, Decoyline can't say whether anything left this "+platform.PC, "network-record", config.StateOf(ns.Why))
 		}
 	}
 	s.fastHealth(cfg, add)

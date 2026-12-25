@@ -14,10 +14,10 @@ import (
 	"syscall"
 	"time"
 
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/safefile"
 	"github.com/tailscale/wf"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
 	"golang.org/x/sys/windows"
 )
 
@@ -51,7 +51,7 @@ func ruleID(parts ...string) wf.RuleID {
 }
 
 func open() (*wf.Session, error) {
-	s, err := wf.New(&wf.Options{Name: "A Better Antivirus", Description: "A Better Antivirus network response"})
+	s, err := wf.New(&wf.Options{Name: "Decoyline", Description: "Decoyline network response"})
 	if err != nil {
 		return nil, fmt.Errorf("open Windows Filtering Platform: %w", err)
 	}
@@ -72,7 +72,7 @@ func ensureBase(s *wf.Session) error {
 		has = has || p.ID == providerID
 	}
 	if !has {
-		if err := s.AddProvider(&wf.Provider{ID: providerID, Name: "A Better Antivirus", Description: "A Better Antivirus bait response", Persistent: true}); err != nil {
+		if err := s.AddProvider(&wf.Provider{ID: providerID, Name: "Decoyline", Description: "Decoyline bait response", Persistent: true}); err != nil {
 			return fmt.Errorf("add WFP provider: %w", err)
 		}
 	}
@@ -85,7 +85,7 @@ func ensureBase(s *wf.Session) error {
 			return nil
 		}
 	}
-	if err := s.AddSublayer(&wf.Sublayer{ID: sublayerID, Name: "A Better Antivirus", Description: "A Better Antivirus bait response", Persistent: true, Provider: providerID, Weight: 0xffff}); err != nil {
+	if err := s.AddSublayer(&wf.Sublayer{ID: sublayerID, Name: "Decoyline", Description: "Decoyline bait response", Persistent: true, Provider: providerID, Weight: 0xffff}); err != nil {
 		return fmt.Errorf("add WFP sublayer: %w", err)
 	}
 	return nil
@@ -121,7 +121,7 @@ func isolationRuleIDs() []wf.RuleID {
 	return ids
 }
 
-// self is ABA's own app ID, learnt once (PrepareSelf, at the service's
+// self is Decoyline's own app ID, learnt once (PrepareSelf, at the service's
 // start): cutting the network must never depend on looking at a file in
 // that moment (a stuck look, or every look under way: see safefile).
 var self struct {
@@ -129,8 +129,8 @@ var self struct {
 	exe, appID string
 }
 
-// PrepareSelf learns selfExe's app ID (ABA's own program, so its alerts
-// still get out once the PC is cut off). ABA's own install path is the
+// PrepareSelf learns selfExe's app ID (Decoyline's own program, so its alerts
+// still get out once the PC is cut off). Decoyline's own install path is the
 // administrator's choice, not a caught program's, so it's asked the plain
 // way, links and all (Program Files moved to another drive by a junction
 // is still Program Files), not through safefile.
@@ -166,26 +166,26 @@ func Isolate(selfExe string) error {
 	defer s.Close()
 	appID, idErr := selfAppID(selfExe)
 	lastSelfErr.Store(&idErr)
-	// Permits go in before the blocks so ABA itself is never cut off, even briefly.
+	// Permits go in before the blocks so Decoyline itself is never cut off, even briefly.
 	var permits, blocks []*wf.Rule
 	for _, l := range allLayers {
 		permits = append(permits,
-			&wf.Rule{ID: ruleID("isolate", l.String(), "loopback"), Name: "ABA: isolate (allow loopback)", Layer: l, Weight: wPermitLoop, Action: wf.ActionPermit,
+			&wf.Rule{ID: ruleID("isolate", l.String(), "loopback"), Name: "Decoyline: isolate (allow loopback)", Layer: l, Weight: wPermitLoop, Action: wf.ActionPermit,
 				Conditions: []*wf.Match{{Field: wf.FieldFlags, Op: wf.MatchTypeFlagsAllSet, Value: wf.ConditionFlagIsLoopback}}})
 		if idErr == nil {
 			permits = append(permits,
-				&wf.Rule{ID: ruleID("isolate", l.String(), "self"), Name: "ABA: isolate (allow ABA alerts)", Layer: l, Weight: wPermitSelf, Action: wf.ActionPermit,
+				&wf.Rule{ID: ruleID("isolate", l.String(), "self"), Name: "Decoyline: isolate (allow Decoyline alerts)", Layer: l, Weight: wPermitSelf, Action: wf.ActionPermit,
 					Conditions: []*wf.Match{{Field: wf.FieldALEAppID, Op: wf.MatchTypeEqual, Value: appID}}})
 		}
 		blocks = append(blocks,
-			&wf.Rule{ID: ruleID("isolate", l.String(), "block"), Name: "ABA: isolate (block all)", Layer: l, Weight: wBlockAll, Action: wf.ActionBlock})
+			&wf.Rule{ID: ruleID("isolate", l.String(), "block"), Name: "Decoyline: isolate (block all)", Layer: l, Weight: wBlockAll, Action: wf.ActionBlock})
 	}
 	return addRules(s, append(permits, blocks...))
 }
 
 var lastSelfErr atomic.Pointer[error]
 
-// SelfPermitted says why the last Isolate couldn't let ABA's own alerts
+// SelfPermitted says why the last Isolate couldn't let Decoyline's own alerts
 // out (nil: it could).
 func SelfPermitted() error {
 	if e := lastSelfErr.Load(); e != nil {
@@ -226,7 +226,7 @@ func BlockProgram(path string) error {
 	}
 	var rules []*wf.Rule
 	for i, l := range allLayers {
-		rules = append(rules, &wf.Rule{ID: programRuleIDs(path)[i], Name: "ABA: block " + path, Layer: l, Weight: wBlockProgram, Action: wf.ActionBlock,
+		rules = append(rules, &wf.Rule{ID: programRuleIDs(path)[i], Name: "Decoyline: block " + path, Layer: l, Weight: wBlockProgram, Action: wf.ActionBlock,
 			Conditions: []*wf.Match{{Field: wf.FieldALEAppID, Op: wf.MatchTypeEqual, Value: appID}}})
 	}
 	if err := addRules(s, rules); err != nil {
@@ -268,7 +268,7 @@ func BlockOffline(path string) error {
 	ids := offlineRuleIDs(path)
 	var rules []*wf.Rule
 	for i, l := range allLayers {
-		rules = append(rules, &wf.Rule{ID: ids[i], Name: "ABA: keep offline " + path, Layer: l, Weight: wBlockProgram, Action: wf.ActionBlock,
+		rules = append(rules, &wf.Rule{ID: ids[i], Name: "Decoyline: keep offline " + path, Layer: l, Weight: wBlockProgram, Action: wf.ActionBlock,
 			Conditions: []*wf.Match{
 				{Field: wf.FieldALEAppID, Op: wf.MatchTypeEqual, Value: appID},
 				{Field: wf.FieldFlags, Op: wf.MatchTypeFlagsNoneSet, Value: wf.ConditionFlagIsLoopback},
@@ -298,7 +298,7 @@ func markRuleIDs(value string) []wf.RuleID {
 }
 
 // markSD is who the rules of BlockMark(value) are for: a process whose
-// token carries ABA's offline mark (procinfo.MarkOffline) with value.
+// token carries Decoyline's offline mark (procinfo.MarkOffline) with value.
 func markSD(value string) (*windows.SECURITY_DESCRIPTOR, error) {
 	for _, r := range value {
 		if !('a' <= r && r <= 'z' || '0' <= r && r <= '9') {
@@ -314,7 +314,7 @@ func markSD(value string) (*windows.SECURITY_DESCRIPTOR, error) {
 	return sd.ToAbsolute()
 }
 
-// BlockMark keeps every process whose token carries ABA's offline mark
+// BlockMark keeps every process whose token carries Decoyline's offline mark
 // with value offline: every connection it makes or takes, except those
 // that stay on this PC. The mark goes on a program from a folder marked
 // untrusted, and Windows copies it into whatever that program starts as
@@ -334,7 +334,7 @@ func BlockMark(value string) error {
 	ids := markRuleIDs(value)
 	var rules []*wf.Rule
 	for i, l := range allLayers {
-		rules = append(rules, &wf.Rule{ID: ids[i], Name: "ABA: keep offline what a program from an untrusted folder starts", Layer: l, Weight: wBlockProgram, Action: wf.ActionBlock,
+		rules = append(rules, &wf.Rule{ID: ids[i], Name: "Decoyline: keep offline what a program from an untrusted folder starts", Layer: l, Weight: wBlockProgram, Action: wf.ActionBlock,
 			Conditions: []*wf.Match{
 				{Field: wf.FieldALEUserID, Op: wf.MatchTypeEqual, Value: sd},
 				{Field: wf.FieldFlags, Op: wf.MatchTypeFlagsNoneSet, Value: wf.ConditionFlagIsLoopback},
@@ -377,7 +377,7 @@ func CutProcesses(pids []uint32) (bool, error) {
 
 // flowRule names the rules that close one connection a caught process had
 // open (closeFlows); their description is the connection (flowKey).
-const flowRule = "ABA: close a connection a caught program had open"
+const flowRule = "Decoyline: close a connection a caught program had open"
 
 // flowKey says which connection a rule closes.
 func flowKey(f procinfo.Flow) string {
@@ -441,7 +441,7 @@ func flowRules(f procinfo.Flow) []*wf.Rule {
 // Tidy removes the rules of connections that are gone (closeFlows): a
 // caught program that ended, or was let go and closed them.
 func Tidy() error {
-	s, err := wf.New(&wf.Options{Name: "ABA tidy"})
+	s, err := wf.New(&wf.Options{Name: "Decoyline tidy"})
 	if err != nil {
 		return err
 	}
@@ -490,7 +490,7 @@ func GetStatus() (st Status, err error) {
 			err = fmt.Errorf("reading firewall rules: %v", r)
 		}
 	}()
-	s, err := wf.New(&wf.Options{Name: "ABA status"})
+	s, err := wf.New(&wf.Options{Name: "Decoyline status"})
 	if err != nil {
 		return Status{}, err
 	}
@@ -515,9 +515,9 @@ func GetStatus() (st Status, err error) {
 	return st, nil
 }
 
-// RemoveAll deletes every ABA rule, the sublayer and the provider (uninstall).
+// RemoveAll deletes every Decoyline rule, the sublayer and the provider (uninstall).
 func RemoveAll() error {
-	s, err := wf.New(&wf.Options{Name: "ABA uninstall"})
+	s, err := wf.New(&wf.Options{Name: "Decoyline uninstall"})
 	if err != nil {
 		return err
 	}
@@ -588,11 +588,11 @@ const volumeNameNT = 0x2
 // in lower case. That is the name WFP gives a program when it connects, and
 // what a rule's app ID condition is compared with, byte for byte.
 //
-// Windows has a helper that makes this name, but ABA makes it itself, from
+// Windows has a helper that makes this name, but Decoyline makes it itself, from
 // the file's final path (GetFinalPathNameByHandle). The helper is the call
 // EDR-blinding tools such as EDRSilencer are built around, and antivirus
 // heuristics flag a program that uses it next to the rest of WFP as one of
-// them (Kaspersky did, on ABA 0.10.0). The result is the same name: the
+// them (Kaspersky did, on Decoyline 0.10.0). The result is the same name: the
 // netguard tests compare the two on every Windows test run. The final path
 // also follows 8.3 short names (C:\Users\RUNNER~1\...) to the file
 // itself, which is what the running program's name is. (The kernel's name
@@ -680,7 +680,7 @@ func driveAppID(exe string) (string, bool) {
 }
 
 // plainAppID is appIDFor by the plain route (links followed): only for
-// ABA's own program (see PrepareSelf).
+// Decoyline's own program (see PrepareSelf).
 func plainAppID(exe string) (string, error) {
 	p, err := windows.UTF16PtrFromString(paths.Long(exe))
 	if err != nil {
@@ -772,7 +772,7 @@ func addCaughtRules() error {
 	ids := caughtRuleIDs()
 	var rules []*wf.Rule
 	for i, l := range allLayers {
-		rules = append(rules, &wf.Rule{ID: ids[i], Name: "ABA: cut off a caught program", Layer: l, Weight: wBlockProgram, Action: wf.ActionBlock,
+		rules = append(rules, &wf.Rule{ID: ids[i], Name: "Decoyline: cut off a caught program", Layer: l, Weight: wBlockProgram, Action: wf.ActionBlock,
 			Conditions: []*wf.Match{{Field: wf.FieldALEUserID, Op: wf.MatchTypeEqual, Value: abs}}})
 	}
 	return addRules(s, rules)

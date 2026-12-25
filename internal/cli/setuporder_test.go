@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/svcctl"
 )
 
 // Test 2026-12-14 (U1): the new Setup's helper listed the person's browser
@@ -100,7 +100,7 @@ func TestSetupBringsABABackHoweverItEnds(t *testing.T) {
 	}
 }
 
-// Re-check 5 (M11): setup that stopped ABA's service and then failed, at a
+// Re-check 5 (M11): setup that stopped Decoyline's service and then failed, at a
 // step or before its steps, starts it again; one whose steps ended well
 // leaves that to them; one that never stopped it starts nothing.
 func TestSetupRestartsABAAfterAFailedStep(t *testing.T) {
@@ -153,7 +153,7 @@ func TestConfigureThatFailsStartsABAAgain(t *testing.T) {
 		t.Fatal("unreadable settings: no error")
 	}
 	if started != 1 {
-		t.Errorf("setup stopped ABA, then failed: started %d times", started)
+		t.Errorf("setup stopped Decoyline, then failed: started %d times", started)
 	}
 }
 

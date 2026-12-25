@@ -1,6 +1,6 @@
 package config
 
-// How Windows keeps ABA's data to itself: DPAPI for the secrets, access
+// How Windows keeps Decoyline's data to itself: DPAPI for the secrets, access
 // control lists on the data folder, and a named mutex for the state lock.
 
 import (
@@ -18,7 +18,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // restrictSecrets leaves the secrets file to SYSTEM + Administrators only, no
@@ -117,9 +117,9 @@ func lockConfig() (func(), error) {
 
 // lockName is the machine-wide lock's name. In tests (only) the lock is the
 // data folder's the test uses: a test pointed at a folder of its own never
-// takes the installed service's lock (a test run on a PC with ABA installed
+// takes the installed service's lock (a test run on a PC with Decoyline installed
 // made the service wait for it, up to 30 s a time). A test test pointed at
-// the installed ABA's own folder, on purpose, shares the service's lock, as
+// the installed Decoyline's own folder, on purpose, shares the service's lock, as
 // the CLI does.
 func lockName(base string) string {
 	if !testing.Testing() || !strings.HasPrefix(base, `Global\`) {

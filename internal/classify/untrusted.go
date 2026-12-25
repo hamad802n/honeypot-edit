@@ -13,7 +13,7 @@ package classify
 import (
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // UntrustedMark is what an Untrusted verdict is about.

@@ -26,7 +26,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cmdline"
+	"decoyline/internal/cmdline"
 )
 
 // Op is what was done to the bait.
@@ -38,7 +38,7 @@ const (
 	OpRead Op = iota + 1
 	// OpDelete: deleted, or renamed away.
 	OpDelete
-	// OpSwap: replaced the wallet address ABA put on the clipboard with
+	// OpSwap: replaced the wallet address Decoyline put on the clipboard with
 	// another one: a clipper. Path is empty and Swap
 	// says what happened.
 	OpSwap
@@ -66,7 +66,7 @@ const (
 	// OpElevate: went to get administrator rights without the prompt, the
 	// way only malware does: wrote a command where a
 	// part of Windows that skips the prompt reads what to run, or tried to
-	// make the look-alike Windows folder ABA keeps. Path says where;
+	// make the look-alike Windows folder Decoyline keeps. Path says where;
 	// Elevate says what.
 	OpElevate
 	// OpDesktop: put a browser, Explorer or another app you'd use on a
@@ -75,7 +75,7 @@ const (
 	// reading there, with your logins, so no bait is ever opened. Path is
 	// empty and Desk says what ran where.
 	OpDesktop
-	// OpStrike: a program ABA only warned about (or noted) for opening a
+	// OpStrike: a program Decoyline only warned about (or noted) for opening a
 	// bait went on, minutes later at most, to contact a place stealers send
 	// what they take to (see the engine's strike.go). Not a watcher's
 	// report: the engine makes it from the network's. Path is the bait it
@@ -95,7 +95,7 @@ const (
 	// OpDNSBlock: this program requested an address blocked by the malware list.
 	OpDNSBlock
 	// OpHoney: looked up (or connected to) one of the made-up servers only
-	// ABA's decoys name (see package baits' honey.go): what read a decoy
+	// Decoyline's decoys name (see package baits' honey.go): what read a decoy
 	// going to use what it found there. Path is a file of the decoy that
 	// names it; Honey says what was looked up, and how.
 	OpHoney
@@ -106,7 +106,7 @@ type Honey struct {
 	Host string // the name it looked up
 	Bait string // the decoy that names it (its bait ID)
 	How  string
-	// Driver: for a browser, who was driving it when it did ("" when ABA
+	// Driver: for a browser, who was driving it when it did ("" when Decoyline
 	// knows of nobody: then it's never a catch).
 	Driver string
 }
@@ -130,7 +130,7 @@ type Online struct {
 	// Through is the program that went online when it isn't the untrusted
 	// program itself (a system tool it started: powershell.exe, curl).
 	Through string
-	// How is how ABA saw it ("the network record", "its connections").
+	// How is how Decoyline saw it ("the network record", "its connections").
 	How string
 }
 
@@ -142,7 +142,7 @@ type Autostart struct {
 	Name    string
 	Where   string // the exact place it's registered
 	Command string // what it runs
-	// Off: ABA switched it off (it's still listed on the Startup screen,
+	// Off: Decoyline switched it off (it's still listed on the Startup screen,
 	// where it can be switched back on or deleted). OffErr: why it couldn't.
 	Off    bool
 	OffErr string
@@ -164,7 +164,7 @@ type Desk struct {
 	Keep bool
 	// App is the app it ran there, in words ("Chrome"); AppImage its
 	// program; AppPIDs its running processes there (the first is the one
-	// ABA saw start), frozen with the program behind it.
+	// Decoyline saw start), frozen with the program behind it.
 	App      string
 	AppImage string
 	AppPIDs  []uint32
@@ -175,7 +175,7 @@ type Desk struct {
 	CommandLine string
 	// Placer is the program that put it there: the first one up the
 	// app's chain on another desktop (the person's). Exited: it has, and
-	// its PID may be someone else's by now. "" when ABA couldn't tell.
+	// its PID may be someone else's by now. "" when Decoyline couldn't tell.
 	PlacerPID     uint32
 	PlacerCreated int64
 	PlacerImage   string
@@ -190,7 +190,7 @@ type Desk struct {
 	// see): code inside it did this, so it's never frozen itself.
 	Inside bool
 	// Sure: nothing vouches for what put it there: critical. Otherwise
-	// (a signed program ABA doesn't know does this, or ABA couldn't tell
+	// (a signed program Decoyline doesn't know does this, or Decoyline couldn't tell
 	// which program it was) it's said and never frozen.
 	Sure bool
 	// Reasons are why, from who is behind it.
@@ -205,7 +205,7 @@ type Password struct {
 	Did string
 	// Sure: it's a stealer's (critical). Otherwise it's said, never frozen.
 	Sure bool
-	// Why ABA says so, from who is behind it.
+	// Why Decoyline says so, from who is behind it.
 	Reasons []string
 	// Window is the password window a check follows, if the same program
 	// showed one.
@@ -230,8 +230,8 @@ type Elevate struct {
 	// named in the Access (a console or reg.exe that has exited: the
 	// Access names the program that started it).
 	Writer string
-	// Removed: ABA took it out again. Refused: Windows refused it (the
-	// look-alike folder is ABA's own).
+	// Removed: Decoyline took it out again. Refused: Windows refused it (the
+	// look-alike folder is Decoyline's own).
 	Removed bool
 	Refused bool
 	// Warn: only worth telling, not stopping (a file manager making itself
@@ -251,11 +251,11 @@ type Swap struct {
 	IncidentID  string
 	Restoration string
 	Coin        string // the kind of address the bait imitated
-	Bait        string // the fake address ABA put on the clipboard
+	Bait        string // the fake address Decoyline put on the clipboard
 	Replacement string // what the program put there instead: the attacker's address ("" if it only wiped it)
 	How         string // how the program was pinned down
 	LatencyMS   int64  // how quickly it swapped
-	Keyed       bool   // the bait was a real address whose key ABA holds
+	Keyed       bool   // the bait was a real address whose key Decoyline holds
 }
 
 type Mine struct {
@@ -273,7 +273,7 @@ type Mine struct {
 type Blind struct {
 	Kind string // Setting: "exclusion", "protection", "abe", "browser-file"
 	// Key says which setting or file it is, the same way whichever of
-	// Windows' reports ABA heard it from (so one change is one line).
+	// Windows' reports Decoyline heard it from (so one change is one line).
 	Key    string
 	Target string // what it's about: the excluded folder, the setting, the browser, the file
 	What   string // the change in a few words: "added a Defender exclusion for the folder C:\evil"
@@ -287,11 +287,11 @@ type Blind struct {
 	// critical even when the program can't be named.
 	Strong bool
 	// WriterUnsure: the program named as making it (the Access's PID and
-	// Image) comes from a report ABA couldn't tie to the Windows service
+	// Image) comes from a report Decoyline couldn't tie to the Windows service
 	// that writes such reports: only named, never acted on (see
 	// uncertain attribution).
 	WriterUnsure bool
-	// How says how ABA knows which program did it ("" when it doesn't).
+	// How says how Decoyline knows which program did it ("" when it doesn't).
 	How string
 	// Undo puts the change back as it was, and says what it did. Nil when
 	// there's nothing to undo (Tamper Protection blocked it).
@@ -302,8 +302,8 @@ type Blind struct {
 	// Proven (Kind "flood"): what a flood that was let off has been shown
 	// to hide since (a bait read unseen during it): critical then.
 	Proven string
-	// Done is what ABA did about it already, whatever the verdict ("ABA
-	// started it again": the Event Log, which ABA itself needs), said in the
+	// Done is what Decoyline did about it already, whatever the verdict ("Decoyline
+	// started it again": the Event Log, which Decoyline itself needs), said in the
 	// alert. "" for none.
 	Done string
 }
@@ -319,7 +319,7 @@ type Inject struct {
 	// change (new module): told like a loader, in its words.
 	NewMod string
 	Links  []string // web addresses in the code
-	// Restored: ABA put the app's own file back already; Evidence is the
+	// Restored: Decoyline put the app's own file back already; Evidence is the
 	// copy of what the program wrote, and Problem why it wasn't put back.
 	Restored bool
 	Evidence string
@@ -330,7 +330,7 @@ type Inject struct {
 	Wallet bool
 	Files  []string
 	Site   string
-	// Hidden: after it wrote there, the file was made so that ABA won't read
+	// Hidden: after it wrote there, the file was made so that Decoyline won't read
 	// it (a link, a second name, another owner): why. Code or not, that's
 	// hiding what it wrote.
 	Hidden string
@@ -363,7 +363,7 @@ type Access struct {
 	PID uint32
 	// Created is when that process started (a FILETIME), where the watcher
 	// knows it (0 otherwise): a program that has exited by the time the
-	// engine looks is still traced back through ABA's record of what
+	// engine looks is still traced back through Decoyline's record of what
 	// started what, and its PID, perhaps someone else's by then, is never
 	// touched.
 	Created int64
@@ -396,7 +396,7 @@ type Access struct {
 	// inside" chain only; nothing is done to it.
 	Opener string
 	// OpenerPID is that program's process (0 when there's no Opener).
-	// Only a typed copy ABA looked at while it ran is matched by it (see
+	// Only a typed copy Decoyline looked at while it ran is matched by it (see
 	// the engine's typedtwice.go); nothing is done to it.
 	OpenerPID uint32
 	// OpenerCreated is when that process started (procinfo.CreateTime's
@@ -483,18 +483,18 @@ type RealStore struct {
 	// it allows.
 	Ask, AskName, AskWhere, AskProg string
 	// Had is when the program had them all: the time of the read (by the
-	// system's own clock for it, never when ABA got to it) that made it
+	// system's own clock for it, never when Decoyline got to it) that made it
 	// more than one app's (the standard level's rule), or of the read
 	// itself (every read). Zero: not known.
 	Had time.Time
-	// Heard is when ABA heard of the read (the system's report of it came
+	// Heard is when Decoyline heard of the read (the system's report of it came
 	// in): how late that was is in the service log, for every system.
 	Heard time.Time
 	// ForRemote: handed to the judge only because someone is connected in
 	// with the keyboard at the remote end (engine's RemoteKeysLive): it's
 	// acted on only if the remote-session rule takes it, else only noted.
 	ForRemote bool
-	// Via is the watch that told ABA ("the Security log", "fast watch",
+	// Via is the watch that told Decoyline ("the Security log", "fast watch",
 	// "fanotify", "eslogger"), for the service log.
 	Via string
 	// Within is how long it took, from the first of Before to this read.

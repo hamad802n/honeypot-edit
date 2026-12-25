@@ -24,7 +24,7 @@ type HijackPoint struct {
 	Folder bool
 }
 
-// HijackPoints are the places ABA watches. Never
+// HijackPoints are the places Decoyline watches. Never
 // made ahead of time as decoys: an empty key there changes how Windows
 // opens Settings links.
 var HijackPoints = []HijackPoint{

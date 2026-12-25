@@ -325,7 +325,7 @@ func TestAttributeHolderIsNotTheOpener(t *testing.T) {
 	}
 }
 
-// Keeping a bait open stops ABA from guarding it. That mustn't be silent.
+// Keeping a bait open stops Decoyline from guarding it. That mustn't be silent.
 func TestHeldBaitIsReported(t *testing.T) {
 	old := blockedAfter
 	blockedAfter = 2
@@ -351,7 +351,7 @@ func TestHeldBaitIsReported(t *testing.T) {
 }
 
 // While something has a bait open it can't be guarded, and an open of it
-// isn't paused. Once that program lets go (a reader ABA let through, or one
+// isn't paused. Once that program lets go (a reader Decoyline let through, or one
 // that was just killed), the guard has to be back within moments, not after
 // the best part of a second.
 func TestGuardIsBackSoonAfterTheBaitIsLetGo(t *testing.T) {

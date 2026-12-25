@@ -7,7 +7,7 @@ import (
 
 // ErrTooBig is what ReadAppFile gives for a file bigger than it was asked
 // to read.
-var ErrTooBig = errors.New("bigger than ABA reads")
+var ErrTooBig = errors.New("bigger than Decoyline reads")
 
 // ErrNotYours is in the error for a file that isn't the person's (nor, for
 // an app's file, an administrator's): left alone.
@@ -34,5 +34,5 @@ func BlockedWhy(err error) string {
 }
 
 // maxHash is the most of an app's file HashAppFile reads: a file padded past
-// it to keep ABA busy is not hashed (an error).
+// it to keep Decoyline busy is not hashed (an error).
 const maxHash = 1 << 30

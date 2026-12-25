@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // Round 6 (re-check 5's false alarms, group A): honest work gets one
@@ -365,7 +365,7 @@ func TestAPerUserAppCountsWhenItsMakerVerifies(t *testing.T) {
 	case "darwin":
 		app = "/Users/bob/Applications/Visual Studio Code.app/Contents/MacOS/Electron"
 	default:
-		t.Skip("Linux: no signature on programs ABA can check (docs/typed-and-budget.md)")
+		t.Skip("Linux: no signature on programs Decoyline can check (docs/typed-and-budget.md)")
 	}
 	e, ops, _ := askEngine(t)
 	e.mu.Lock()
@@ -563,7 +563,7 @@ func TestPerUserAppsAndTaskScheduler(t *testing.T) {
 		apps = []string{"/Users/bob/Library/Application Support/JetBrains/Toolbox/apps/IDEA-U/IntelliJ IDEA.app/Contents/MacOS/idea"}
 		sig = provenance.Result{Valid: true, Signed: true, Signer: "Developer ID Application: JetBrains s.r.o. (2ZEFAR8TH3)"}
 	default:
-		t.Skip("Linux: no signature ABA can check (docs/typed-and-budget.md)")
+		t.Skip("Linux: no signature Decoyline can check (docs/typed-and-budget.md)")
 	}
 	for _, app := range apps {
 		if !e.appAnchor(cls, app, sig, homes) {

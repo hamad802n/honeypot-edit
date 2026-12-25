@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/trust"
 )
 
 // endedScanWorld: a signed scanner of a package, five baits (the
@@ -51,14 +51,14 @@ func endedScanWorld(t *testing.T) (e *Engine, o *quitOps, scanner string, baits 
 }
 
 // The Mac look on 4h (block 3): osqueryi typed in Terminal read 47 baits in
-// 8 seconds and had ended before ABA held it: its catch came for a run
+// 8 seconds and had ended before Decoyline held it: its catch came for a run
 // that had exited. That catch is offered "This is my scanner" as one held
-// in time is (the same evidence; only not on ABA having been fast enough),
+// in time is (the same evidence; only not on Decoyline having been fast enough),
 // and after the answer the scanner's next runs are quiet.
 func TestEndedScannerHeldByTheAllowanceIsOffered(t *testing.T) {
 	e, o, scanner, baits, st, shell := endedScanWorld(t)
-	// run reads every bait of a run (pid); ended: it had ended before ABA
-	// heard of any of them (ABA's record of process starts still has it).
+	// run reads every bait of a run (pid); ended: it had ended before Decoyline
+	// heard of any of them (Decoyline's record of process starts still has it).
 	run := func(pid uint32, ended bool) {
 		ct := int64(pid) * 10
 		o.images[pid] = scanner

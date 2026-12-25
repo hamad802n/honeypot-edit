@@ -7,9 +7,9 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/classify"
+	"decoyline/internal/netrec"
+	"decoyline/internal/procinfo"
 )
 
 func (s *server) startRecord() *netrec.Record {
@@ -140,7 +140,7 @@ func (s *server) startsBegin(ctx context.Context) {
 				return
 			}
 			if errors.Is(err, unix.EINVAL) || errors.Is(err, unix.ENOSYS) || errors.Is(err, unix.EPERM) || errors.Is(err, unix.EACCES) {
-				s.log.Printf("start record: which file each program runs can't be heard here (%v): a program that ends at once is named only when ABA sees it running", err)
+				s.log.Printf("start record: which file each program runs can't be heard here (%v): a program that ends at once is named only when Decoyline sees it running", err)
 				return
 			}
 			s.log.Printf("start record (exec files): %v (trying again in a minute)", err)

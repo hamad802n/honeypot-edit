@@ -10,12 +10,12 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/paths"
+	"decoyline/internal/safefile"
 )
 
-// windowsAppID is Windows' own helper for a program's WFP app ID, which ABA
-// doesn't ship (see appIDFor). Only the tests call it, to check that ABA's
+// windowsAppID is Windows' own helper for a program's WFP app ID, which Decoyline
+// doesn't ship (see appIDFor). Only the tests call it, to check that Decoyline's
 // name for a program is the one WFP itself uses.
 func windowsAppID(t *testing.T, file string) string {
 	t.Helper()
@@ -54,7 +54,7 @@ func TestAppIDIsWindowsOwn(t *testing.T) {
 		if err != nil {
 			t.Fatalf("appIDFor(%s): %v", f, err)
 		}
-		// What ABA asked Windows for before: its helper, given the long
+		// What Decoyline asked Windows for before: its helper, given the long
 		// name (handed a short name it keeps it, and WFP never matches).
 		if want := windowsAppID(t, paths.Long(f)); got != want {
 			t.Errorf("appIDFor(%s)\n got %q\nwant %q (Windows' own)", f, got, want)
@@ -107,7 +107,7 @@ func TestNetworkAppIDIsWindowsOwn(t *testing.T) {
 	}
 }
 
-// ABA's own program is named the plain way: through a junction (Program
+// Decoyline's own program is named the plain way: through a junction (Program
 // Files moved to another drive), it's still found, and named as Windows
 // names it.
 func TestSelfAppIDThroughAJunction(t *testing.T) {

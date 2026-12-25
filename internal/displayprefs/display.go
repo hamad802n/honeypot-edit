@@ -15,8 +15,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/i18n"
+	"decoyline/internal/paths"
 )
 
 type Prefs struct {
@@ -56,7 +56,7 @@ func (p Prefs) Clean() Prefs {
 	return d
 }
 
-const prefix = "ABA-DISPLAY-1"
+const prefix = "Decoyline-DISPLAY-1"
 
 // Code deliberately lists each field instead of marshalling a settings file.
 func (p Prefs) Code() string {
@@ -77,7 +77,7 @@ func Parse(code string) (Prefs, error) {
 			}
 		}
 	}
-	return Prefs{}, errors.New("invalid or unsupported ABA display backup")
+	return Prefs{}, errors.New("invalid or unsupported Decoyline display backup")
 }
 
 // File is the app's fixed settings file. On Unix the service may have left
@@ -94,7 +94,7 @@ func File() string {
 	if runtime.GOOS == "darwin" {
 		dir = "Library/Application Support"
 	}
-	return filepath.Join(u.HomeDir, dir, "ABA", "app-prefs.json")
+	return filepath.Join(u.HomeDir, dir, "Decoyline", "app-prefs.json")
 }
 
 func local(path string) ([]byte, error) {

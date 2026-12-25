@@ -38,7 +38,7 @@ func abs(name string) string {
 
 func days(n int) time.Duration { return time.Duration(n) * 24 * time.Hour }
 
-// A program ABA watched run for days is that old to it; one it never saw
+// A program Decoyline watched run for days is that old to it; one it never saw
 // run, or that changed since, arrived just now, whatever its file says.
 func TestUnsignedFirstSight(t *testing.T) {
 	s, f := newFake(t)
@@ -155,7 +155,7 @@ func TestSignedWithoutKnownSigner(t *testing.T) {
 	}
 }
 
-// The signer is asked once, when ABA first sees a program run; a program
+// The signer is asked once, when Decoyline first sees a program run; a program
 // heard starting again within minutes isn't looked at again.
 func TestRanIsCheap(t *testing.T) {
 	s, f := newFake(t)
@@ -183,7 +183,7 @@ func TestRanIsCheap(t *testing.T) {
 	}
 }
 
-// Kept across a restart; a record ABA didn't write (times from the future,
+// Kept across a restart; a record Decoyline didn't write (times from the future,
 // or before the record began) is not believed; a missing one begins now.
 func TestKeptAcrossARestart(t *testing.T) {
 	s, f := newFake(t)

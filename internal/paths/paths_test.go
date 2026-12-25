@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Under and Same decide things like "is this update file really in ABA's own
+// Under and Same decide things like "is this update file really in Decoyline's own
 // folder" and "is this program in Program Files": they must not be fooled by
 // a sibling folder with a longer name, and must follow the operating system
 // on whether case matters.
@@ -40,7 +40,7 @@ func TestUnderAndSame(t *testing.T) {
 }
 
 // PlainWindows makes the other ways of naming a file on Windows the one
-// plain form ABA's folders are in, so "in Downloads" can't be dodged by
+// plain form Decoyline's folders are in, so "in Downloads" can't be dodged by
 // the way a path is written.
 func TestPlainWindows(t *testing.T) {
 	for in, want := range map[string]string{

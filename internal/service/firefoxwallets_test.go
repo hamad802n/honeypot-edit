@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
+	"decoyline/internal/baits"
 )
 
-// What the Firefox wallet guard found is written to ABA's own file (owner
-// only) and taken back from it after a restart; a file that isn't ABA's
+// What the Firefox wallet guard found is written to Decoyline's own file (owner
+// only) and taken back from it after a restart; a file that isn't Decoyline's
 // (damaged, too big, not a file) gives nothing back.
 func TestFirefoxFoundKept(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "firefox-found.json")

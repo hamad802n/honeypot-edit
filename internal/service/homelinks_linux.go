@@ -4,7 +4,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // passwdSeen is the list of accounts as homeLinks last read it (its size

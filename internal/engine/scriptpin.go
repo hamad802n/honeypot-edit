@@ -6,11 +6,11 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/hosted"
+	"decoyline/internal/procinfo"
 )
 
 // hostScript is the script file a script host runs, named from its process
@@ -67,7 +67,7 @@ type scriptPinner interface {
 // pinsAsked are the old rules already being pinned (by rule ID): once each.
 var pinsAsked sync.Map
 
-// pinOld pins each rule an older ABA made for a script host (its exact
+// pinOld pins each rule an older Decoyline made for a script host (its exact
 // command, no script fingerprint) that covers this read to the script as
 // it is now, at this first run since the update, with one line in the
 // log: from then on, an edited script is a new alert. A rule for a host
@@ -108,7 +108,7 @@ func (e *Engine) pinOld(cls *classify.Classifier, image string, pid uint32, sign
 			}
 			if sum == "" {
 				pinsAsked.Delete(r.ID()) // (couldn't read it this time: next run)
-				e.Ops.Logf("rule from an older ABA for %s: couldn't read %s to remember it yet", filepath.Base(r.Path), what)
+				e.Ops.Logf("rule from an older Decoyline for %s: couldn't read %s to remember it yet", filepath.Base(r.Path), what)
 				return
 			}
 			if script == "" {
@@ -116,7 +116,7 @@ func (e *Engine) pinOld(cls *classify.Classifier, image string, pid uint32, sign
 			}
 			if err := pinner.PinScript(r, what, strings.ToLower(sum)); err != nil {
 				pinsAsked.Delete(r.ID())
-				e.Ops.Logf("rule from an older ABA for %s: remembering its script: %v", filepath.Base(r.Path), err)
+				e.Ops.Logf("rule from an older Decoyline for %s: remembering its script: %v", filepath.Base(r.Path), err)
 				return
 			}
 			short := sum
@@ -127,14 +127,14 @@ func (e *Engine) pinOld(cls *classify.Classifier, image string, pid uint32, sign
 			if script != "" {
 				name = script
 			}
-			e.Ops.Logf("rule from an older ABA for %s (%s) now remembers %s as it is at this first run since the update (fingerprint %s): an edit from now on is a new alert", filepath.Base(r.Path), r.CommandLine, name, short)
+			e.Ops.Logf("rule from an older Decoyline for %s (%s) now remembers %s as it is at this first run since the update (fingerprint %s): an edit from now on is a new alert", filepath.Base(r.Path), r.CommandLine, name, short)
 		}(r)
 	}
 }
 
 // recordedCmd is the command line the record kept for pid, the process
 // that started at ct ("" none, or no record): a copy tool that quit before
-// ABA saw it is still judged by its exact command (a backup you said was
+// Decoyline saw it is still judged by its exact command (a backup you said was
 // yours: tool, sources, destination).
 func (e *Engine) recordedCmd(pid uint32, ct int64) string {
 	if ct == 0 {
@@ -187,7 +187,7 @@ func (e *Engine) exitedScript(v *classify.Classifier, pid uint32, ct int64, seen
 // variable for tests.
 var recordedDir = func(pid uint32, ct int64) string { return "" }
 
-// exitedHost fills in, for a script host that had exited before ABA looked
+// exitedHost fills in, for a script host that had exited before Decoyline looked
 // (bash running a backup script that finished at once), its command as the
 // record kept it when it started, and the script that command names (looked
 // at after the alert, like any script): what It's mine remembers it by. A

@@ -5,14 +5,14 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/provenance"
 )
 
 // "This is my scanner" (config.IgnoreRule.Scanner).
 //
-// A virus scanner reads every file, baits among them. One ABA knows is let
+// A virus scanner reads every file, baits among them. One Decoyline knows is let
 // through by its maker's signature (rules_*.go); one it doesn't know, the
 // person can name once from a catch. That rule covers only bait reads, and
 // only while the engine says the read is part of a scan that is still a
@@ -27,7 +27,7 @@ import (
 //   - it is signed by the same maker, checked now (macOS: the Apple team;
 //     Windows: the exact verified publisher; Linux: the package that owns
 //     the file, which only root can have changed). A program with no maker
-//     ABA can check is never covered (no fingerprint form);
+//     Decoyline can check is never covered (no fingerprint form);
 //   - on every run, what started it is vouched for, as for the offer: the
 //     classifier's own verdict for the run without this rule names no
 //     starter nobody vouches for, gone, unseen or faked (scannerChainOK);
@@ -93,11 +93,11 @@ func (c *Classifier) scannerCovers(r config.IgnoreRule, image string, pid uint32
 // refuses (trust.ScannerOffer). On every run, not only the first.
 //
 // The starter rule is asked itself too (byLauncher): a verdict for a
-// program ABA knows can be settled before what started it is looked at
+// program Decoyline knows can be settled before what started it is looked at
 // (Windows: a signed program in Program Files is "looks legitimate" by
-// its place alone). On Windows, a starter ABA can't see isn't vouched for.
+// its place alone). On Windows, a starter Decoyline can't see isn't vouched for.
 func (c *Classifier) scannerChainWhy(image string, pid uint32, bait Bait, sig *provenance.Result) string {
-	const why = "something ABA doesn't vouch for started it"
+	const why = "something Decoyline doesn't vouch for started it"
 	cc := *c
 	cc.ScannerPass = false
 	v := cc.decide(image, pid, bait, sig)
@@ -110,10 +110,10 @@ func (c *Classifier) scannerChainWhy(image string, pid uint32, bait Bait, sig *p
 	}
 	if runtime.GOOS == "windows" {
 		if c.Ancestors == nil {
-			return "ABA can't see what started it"
+			return "Decoyline can't see what started it"
 		}
 		if as := c.Ancestors(pid); len(as) == 0 || as[0].Image == "" || !strings.Contains(as[0].Image, `\`) {
-			return "ABA can't see what started it"
+			return "Decoyline can't see what started it"
 		}
 	}
 	return ""
@@ -125,11 +125,11 @@ func (c *Classifier) scannerChainWhy(image string, pid uint32, bait Bait, sig *p
 // not vouched for either.
 func (c *Classifier) scannerCodeWhy(pid uint32, image, maker string) string {
 	if c.Environ == nil {
-		return "ABA can't see its environment"
+		return "Decoyline can't see its environment"
 	}
 	env := c.Environ(pid)
 	if env == nil && runtime.GOOS != "windows" {
-		return "ABA can't see its environment"
+		return "Decoyline can't see its environment"
 	}
 	for _, kv := range env {
 		k, v, _ := strings.Cut(kv, "=")
@@ -146,11 +146,11 @@ func (c *Classifier) scannerCodeWhy(pid uint32, image, maker string) string {
 // code files (Windows): the first one in a folder you can write to.
 func (c *Classifier) codeFilesWhy(pid uint32) string {
 	if c.CodeFiles == nil {
-		return "ABA can't see the code it runs"
+		return "Decoyline can't see the code it runs"
 	}
 	files, err := c.CodeFiles(pid)
 	if err != nil || len(files) == 0 {
-		return "ABA can't see the code it runs"
+		return "Decoyline can't see the code it runs"
 	}
 	for _, f := range files {
 		if c.UserWritable(f) {
@@ -200,9 +200,9 @@ func TeamOf(signer string) string {
 	return ""
 }
 
-// scannerStartOK: nothing that started pid is something ABA blames (on
+// scannerStartOK: nothing that started pid is something Decoyline blames (on
 // your blocklist, from a folder you marked untrusted, known malware).
-// Not known who started it: not a scan ABA can vouch for.
+// Not known who started it: not a scan Decoyline can vouch for.
 func (c *Classifier) scannerStartOK(pid uint32) bool {
 	if c.Ancestors == nil {
 		return false

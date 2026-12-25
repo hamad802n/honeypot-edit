@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/trusted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/trusted"
+	"decoyline/internal/ui"
 )
 
 // trustedWhyWords are a trusted.Why* in plain words.
@@ -17,7 +17,7 @@ var trustedWhyWords = map[string]string{
 	trusted.WhyHome:     "the real app, in its own data",
 	trusted.WhySnapshot: "the browser backing up its data",
 	trusted.WhyAnswered: "a run you already answered",
-	trusted.WhyOther:    "a program ABA trusts",
+	trusted.WhyOther:    "a program Decoyline trusts",
 }
 
 func trustedWhy(why string) string {
@@ -28,7 +28,7 @@ func trustedWhy(why string) string {
 }
 
 // trustedTouchLines are `aba alerts --all`'s short section under the table:
-// the touches by programs ABA trusts outright (package trusted), which make
+// the touches by programs Decoyline trusts outright (package trusted), which make
 // no alert. One line per program, reason and day, newest first, with the
 // program's file and the baits faint under it. "" when there are none.
 func trustedTouchLines(l *trusted.Log, now time.Time, width int) string {

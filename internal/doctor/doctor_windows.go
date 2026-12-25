@@ -3,10 +3,10 @@ package doctor
 import (
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/sysenv"
+	"decoyline/internal/winsec"
 )
 
 // checkDetection checks the Windows audit policy: without "Audit File System"
@@ -71,24 +71,24 @@ func recentFolder(u config.UserInfo) string {
 
 // checkAppControl says when Windows refuses programs it doesn't know: Smart
 // App Control blocks programs that aren't signed or known to Microsoft
-// (ABA's aren't signed yet), S mode runs Store apps only.
+// (Decoyline's aren't signed yet), S mode runs Store apps only.
 func checkAppControl(running bool, add func(l Level, name, detail, fix string)) {
-	const off = "ABA can only run with it off (Windows Security > App & browser control). Turning it off is your choice: it can't be turned back on without resetting Windows"
+	const off = "Decoyline can only run with it off (Windows Security > App & browser control). Turning it off is your choice: it can't be turned back on without resetting Windows"
 	switch sac := sysenv.SmartAppControl(); {
 	case sysenv.SMode():
-		add(Problem, "S mode", "Windows runs in S mode, which only runs Microsoft Store apps: ABA can't run here. Leaving S mode is free (Settings > System > Activation) but can't be undone", "")
+		add(Problem, "S mode", "Windows runs in S mode, which only runs Microsoft Store apps: Decoyline can't run here. Leaving S mode is free (Settings > System > Activation) but can't be undone", "")
 	case sac == "on" && !running:
-		add(Problem, "Smart App Control", "on: it blocks programs that aren't signed or known to Microsoft, and ABA's aren't signed yet. That's most likely why the service isn't running. "+off, "")
+		add(Problem, "Smart App Control", "on: it blocks programs that aren't signed or known to Microsoft, and Decoyline's aren't signed yet. That's most likely why the service isn't running. "+off, "")
 	case sac == "on":
-		add(Warning, "Smart App Control", "on: it let ABA run so far, but it may block an update of ABA it doesn't know yet. "+off, "")
+		add(Warning, "Smart App Control", "on: it let Decoyline run so far, but it may block an update of Decoyline it doesn't know yet. "+off, "")
 	case sac == "evaluating":
-		add(Note, "Smart App Control", "Windows is still deciding whether to switch it on; if it does, it may block ABA, whose programs aren't signed yet", "")
+		add(Note, "Smart App Control", "Windows is still deciding whether to switch it on; if it does, it may block Decoyline, whose programs aren't signed yet", "")
 	}
 }
 
 // waitingWhy says why the baits in the "Baits waiting" check aren't planted
 // yet (Controlled folder access, a Documents that isn't there: issue #116),
-// and what lets ABA plant them.
+// and what lets Decoyline plant them.
 func waitingWhy(cfg *config.Config, st *config.State) (why, fix string) {
 	return baits.WaitingWhy(st, cfg.User)
 }

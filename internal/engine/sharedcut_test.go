@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/provenance"
 )
 
 // A catch of a program the whole computer shares (the shell or tool a
@@ -147,7 +147,7 @@ func TestUsedByOthers(t *testing.T) {
 // else's only on facts the caught user can't make: not in a user namespace
 // of its own, not a user number handed to the caught account for its
 // containers (/etc/subuid); a system service's only when a package
-// installed its unit, or ABA has known it to run for a week.
+// installed its unit, or Decoyline has known it to run for a week.
 func TestOtherAccount(t *testing.T) {
 	base := accountFacts{
 		userNS: func(p uint32) string {
@@ -177,7 +177,7 @@ func TestOtherAccount(t *testing.T) {
 		{"a container the caught user made (its own user namespace)", 300, "1001", "/opt/x/reader", false},
 		{"a user number handed to the caught user (subuid)", 200, "100001", "/opt/x/reader", false},
 		{"a system service a package installed", 400, "0", "/opt/x/reader", true},
-		{"a system service of a program ABA has known a month", 500, "0", "/opt/old/svc", true},
+		{"a system service of a program Decoyline has known a month", 500, "0", "/opt/old/svc", true},
 		{"a new system service nobody installed by package", 500, "0", "/opt/x/reader", false},
 	} {
 		if got := otherAccount(c.pid, c.u, "1000", c.image, base); got != c.want {

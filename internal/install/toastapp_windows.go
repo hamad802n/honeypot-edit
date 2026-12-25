@@ -9,11 +9,11 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/notify"
+	"decoyline/internal/paths"
 )
 
-// ABA's notifications show "ABA" and its gem as who they're from, not
+// Decoyline's notifications show "Decoyline" and its gem as who they're from, not
 // "Windows PowerShell" (the toast is shown by a fixed PowerShell script, see
 // package notify): Windows takes the name and icon of a notification's app
 // ID from HKLM\SOFTWARE\Classes\AppUserModelId\<ID> for a program that isn't
@@ -31,7 +31,7 @@ const ToastIconName = "aba-icon.png"
 var toastIcon []byte
 
 // registerToast puts the icon and the notifications' pictures in the
-// program folder, names ABA's notification app ID and registers the link
+// program folder, names Decoyline's notification app ID and registers the link
 // their buttons open (registerToastLink). Safe to repeat.
 func (e appEntry) registerToast() error {
 	if e.toastKey == "" {
@@ -52,7 +52,7 @@ func (e appEntry) registerToast() error {
 		return err
 	}
 	defer k.Close()
-	for name, v := range map[string]string{"DisplayName": "ABA", "IconUri": filepath.Join(e.dir, ToastIconName)} {
+	for name, v := range map[string]string{"DisplayName": "Decoyline", "IconUri": filepath.Join(e.dir, ToastIconName)} {
 		if err := k.SetStringValue(name, v); err != nil {
 			return err
 		}
@@ -73,7 +73,7 @@ const toastLinkKey = `SOFTWARE\Classes\` + notify.ProtocolScheme
 
 // registerToastLink registers aba-alert:, the link a notification's buttons
 // open: Windows hands it to the desktop app (aba-app.exe --toast "<link>"),
-// which checks it, asks for administrator rights like the Start menu's ABA
+// which checks it, asks for administrator rights like the Start menu's Decoyline
 // and opens on that alert (docs/notifications.md). Machine-wide and
 // admin-only, like the app it starts.
 func (e appEntry) registerToastLink() error {
@@ -84,7 +84,7 @@ func (e appEntry) registerToastLink() error {
 	if err != nil {
 		return err
 	}
-	err = errors.Join(k.SetStringValue("", "URL:ABA alert"), k.SetStringValue("URL Protocol", ""))
+	err = errors.Join(k.SetStringValue("", "URL:Decoyline alert"), k.SetStringValue("URL Protocol", ""))
 	k.Close()
 	if err != nil {
 		return err

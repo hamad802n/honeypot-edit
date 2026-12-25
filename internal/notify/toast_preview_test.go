@@ -15,7 +15,7 @@ func TestToastPreviewData(t *testing.T) {
 	if out == "" {
 		t.Skip("writes the preview's data; set TOAST_PREVIEW=<file>")
 	}
-	dir := `C:\Program Files\A Better Antivirus\`
+	dir := `C:\Program Files\Decoyline\`
 	type shot struct {
 		Name, Lang, XML string
 	}
@@ -31,7 +31,7 @@ func TestToastPreviewData(t *testing.T) {
 	add("stopped", "fr", toastCases[1])
 	add("stopped", "de", toastCases[1])
 	// Before: what the safe test's toast said until now.
-	shots = append(shots, shot{"before", "en", toastXML(Words{Style: StyleNote, Head: "ABA: Test detection: aba-test-9b05fb7c37bc1ce4.exe was frozen the moment it opened a bait",
+	shots = append(shots, shot{"before", "en", toastXML(Words{Style: StyleNote, Head: "Decoyline: Test detection: aba-test-9b05fb7c37bc1ce4.exe was frozen the moment it opened a bait",
 		Body: `Caught the moment it opened the bait (instant freeze). unsigned program running from a user-writable folder (C:\Users\you\AppData\Local\Temp): typical of stealers`, Alarm: true}, toastLook{})})
 	b, _ := json.MarshalIndent(shots, "", "  ")
 	if err := os.WriteFile(out, b, 0o644); err != nil {

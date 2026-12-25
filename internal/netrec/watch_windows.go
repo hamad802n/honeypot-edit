@@ -28,16 +28,16 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/etw"
-	"github.com/vulnix0x4/a-better-antivirus/internal/pasted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/etw"
+	"decoyline/internal/pasted"
+	"decoyline/internal/procinfo"
 )
 
 // flushMillis is how often Windows hands the session's events over.
 const flushMillis = 100
 
-// SessionName is the name of ABA's trace session (logman query -ets lists it).
-const SessionName = "ABA Network Record"
+// SessionName is the name of Decoyline's trace session (logman query -ets lists it).
+const SessionName = "Decoyline Network Record"
 
 // sessionName is the session Watch starts (tests use their own, so they
 // don't stop an installed service's).
@@ -530,7 +530,7 @@ func utf16z(b []byte, i int) (string, int) {
 }
 
 // kernelSessionName is the session of the kernel's own process events.
-var kernelSessionName = "ABA Process Starts"
+var kernelSessionName = "Decoyline Process Starts"
 
 // kernelProcessEvents is the kernel's classic "Process" event group.
 var kernelProcessEvents = windows.GUID{Data1: 0x3d6fa8d0, Data2: 0xfe05, Data3: 0x11d0, Data4: [8]byte{0x9d, 0xda, 0x00, 0xc0, 0x4f, 0xd7, 0xba, 0x7c}}
@@ -664,10 +664,10 @@ func runKernel(ctx context.Context, k *KernelStarts, logf func(string, ...any), 
 			k.SetUnchecked(unknown)
 			if unknown && !saidUnchecked {
 				saidUnchecked = true
-				logf("process record: Windows doesn't say which of its events ABA's recording gets: whether it still gets program starts can't be checked on this Windows (no alert for that)")
+				logf("process record: Windows doesn't say which of its events Decoyline's recording gets: whether it still gets program starts can't be checked on this Windows (no alert for that)")
 			}
 			if stop {
-				logf("process record: the system's process events were switched off in ABA's recording: starting it again")
+				logf("process record: the system's process events were switched off in Decoyline's recording: starting it again")
 				s.Stop()
 				<-done
 				etw.StopByName(kernelSessionName)

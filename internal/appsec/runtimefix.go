@@ -1,14 +1,14 @@
 package appsec
 
 // What's wrong with the WebView2 runtime when the app can't use it, said
-// plainly, and the repair for the one case ABA can put right itself.
+// plainly, and the repair for the one case Decoyline can put right itself.
 //
 // The case that prompted it: tools that remove Edge ("debloat" tools) take
 // ownership of Microsoft's folders under Program Files, or give the person
 // full control over them. WebView2 then lives in a folder any program
-// running as the person can change, and ABA's check (CheckAdminOnly)
+// running as the person can change, and Decoyline's check (CheckAdminOnly)
 // rightly refuses it: such a program could swap the runtime and take over
-// ABA's elevated window. ABA's service (SYSTEM) can put the normal Windows
+// Decoyline's elevated window. Decoyline's service (SYSTEM) can put the normal Windows
 // permissions back on the runtime's own folder, Microsoft\EdgeWebView,
 // the way an administrator would with
 //
@@ -36,17 +36,17 @@ type RuntimeKind string
 const (
 	// KindPermissions: someone other than SYSTEM, Administrators and
 	// TrustedInstaller may change the runtime's own folder
-	// (Microsoft\EdgeWebView) or something in it. ABA can fix this.
+	// (Microsoft\EdgeWebView) or something in it. Decoyline can fix this.
 	KindPermissions RuntimeKind = "permissions"
 	// KindPermissionsAbove: the same, for a folder above it (Program Files
-	// itself, or its Microsoft folder), which ABA doesn't touch.
+	// itself, or its Microsoft folder), which Decoyline doesn't touch.
 	KindPermissionsAbove RuntimeKind = "permissions-above"
 	// KindLink: a link or junction on the way to the runtime.
 	KindLink RuntimeKind = "link"
 	// KindMissing: no machine-wide runtime, or one with files missing.
 	KindMissing RuntimeKind = "missing"
 	// KindPerUser: only a runtime for the person's own account (in their
-	// AppData), which ABA never uses.
+	// AppData), which Decoyline never uses.
 	KindPerUser RuntimeKind = "per-user"
 	// KindPlace: the machine-wide runtime is registered somewhere other than
 	// Program Files.
@@ -87,12 +87,12 @@ func (e *RuntimeError) Error() string {
 
 func (e *RuntimeError) Unwrap() error { return e.Err }
 
-// Fixable reports whether ABA can repair this itself (the "Fix it" button).
+// Fixable reports whether Decoyline can repair this itself (the "Fix it" button).
 func (e *RuntimeError) Fixable() bool { return e.Kind == KindPermissions && e.Root != "" }
 
 // Commands are what an administrator can type to put it right (in a
 // terminal opened as administrator), if anything: for the runtime's own
-// folder, FixCommands; for the Microsoft folder above it (which ABA never
+// folder, FixCommands; for the Microsoft folder above it (which Decoyline never
 // changes), the same for that one folder only, not what's in it.
 func (e *RuntimeError) Commands() []string {
 	switch {
@@ -224,7 +224,7 @@ func plainName(name string) bool {
 }
 
 // FixCommands are what an administrator can type instead (a terminal opened
-// as administrator), when ABA's service can't do it: the owner back to
+// as administrator), when Decoyline's service can't do it: the owner back to
 // Administrators first, then the access lists reset to what they inherit
 // (in that order, so an inherited CREATOR OWNER entry goes to
 // Administrators, not to whoever took the folder over).
@@ -239,22 +239,22 @@ func FixCommands(root string) []string {
 const WebView2Download = "https://developer.microsoft.com/microsoft-edge/webview2/"
 
 const (
-	WordsTitle        = "ABA's window can't open safely"
-	WordsStillRunning = "Your protection is still running. Only ABA's window is held back."
-	WordsPermissions  = "A cleanup or \"debloat\" tool changed the Windows permissions on WebView2 (the part of Windows that draws ABA's window), so other programs could tamper with it. ABA can put the normal Windows permissions back."
-	WordsAbove        = "A cleanup or \"debloat\" tool changed the Windows permissions on a folder that holds WebView2 (the part of Windows that draws ABA's window), so other programs could tamper with it. ABA only repairs WebView2's own folder: an administrator needs to put this folder's normal permissions back."
-	WordsLink         = "WebView2 (the part of Windows that draws ABA's window) is reached through a link that leads somewhere else, so ABA can't trust it. Reinstall the WebView2 runtime from Microsoft."
-	WordsMissing      = "WebView2 (the part of Windows that draws ABA's window) is missing or incomplete on this PC. A tool that removes Edge may have taken it out. Install the WebView2 runtime from Microsoft, then open ABA again."
-	WordsPerUser      = "WebView2 (the part of Windows that draws ABA's window) is installed only for your account. ABA needs the copy for the whole PC, which only administrators can change. Install the WebView2 runtime from Microsoft as an administrator, then open ABA again."
-	WordsPlace        = "WebView2 (the part of Windows that draws ABA's window) is set up in an unusual folder outside Program Files, so ABA can't trust it. Reinstall the WebView2 runtime from Microsoft."
-	WordsTampered     = "Some of WebView2's files (WebView2 is the part of Windows that draws ABA's window) aren't signed by Microsoft. While its permissions were open, another program may have changed them. Reinstall the WebView2 runtime from Microsoft before you open ABA again."
-	WordsOther        = "ABA couldn't check WebView2 (the part of Windows that draws ABA's window). The details say why."
+	WordsTitle        = "Decoyline's window can't open safely"
+	WordsStillRunning = "Your protection is still running. Only Decoyline's window is held back."
+	WordsPermissions  = "A cleanup or \"debloat\" tool changed the Windows permissions on WebView2 (the part of Windows that draws Decoyline's window), so other programs could tamper with it. Decoyline can put the normal Windows permissions back."
+	WordsAbove        = "A cleanup or \"debloat\" tool changed the Windows permissions on a folder that holds WebView2 (the part of Windows that draws Decoyline's window), so other programs could tamper with it. Decoyline only repairs WebView2's own folder: an administrator needs to put this folder's normal permissions back."
+	WordsLink         = "WebView2 (the part of Windows that draws Decoyline's window) is reached through a link that leads somewhere else, so Decoyline can't trust it. Reinstall the WebView2 runtime from Microsoft."
+	WordsMissing      = "WebView2 (the part of Windows that draws Decoyline's window) is missing or incomplete on this PC. A tool that removes Edge may have taken it out. Install the WebView2 runtime from Microsoft, then open Decoyline again."
+	WordsPerUser      = "WebView2 (the part of Windows that draws Decoyline's window) is installed only for your account. Decoyline needs the copy for the whole PC, which only administrators can change. Install the WebView2 runtime from Microsoft as an administrator, then open Decoyline again."
+	WordsPlace        = "WebView2 (the part of Windows that draws Decoyline's window) is set up in an unusual folder outside Program Files, so Decoyline can't trust it. Reinstall the WebView2 runtime from Microsoft."
+	WordsTampered     = "Some of WebView2's files (WebView2 is the part of Windows that draws Decoyline's window) aren't signed by Microsoft. While its permissions were open, another program may have changed them. Reinstall the WebView2 runtime from Microsoft before you open Decoyline again."
+	WordsOther        = "Decoyline couldn't check WebView2 (the part of Windows that draws Decoyline's window). The details say why."
 	WordsFix          = "Fix it"
 	WordsFixNote      = "Put back the normal Windows permissions on WebView2's folder"
 	WordsFixing       = "Putting back the normal Windows permissions on WebView2..."
-	WordsFixFailed    = "ABA couldn't put the permissions back."
+	WordsFixFailed    = "Decoyline couldn't put the permissions back."
 	WordsAdminCan     = "An administrator can do it in a terminal opened as administrator:"
-	WordsNoService    = "ABA's background service didn't answer, so it can't do this for you. An administrator can, in a terminal opened as administrator:"
+	WordsNoService    = "Decoyline's background service didn't answer, so it can't do this for you. An administrator can, in a terminal opened as administrator:"
 	WordsGetIt        = "Get it from Microsoft:"
 	WordsCopy         = "Press Ctrl+C to copy this message."
 )

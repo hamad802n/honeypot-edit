@@ -1,4 +1,4 @@
-// Package stallwatch watches ABA's service from outside it: `aba
+// Package stallwatch watches Decoyline's service from outside it: `aba
 // stall-watch`, a small process of its own the service starts and sends a
 // heartbeat to.
 //
@@ -27,8 +27,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
 const (
@@ -198,7 +198,7 @@ func (w *watch) begin(gap, selfLate time.Duration) *episode {
 		ep.f.w = f
 	}
 	wall := time.Now().Round(0).Sub(ep.lastWall)
-	ep.printf("stall watch: ABA's service (pid %d) sent no heartbeat for %.1f s (the last at %s; by the wall clock %.1f s ago).\n",
+	ep.printf("stall watch: Decoyline's service (pid %d) sent no heartbeat for %.1f s (the last at %s; by the wall clock %.1f s ago).\n",
 		w.pid, gap.Seconds(), ep.lastWall.Format("2006-01-02 15:04:05.000"), wall.Seconds())
 	ep.printf("This watch itself ran on time until now: its longest delay in the last 20 s was %d ms (seconds here mean the whole machine stopped).\n", selfLate.Milliseconds())
 	ep.printf("Service's program files in memory: %s\n\n", ep.look.modules())

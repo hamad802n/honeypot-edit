@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // newInstallDir makes a folder like the program folder (its name has spaces)
@@ -219,7 +219,7 @@ func TestFinishAfterExitStopsForANewInstall(t *testing.T) {
 }
 
 // `aba install` stops a helper still deleting the folder: this version's,
-// and ABA 0.12's `rmdir /s /q` loop, which deleted a new install's files.
+// and Decoyline 0.12's `rmdir /s /q` loop, which deleted a new install's files.
 // A helper for another folder is none of its business.
 func TestStopPendingDeletes(t *testing.T) {
 	dir := newInstallDir(t, "aba.exe.old-1")
@@ -240,7 +240,7 @@ func TestStopPendingDeletes(t *testing.T) {
 	if err := finishAfterExit(other, []string{filepath.Join(other, "aba.exe.old-1")}, []string{filepath.Join(other, "updates"), other}); err != nil {
 		t.Fatal(err)
 	}
-	// ABA 0.12's helper, as it was.
+	// Decoyline 0.12's helper, as it was.
 	sys, _ := windows.GetSystemDirectory()
 	legacy := exec.Command(filepath.Join(sys, "cmd.exe"))
 	legacy.SysProcAttr = &syscall.SysProcAttr{

@@ -8,7 +8,7 @@ import (
 // taskbar and nothing else; read by them and the notifications. Fixed value
 // names only (a key redirected elsewhere gets these three values, nothing
 // more).
-const regKey = `Software\ABA\Streamer`
+const regKey = `Software\Decoyline\Streamer`
 
 // Load is the person's setting (off when there's none).
 func Load() Setting {

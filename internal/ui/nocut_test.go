@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/svcctl"
 )
 
 func TestNothingCutWhenNotATerminal(t *testing.T) {
@@ -19,7 +19,7 @@ func TestNothingCutWhenNotATerminal(t *testing.T) {
 	defer func() { ForceWidth = old }()
 	ForceWidth = 0
 
-	long := "Windows Defender's real-time protection is off on this PC, so ABA can't watch it for tampering"
+	long := "Windows Defender's real-time protection is off on this PC, so Decoyline can't watch it for tampering"
 	st := config.NewState()
 	st.Health = []config.HealthItem{{Name: "Defender status", Key: "defender", State: "rtp-off", Detail: long}}
 	st.Heartbeat = time.Now()

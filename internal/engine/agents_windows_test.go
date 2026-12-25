@@ -3,13 +3,13 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
 )
 
 // Coding agents at work (see classify's agents.go). Since S04 (round 2) a
-// secrets store, real or one of ABA's decoys of one (a browser's passwords,
+// secrets store, real or one of Decoyline's decoys of one (a browser's passwords,
 // a wallet, cloud keys), is never covered by the agent's trust: whoever
 // reads one is judged like any program, the agent itself too. Since round 3
 // an agent's own search (the agent, or a search program it started) that

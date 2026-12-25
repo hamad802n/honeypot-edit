@@ -8,13 +8,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Inner baits (an experiment, off unless its switch is on).
 //
 // A token grabber reads every file of Discord's "Local Storage/leveldb"
-// folder in the order the folder lists. ABA's Discord decoys are folders of
+// folder in the order the folder lists. Decoyline's Discord decoys are folders of
 // their own, for Discord apps you don't have: a grabber gets to them after
 // it has read your real Discord's folder. An inner bait is one fake table
 // file inside that real folder, named so that it lists before every real
@@ -126,7 +126,7 @@ var ErrInnerNotReady = errors.New("not ready")
 
 // InnerReady is the folder inner bait s goes in for the person u, or why it
 // can't go there now (""): only into the real app's own folder, which it
-// has made itself (ABA never makes it), while its program is installed.
+// has made itself (Decoyline never makes it), while its program is installed.
 func InnerReady(s Spec, u config.UserInfo) (dir, why string) {
 	if s.Within == nil {
 		return "", "not an inner bait"
@@ -259,7 +259,7 @@ func InnerSpecs(name string) []Spec {
 // Re-planting.
 //
 // The app may delete the bait (LevelDB never does, see above, but a
-// reset of Discord's storage takes the folder with it). ABA plants it
+// reset of Discord's storage takes the folder with it). Decoyline plants it
 // again, but not in a loop with the app: the first time at once, then after
 // 1, 2, 4… minutes, at most innerMaxWait apart, counted again from nothing
 // after a quiet day.

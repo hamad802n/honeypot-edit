@@ -14,8 +14,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // ErrRedirect is what a link on the way to a bait gets (on Windows: see
@@ -96,7 +96,7 @@ func (*bfs) setTimes(p string, c, a, w time.Time) {
 }
 
 // settleChange: macOS and Linux set a file's change time themselves, to
-// now, whatever ABA does (see docs/limitations.md).
+// now, whatever Decoyline does (see docs/limitations.md).
 func (*bfs) settleChange(string) {}
 func (f *bfs) ownedBy(p string) {
 	defer ownChange(p)()
@@ -121,7 +121,7 @@ func CustomPath(p string, u config.UserInfo) (string, error) {
 	p = filepath.Clean(p)
 	home := filepath.Clean(u.Profile)
 	if u.Profile == "" || home == "/" {
-		return "", errors.New("ABA doesn't know your home folder")
+		return "", errors.New("Decoyline doesn't know your home folder")
 	}
 	rel, err := filepath.Rel(home, p)
 	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, "../") {
@@ -159,7 +159,7 @@ func CustomPath(p string, u config.UserInfo) (string, error) {
 				return "", fmt.Errorf("%s %w (it belongs to user %d)", cur, ErrNotYours, st.Uid)
 			}
 			if uint64(st.Nlink) > 1 {
-				return "", fmt.Errorf("%s %w (it has another name: a hard link): ABA won't use it", cur, ErrRedirect)
+				return "", fmt.Errorf("%s %w (it has another name: a hard link): Decoyline won't use it", cur, ErrRedirect)
 			}
 		}
 	}
@@ -171,7 +171,7 @@ func busy(err error) bool { return !errors.Is(err, ErrRedirect) }
 
 // WriteNewFile makes file p with data, never over something that's there
 // already (os.ErrExist), with the person's own rights, never root's (see
-// asPerson): ABA runs as root, the folder is theirs, so a link on the way
+// asPerson): Decoyline runs as root, the folder is theirs, so a link on the way
 // leads nowhere they couldn't write anyway, and the file is theirs.
 // (Windows: see guard_windows.go.)
 func WriteNewFile(u config.UserInfo, p string, data []byte) error {
@@ -215,7 +215,7 @@ func asPerson(u config.UserInfo, path string, fn func()) error {
 	}
 	uid, gid := personIDs(u, path)
 	if uid == 0 {
-		return fmt.Errorf("%s: ABA won't make or remove files there with root's rights (it isn't in a folder of yours)", path)
+		return fmt.Errorf("%s: Decoyline won't make or remove files there with root's rights (it isn't in a folder of yours)", path)
 	}
 	return asIDs(uid, gid, path, fn)
 }
@@ -239,7 +239,7 @@ func personIDs(u config.UserInfo, path string) (uid, gid uint32) {
 
 // OpenUserFile opens the ordinary file at p in someone's folders, to read
 // it: with the rights of whoever controls the place (see asOwner), never a
-// device or a pipe (see paths.OpenRegular), wherever links lead. ABA runs as
+// device or a pipe (see paths.OpenRegular), wherever links lead. Decoyline runs as
 // root, and the names in your folders are yours to point anywhere.
 func OpenUserFile(p string) (*os.File, error) {
 	var f *os.File

@@ -27,7 +27,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 type fpListener struct {
@@ -280,7 +280,7 @@ func measure(t *testing.T, c fpCase, l *fpListener, freeze func(pid uint32) stri
 	got = l.since(after)
 	sent, _ = p.sentSince(after)
 	if first, last, times := procinfo.RanAfterFreeze(p.pid, mustCT(p.pid)); times > 0 {
-		note += fmt.Sprintf("; ABA saw it run again %d time(s), %s..%s after", times, first.Format("15:04:05.000"), last.Format("15:04:05.000"))
+		note += fmt.Sprintf("; Decoyline saw it run again %d time(s), %s..%s after", times, first.Format("15:04:05.000"), last.Format("15:04:05.000"))
 	}
 	return
 }

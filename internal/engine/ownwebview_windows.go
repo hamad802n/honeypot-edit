@@ -3,8 +3,8 @@ package engine
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"decoyline/internal/paths"
+	"decoyline/internal/sysenv"
 )
 
 // programFilesRoots are the machine's Program Files folders (from HKLM:

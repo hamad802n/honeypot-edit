@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 const (
@@ -75,7 +75,7 @@ func recordHang(file string, hs []time.Time, now time.Time) int {
 // service stopped telling it it's alive, or was frozen too hard to), at
 // at: counted as a restart for a hang (round 7: it wasn't, so the limit
 // of HangRestarts an hour could be passed, and it was told as "something
-// ended ABA"). Counted even past the limit: it happened.
+// ended Decoyline"). Counted even past the limit: it happened.
 func WatchdogRestart(file string, at time.Time) {
 	recordHang(file, readHangs(file, at), at)
 }

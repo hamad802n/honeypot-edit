@@ -71,10 +71,3 @@ func TestVerifySignature(t *testing.T) {
 		t.Fatal("garbage signature accepted")
 	}
 }
-
-func TestBuiltInKeyIsValid(t *testing.T) {
-	b, err := base64.StdEncoding.DecodeString(PublicKey)
-	if err != nil || len(b) != ed25519.PublicKeySize {
-		t.Fatalf("built-in release key is not a valid ed25519 public key")
-	}
-}

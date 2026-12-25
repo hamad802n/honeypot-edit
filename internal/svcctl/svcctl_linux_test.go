@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// `aba doctor` shows the program the unit runs: the one ABA wrote there.
+// `aba doctor` shows the program the unit runs: the one Decoyline wrote there.
 func TestProgramOfTheUnit(t *testing.T) {
 	exe := "/usr/lib/file access monitor/famsvc"
 	if got, err := execStart(unitText(exe)); err != nil || got != exe {

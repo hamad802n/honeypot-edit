@@ -3,7 +3,7 @@ package classify
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
+	"decoyline/internal/hosted"
 )
 
 // Windows' lists, on every system: the lolbin rule asks what started a

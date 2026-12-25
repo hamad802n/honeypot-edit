@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // What started a process that its starter left behind.
@@ -19,7 +19,7 @@ import (
 // warning). A program nobody vouches for that starts a tool on a bait and
 // exits at once (or starts it through a fork that exits) would get that
 // warning in place of its own catch. So where the system took a process
-// over, the chain goes on from ABA's record of process starts (the same one
+// over, the chain goes on from Decoyline's record of process starts (the same one
 // that finds what a caught program left running): its real starter, and
 // what started that, judged as if they still ran. Exited ones by their file
 // alone (their command line is gone with them, and their PID may be
@@ -27,11 +27,11 @@ import (
 // as the live chain sees them. Where the record can't say for sure, the
 // chain ends as before.
 
-// recordedBy is what started a process, from ABA's record of process
+// recordedBy is what started a process, from Decoyline's record of process
 // starts, as the service hands it over (SetStartRecord): nil until then.
 var recordedBy atomic.Pointer[func(pid uint32, createTime int64) []procinfo.Ancestor]
 
-// SetStartRecord hands the classifier what ABA's record of process starts
+// SetStartRecord hands the classifier what Decoyline's record of process starts
 // says started a process (pid, created at createTime as procinfo gives it),
 // parent first: running ones with their create time, exited ones marked
 // so. The service calls it once its record runs.
@@ -60,7 +60,7 @@ func takenOver(pid, parent uint32, room int) []link {
 	ct := view.Started(pid)
 	if ct == 0 && view.Began != nil {
 		// It has exited too (a shell one-liner that ran cat and ended with
-		// it, all before ABA heard of the read): the record still knows it
+		// it, all before Decoyline heard of the read): the record still knows it
 		// by when it started. (Mac night 2026-12-10: macOS's /bin/sh starts
 		// bash again after its starter quit, so the last word on its parent
 		// was launchd.)
@@ -85,7 +85,7 @@ func recordLinks(recs []procinfo.Ancestor, room int) []link {
 			break // (the system itself)
 		}
 		if a.Unseen && a.Image == "" {
-			// A program that quit before ABA could see which it was
+			// A program that quit before Decoyline could see which it was
 			// (Linux: netrec's ExecUnseen, and no file it ran named it):
 			// a link of its own, never the program it ran before, judged
 			// as one nobody vouches for (see unseenWhy). Nothing past it
@@ -121,11 +121,11 @@ func runsOn(links []link, l *link) bool {
 	return false
 }
 
-// unseenName is the name of a link for a program that quit before ABA could
+// unseenName is the name of a link for a program that quit before Decoyline could
 // see which it was (no file: see takenOver).
-const unseenName = "a program that quit before ABA could see it"
+const unseenName = "a program that quit before Decoyline could see it"
 
-// unseen: l is a program that quit before ABA could see which it was.
+// unseen: l is a program that quit before Decoyline could see which it was.
 func (l *link) unseen() bool { return l.rec != nil && l.rec.Unseen && l.image == "" }
 
 // unseenWhy is the reason for a reader (me) started by such a program (l):
@@ -133,7 +133,7 @@ func (l *link) unseen() bool { return l.rec != nil && l.rec.Unseen && l.image ==
 // starter had been named as the systemd-executor it was forked from). Its
 // short name is only a hint: any program can call itself anything.
 func unseenWhy(me string, l *link) string {
-	why := me + " was started by a program that quit before ABA could see which it was"
+	why := me + " was started by a program that quit before Decoyline could see which it was"
 	if c := l.rec.Comm; c != "" {
 		why += " (it called itself \"" + c + "\", a name any program can give itself)"
 	}
@@ -150,9 +150,9 @@ func memoryName(image string) string {
 	return strings.TrimSuffix(strings.TrimPrefix(image, "/memfd:"), " (deleted)")
 }
 
-// recordedCode is what a shell or an interpreter that had exited before ABA
+// recordedCode is what a shell or an interpreter that had exited before Decoyline
 // looked ran (l: the reader itself, or one in its chain), from the command
-// line ABA's record of process starts kept for it as it started (cmd: the
+// line Decoyline's record of process starts kept for it as it started (cmd: the
 // one netrec's KeptCommandLine gives), never from its PID, perhaps someone
 // else's by now, and never from a live command line. Linux and macOS keep
 // a script host's command (the service's lookExec, commandSeen).
@@ -195,31 +195,31 @@ func recordedCode(l *link, cmd string) {
 	}
 }
 
-// ranWhy is why a link known from ABA's record (recordedCode) is to blame
+// ranWhy is why a link known from Decoyline's record (recordedCode) is to blame
 // (by: "<reader> was started by ", "" for the reader itself).
 func ranWhy(by, reader string, l *link) string {
-	done := ", and had finished before ABA looked"
+	done := ", and had finished before Decoyline looked"
 	switch {
 	case l.code == codeInput && by == "":
-		return l.name + " ran commands fed to it through its input (the \"curl … | sh\" way), not a file ABA can check" + done + ": nobody vouches for those"
+		return l.name + " ran commands fed to it through its input (the \"curl … | sh\" way), not a file Decoyline can check" + done + ": nobody vouches for those"
 	case l.code == codeInput:
 		return by + l.name + " running commands fed to it through its input (the \"curl … | sh\" way)" + done + ": nobody vouches for those, and what " + reader + " reads, they get"
 	case l.script == "" && by == "":
-		return l.name + " ran a script ABA can't name (its command gave it relative to a folder ABA's record doesn't keep)" + done + ": nobody vouches for it"
+		return l.name + " ran a script Decoyline can't name (its command gave it relative to a folder Decoyline's record doesn't keep)" + done + ": nobody vouches for it"
 	case l.script == "":
-		return by + "a script ABA can't name (run by " + l.name + ", its command gave it relative to a folder ABA's record doesn't keep)" + done + ": nobody vouches for it, and what " + reader + " reads, that script gets"
+		return by + "a script Decoyline can't name (run by " + l.name + ", its command gave it relative to a folder Decoyline's record doesn't keep)" + done + ": nobody vouches for it, and what " + reader + " reads, that script gets"
 	case by == "":
 		return l.name + " ran " + l.script + ", a script nobody vouches for in a folder you can write to" + done + ": typical of stealers hidden in packages and downloads"
 	}
 	return by + l.script + " (run by " + l.name + "), a script nobody vouches for in a folder you can write to" + done + ": what " + reader + " reads, that script gets"
 }
 
-// endedTerminalShells: a shell known from ABA's record to have read its
+// endedTerminalShells: a shell known from Decoyline's record to have read its
 // commands from its input (recordedCode) and started by a program that
 // hands out terminals to people (a terminal app, login, sshd, tmux: see
 // personAbove) was that terminal's own shell, closed since (a command left
 // running after its window closed): whether a person typed into it can't be
-// told any more, so it's judged as it was before ABA kept its command. One
+// told any more, so it's judged as it was before Decoyline kept its command. One
 // started by anything else (a shell that piped into it, a script, an app)
 // got its input from that program.
 func endedTerminalShells(links []link) {

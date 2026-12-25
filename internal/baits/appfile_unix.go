@@ -10,8 +10,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // ReadAppFile reads at most max bytes of file p, an app's file in the
@@ -92,7 +92,7 @@ func HashAppFile(u config.UserInfo, p string) (string, error) {
 		h := sha256.New()
 		var n int64
 		if n, err = io.Copy(h, io.LimitReader(f, maxHash+1)); err == nil && n > maxHash {
-			err = errors.New("bigger than ABA hashes")
+			err = errors.New("bigger than Decoyline hashes")
 		}
 		if err == nil {
 			sum = hex.EncodeToString(h.Sum(nil))

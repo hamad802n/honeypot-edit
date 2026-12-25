@@ -2,7 +2,7 @@ package engine
 
 // F5 of the PC test night (2026-12-10): the instant freeze of a program
 // whose starter had exited took 356 ms instead of about 100, because the
-// decision asked ABA's record of process starts what started it, and the
+// decision asked Decoyline's record of process starts what started it, and the
 // record waits (up to 1.5 s) for Windows' next batch of reports. The
 // order now: the decision never waits for the record; the opener is
 // frozen; the whole chain is worked out after (handle). Runs on every
@@ -16,10 +16,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // slowRecord is a system whose record of process starts hasn't caught up:

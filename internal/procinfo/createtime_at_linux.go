@@ -13,7 +13,7 @@ func createTimeAt(ct int64) time.Time {
 }
 
 // SinceBoot is how long after this boot the process with create time ct
-// started (to the clock tick): the scale ABA's Linux record of process
+// started (to the clock tick): the scale Decoyline's Linux record of process
 // starts keeps its times on. false for a time from another boot.
 func SinceBoot(ct int64) (time.Duration, bool) {
 	const mask = 1<<42 - 1

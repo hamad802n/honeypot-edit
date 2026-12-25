@@ -12,7 +12,7 @@ import (
 )
 
 // DesktopLogins are the people at a graphical desktop of this machine now
-// and when each signed in (their first active session): who gets ABA's
+// and when each signed in (their first active session): who gets Decoyline's
 // icon (docs/tray.md). Cheaper than AppPeople: only logind is asked.
 func DesktopLogins() (map[uint32]time.Time, error) {
 	ss, err := loginSessions()
@@ -34,7 +34,7 @@ func DesktopLogins() (map[uint32]time.Time, error) {
 // iconUnit is the icon's unit for a person: one at a time.
 func iconUnit(uid uint32) string { return fmt.Sprintf("aba-tray-%d", uid) }
 
-// LaunchIcon starts ABA's icon (exe --tray) as p, on their desktop's
+// LaunchIcon starts Decoyline's icon (exe --tray) as p, on their desktop's
 // session bus, as a system unit of its own (like the app and the popups:
 // not a child of the service). One that runs already is left as it is.
 // The run says how the icon ended, from its unit: one that ends well is

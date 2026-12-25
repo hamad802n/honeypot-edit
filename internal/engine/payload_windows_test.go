@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/hosted"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
+	"decoyline/internal/safefile"
 )
 
 const rundll32 = `C:\Windows\System32\rundll32.exe`
@@ -116,7 +116,7 @@ func TestHostProgramPayloadAndModules(t *testing.T) {
 	}
 }
 
-// What a host program was told to run that is one of ABA's baits (by its
+// What a host program was told to run that is one of Decoyline's baits (by its
 // file, whatever the name) is named, never read.
 func TestHostProgramPayloadIsABait(t *testing.T) {
 	e, f := setup("balanced")
@@ -140,7 +140,7 @@ func TestHostProgramPayloadIsABait(t *testing.T) {
 	if h := a.Process.Hosted; h.Bait != "desktop-passwords" || h.SHA256 != "" || h.Signature != nil || h.Origin != nil {
 		t.Fatalf("hosted = %+v", h)
 	}
-	if !strings.Contains(a.Process.Hosted.Line(nil), "one of ABA's baits") {
+	if !strings.Contains(a.Process.Hosted.Line(nil), "one of Decoyline's baits") {
 		t.Errorf("line = %q", a.Process.Hosted.Line(nil))
 	}
 }

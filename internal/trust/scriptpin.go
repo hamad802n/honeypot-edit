@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/hosted"
 )
 
 // pinScript pins the code a script host ran to its rule (which already has
@@ -18,7 +18,7 @@ import (
 // -e, powershell -Command, cmd /c), that command's own fingerprint. An
 // edited script is then a new one (classify.ScriptMiss). why says, in
 // plain words, why it can't be remembered (rule unchanged): code handed
-// through its input, built while it runs, or a script ABA couldn't read.
+// through its input, built while it runs, or a script Decoyline couldn't read.
 //
 // later: the script's file is still to be looked at (the alert has just
 // gone out), so its fingerprint is expected (ScriptExpected).
@@ -35,19 +35,19 @@ func pinScript(rule *config.IgnoreRule, p *alerts.Process) (why string, later bo
 		name := filepath.Base(h.Path)
 		switch {
 		case h.Unchecked:
-			return "ABA is still looking at " + name + ", the script " + exe + " ran", true
+			return "Decoyline is still looking at " + name + ", the script " + exe + " ran", true
 		case h.Bait != "":
-			return exe + " ran one of ABA's baits as its script; that's never trusted", false
+			return exe + " ran one of Decoyline's baits as its script; that's never trusted", false
 		case h.Remote:
-			return name + " is on another computer, where ABA doesn't read files, so ABA can't remember which script it is: it can only be let go this once", false
+			return name + " is on another computer, where Decoyline doesn't read files, so Decoyline can't remember which script it is: it can only be let go this once", false
 		case h.Missing:
-			return name + " is gone, so ABA can't remember which script it was: it can only be let go this once", false
+			return name + " is gone, so Decoyline can't remember which script it was: it can only be let go this once", false
 		case h.SHA256 == "":
 			because := ""
 			if h.Skip != "" {
 				because = " (" + h.Skip + ")"
 			}
-			return "ABA couldn't read " + name + because + " to remember which script it is, so trusting " + exe + " would trust whatever that file holds next time: it can only be let go this once", false
+			return "Decoyline couldn't read " + name + because + " to remember which script it is, so trusting " + exe + " would trust whatever that file holds next time: it can only be let go this once", false
 		}
 		rule.Script, rule.ScriptSHA256 = linksFollowed(h.Path), strings.ToLower(h.SHA256)
 		return "", false
@@ -57,17 +57,17 @@ func pinScript(rule *config.IgnoreRule, p *alerts.Process) (why string, later bo
 	}
 	cmd := strings.TrimSpace(p.CommandLine)
 	if s := classify.NamedScript(p.Image, cmd, p.Dir); s != "" {
-		// (Its command names a script ABA didn't look at.)
-		return "ABA couldn't look at " + filepath.Base(s) + ", the script " + exe + " ran, to remember which script it is, so trusting " + exe + " would trust whatever that file holds next time: it can only be let go this once", false
+		// (Its command names a script Decoyline didn't look at.)
+		return "Decoyline couldn't look at " + filepath.Base(s) + ", the script " + exe + " ran, to remember which script it is, so trusting " + exe + " would trust whatever that file holds next time: it can only be let go this once", false
 	}
 	if !classify.GivenCode(p.Image, cmd) {
-		return exe + " ran code it was handed through its input, not a script file or its own command, so it can be different every time and ABA can't remember it: it can only be let go this once", false
+		return exe + " ran code it was handed through its input, not a script file or its own command, so it can be different every time and Decoyline can't remember it: it can only be let go this once", false
 	}
 	if len(cmd) > classify.MaxPinnedCommand {
-		return exe + "'s command is too long for ABA to remember (" + strconv.Itoa(len(cmd)) + " characters), so it can only be let go this once", false
+		return exe + "'s command is too long for Decoyline to remember (" + strconv.Itoa(len(cmd)) + " characters), so it can only be let go this once", false
 	}
 	if m := classify.BuiltAtRunTime(p.Image, cmd); m != "" {
-		return exe + "'s command builds or fetches the code it really runs while it runs (" + m + "), so it can be different every time and ABA can't remember it: it can only be let go this once", false
+		return exe + "'s command builds or fetches the code it really runs while it runs (" + m + "), so it can be different every time and Decoyline can't remember it: it can only be let go this once", false
 	}
 	rule.ScriptSHA256 = classify.CodeSum(cmd)
 	return "", false
@@ -97,7 +97,7 @@ func scriptWords(r config.IgnoreRule) []string {
 	case r.ScriptSHA256 != "":
 		return []string{"that exact code, as written (fingerprint " + short(r.ScriptSHA256) + "…)"}
 	case classify.OldScriptRule(r):
-		return []string{"the script it runs is remembered the next time it runs (a rule from an older ABA)"}
+		return []string{"the script it runs is remembered the next time it runs (a rule from an older Decoyline)"}
 	}
 	return nil
 }

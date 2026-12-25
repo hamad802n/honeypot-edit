@@ -19,10 +19,10 @@ func TestDeletedKeepsItsNameOnlyWhenTheRunningFileEarnsIt(t *testing.T) {
 		same, anyView, system, rootDir, atStart bool
 		want                                    bool
 	}{
-		{"a program upgraded by its package, ABA's own view", true, false, true, true, true, true},
+		{"a program upgraded by its package, Decoyline's own view", true, false, true, true, true, true},
 		{"a library upgraded under a service with a private view of the disk", false, true, true, true, false, true},
 		{"a program upgraded under a service with a private view of the disk", false, false, true, true, true, false},
-		{"a file of its own under a root folder's name, ABA's own view", true, false, false, true, true, false},
+		{"a file of its own under a root folder's name, Decoyline's own view", true, false, false, true, true, false},
 		{"a library of its own under a root folder's name, any view", false, true, false, true, false, false},
 		{"a program of your own, deleted from your own folder", true, false, false, false, false, true},
 		{"a program of your own, in a view of its own", false, false, false, false, false, false},
@@ -38,7 +38,7 @@ func TestDeletedKeepsItsNameOnlyWhenTheRunningFileEarnsIt(t *testing.T) {
 }
 
 // Live: a program run from a file that is then replaced (as a package
-// upgrade does) or removed is still named by its path in ABA's own view.
+// upgrade does) or removed is still named by its path in Decoyline's own view.
 func TestDeletedWhileRunningLive(t *testing.T) {
 	sleep, err := exec.LookPath("sleep")
 	if err != nil {

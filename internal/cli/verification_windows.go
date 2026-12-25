@@ -6,10 +6,10 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"decoyline/internal/config"
+	"decoyline/internal/safefile"
+	"decoyline/internal/session"
+	"decoyline/internal/winsec"
 )
 
 // Never fall back to SYSTEM for an automatic read. Wait for a matching

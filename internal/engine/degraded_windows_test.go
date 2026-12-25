@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
 )
 
 // Security review 2026-12-14, U01: a bait read while the instant guards
@@ -20,9 +20,9 @@ func TestReadWhileGuardsPausedIsStrict(t *testing.T) {
 		f.images[200] = app
 		a := ev(200, app, desktopBait, 1)
 		if paused {
-			e.NoteGuardsDegraded(a.Time.Add(-10*time.Second), a.Time.Add(35*time.Second), "ABA's instant freeze was paused on a slow PC")
+			e.NoteGuardsDegraded(a.Time.Add(-10*time.Second), a.Time.Add(35*time.Second), "Decoyline's instant freeze was paused on a slow PC")
 		} else {
-			e.NoteGuardsDegraded(a.Time.Add(-2*time.Hour), a.Time.Add(-time.Hour), "ABA's instant freeze was paused on a slow PC")
+			e.NoteGuardsDegraded(a.Time.Add(-2*time.Hour), a.Time.Add(-time.Hour), "Decoyline's instant freeze was paused on a slow PC")
 		}
 		e.HandleAccess(a)
 		return lastAlert(f)
@@ -36,10 +36,10 @@ func TestReadWhileGuardsPausedIsStrict(t *testing.T) {
 	}
 }
 
-// Mac re-check 2026-12-15, row 2: once ABA has said "Discord is installed:
+// Mac re-check 2026-12-15, row 2: once Decoyline has said "Discord is installed:
 // retiring its decoy", the real Discord reading that decoy again while file
 // events were being dropped is not a catch. Another program reading it, or
-// Discord reading another bait, in that window still is; and before ABA
+// Discord reading another bait, in that window still is; and before Decoyline
 // decided anything, the blind-window rule stands as it was.
 func TestRetiringDecoyReadWhileBlindIsNotACatch(t *testing.T) {
 	discord := `C:\Users\bob\AppData\Local\Discord\app-1.0.9172\Discord.exe`

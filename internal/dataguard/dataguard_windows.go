@@ -1,7 +1,7 @@
 package dataguard
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
+	"decoyline/internal/appsec"
 )
 
 func heal() (Folder, error) {

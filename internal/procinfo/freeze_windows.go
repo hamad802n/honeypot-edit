@@ -59,7 +59,7 @@ type extraThread struct {
 // known, then the process alone is checked). Thread numbers are reused, as
 // process numbers are, and quickly: between the look at pid's threads and
 // the open, a thread of pid may end and its number go to a new thread of
-// any process, ABA's own service among them (see Protected). Never a thread
+// any process, Decoyline's own service among them (see Protected). Never a thread
 // of a protected process, whatever the list said.
 func openThreadOf(pid, tid uint32, created int64, access uint32) (windows.Handle, bool) {
 	if Protected(pid) {
@@ -104,7 +104,7 @@ type ranAfter struct {
 // Freeze stops pid for a catch, sticky (see above). The process stays
 // frozen until Resume (or the hold is let go). It fails when nothing of it
 // could be stopped; ErrPartialFreeze when part of it couldn't (it's frozen as
-// far as Windows let ABA, and that's to be said, not "frozen").
+// far as Windows let Decoyline, and that's to be said, not "frozen").
 func Freeze(pid uint32) error {
 	if WindowsCore(pid) {
 		return ErrCritical
@@ -290,7 +290,7 @@ func watchFrozen(pid uint32, ct int64) {
 	}
 }
 
-// RanAfterFreeze reports whether ABA saw pid run code again after its
+// RanAfterFreeze reports whether Decoyline saw pid run code again after its
 // freeze (and stopped it again): when first, when last, how often.
 func RanAfterFreeze(pid uint32, createTime int64) (first, last time.Time, times int) {
 	runMu.Lock()

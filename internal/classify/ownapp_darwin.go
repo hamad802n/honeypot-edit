@@ -1,6 +1,6 @@
 package classify
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+import "decoyline/internal/provenance"
 
 // ownApp: see OwnApp.
 func (c *Classifier) ownApp(image string, sig provenance.Result) bool {

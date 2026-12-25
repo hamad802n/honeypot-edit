@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/session"
 )
 
 func init() { systemCommands = windowCheckCmds() }

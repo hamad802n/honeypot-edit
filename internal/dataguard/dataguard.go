@@ -1,12 +1,12 @@
-// Package dataguard keeps ABA's data folder administrators' only (root's on
+// Package dataguard keeps Decoyline's data folder administrators' only (root's on
 // a Mac or Linux) and says what to do when it isn't.
 //
-// Programs running as the person must never be able to change ABA's
+// Programs running as the person must never be able to change Decoyline's
 // settings, its record of baits or its alerts: the folder's permissions are
 // what stops them. When they're found open (on Windows, usually after the
 // person opened the folder in File Explorer and pressed "Continue"), Heal
 // closes them again (only ever taking rights away) and then checks whether
-// the settings were changed meanwhile by anything other than ABA (the
+// the settings were changed meanwhile by anything other than Decoyline (the
 // settings seal, config/seal.go): what changed is kept for the person to
 // undo or keep.
 //
@@ -16,14 +16,14 @@
 package dataguard
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Folder is what putting the folder right found and did.
 type Folder struct {
 	Checked int `json:"checked"`
 	// Opened: what others could change (now closed). Foreign: what someone
-	// else owned (now administrators'). Removed: links ABA didn't make (only
+	// else owned (now administrators'). Removed: links Decoyline didn't make (only
 	// the link itself went).
 	Opened  []string `json:"opened,omitempty"`
 	Foreign []string `json:"foreign,omitempty"`
@@ -36,7 +36,7 @@ func (f Folder) Changed() bool { return len(f.Opened)+len(f.Foreign)+len(f.Remov
 // Report is what Heal found and did.
 type Report struct {
 	Folder Folder `json:"folder"`
-	// Settings: whether the settings are as ABA wrote them (same), were
+	// Settings: whether the settings are as Decoyline wrote them (same), were
 	// changed by something else (changed: Change says how), or can't be
 	// told (unknown: no seal yet, or the seal itself was open to others).
 	Settings config.SealState       `json:"settings"`

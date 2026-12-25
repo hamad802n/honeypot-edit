@@ -5,8 +5,8 @@ package service
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/classify"
+	"decoyline/internal/procinfo"
 )
 
 // startRecordToClassify hands the classifier what the start record says

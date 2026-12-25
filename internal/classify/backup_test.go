@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // A backup you said was yours (R5): the same tool, the same exact command,
@@ -69,7 +69,7 @@ func TestBackupRuleCoversTheWholeRun(t *testing.T) {
 	if s := c.StarterChanged(tool, 7, seed, "", false); s != "" {
 		t.Fatalf("unchanged script said changed: %s", s)
 	}
-	// The tool had finished before ABA could see its command (Windows
+	// The tool had finished before Decoyline could see its command (Windows
 	// keeps none): the pinned script, started the same way, the same tool
 	// and folders cover it; a rule without the script's fingerprint never
 	// does.
@@ -122,7 +122,7 @@ func TestBackupRuleCoversTheWholeRun(t *testing.T) {
 	if d := g.BackupMiss(tool, 10, seed, "", false); d == nil || d.Kind != "destUnseen" {
 		t.Fatalf("missing destination: %+v", d)
 	}
-	// Remembered without the tool's command (it had finished before ABA
+	// Remembered without the tool's command (it had finished before Decoyline
 	// saw it on the run you allowed): the pinned script, started the same
 	// way, covers its copies, seen or not; started another way, it doesn't,
 	// and says so.

@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // LoginWindow reports whether the person with uid has a login session at
@@ -76,7 +76,7 @@ func IconPerson(uid uint32) (AppPerson, error) {
 	return AppPerson{UID: uid, Name: u.Username, Home: u.HomeDir}, nil
 }
 
-// LaunchIcon starts ABA's icon (exe --tray) as p, in their login session
+// LaunchIcon starts Decoyline's icon (exe --tray) as p, in their login session
 // (launchctl asuser) and as them (sudo -u), never with the service's
 // rights. Its own lock keeps it to one per person. The run says how it
 // ended (sudo and launchctl hand its exit code on).
@@ -112,7 +112,7 @@ func LaunchIcon(p AppPerson, exe string) (*IconRun, error) {
 	}}, nil
 }
 
-// RunningIcon finds ABA's icon (exe --tray) already running for uid, one
+// RunningIcon finds Decoyline's icon (exe --tray) already running for uid, one
 // this service didn't start: one from before the service restarted, or the
 // fresh copy an icon started of itself after an update (becomeNewIcon). Its
 // run says it ended once that process is gone (nil: none there). Not the

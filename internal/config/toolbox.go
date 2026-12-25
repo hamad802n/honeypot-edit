@@ -5,7 +5,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // ToolboxPrint is a toolbox container's tool as it was the first time it

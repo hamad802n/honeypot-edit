@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/engine"
+	"decoyline/internal/procinfo"
 )
 
 // KernelOffspring is what the process pid (created at createTime) made,

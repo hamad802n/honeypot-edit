@@ -19,13 +19,13 @@ import (
 
 // openLogMax is how many open lines a minute are written in full. Over it,
 // a program's first line of the minute is still written (test 2026-12-10:
-// certutil.exe's one open was folded into "144 more", behind 143 of ABA's
-// own looks, and its line never seen), and ABA's own looks never use up the
+// certutil.exe's one open was folded into "144 more", behind 143 of Decoyline's
+// own looks, and its line never seen), and Decoyline's own looks never use up the
 // minute's lines: past their first, they're only counted.
 const openLogMax = 40
 
-// openLogSelf is who ABA's own looks are written under (see openDone).
-const openLogSelf = "ABA's service"
+// openLogSelf is who Decoyline's own looks are written under (see openDone).
+const openLogSelf = "Decoyline's service"
 
 type openLog struct {
 	logf func(format string, args ...any)

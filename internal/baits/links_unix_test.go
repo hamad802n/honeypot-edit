@@ -14,15 +14,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // What a program running as the person can do to their home folder, where
-// ABA (root) plants, repairs and removes baits, tried at every step of a
+// Decoyline (root) plants, repairs and removes baits, tried at every step of a
 // bait's path: a symbolic link at each folder on the way (straight to a
 // folder of root's, or by way of /proc/self/root on Linux, which leads
-// wherever ABA itself would look), a symbolic or hard link at the bait
-// itself, before planting and after. ABA does that work with the person's
+// wherever Decoyline itself would look), a symbolic or hard link at the bait
+// itself, before planting and after. Decoyline does that work with the person's
 // own rights (asPerson, asOwner: blend_<os>.go), so a link leads nowhere they
 // couldn't write anyway, and root's folder ("victim") stays as it was.
 // Needs root and ABA_TEST_USER (CI runs it so on Linux and macOS).
@@ -281,7 +281,7 @@ func TestPlantingThenALinkAtTheBait(t *testing.T) {
 		default:
 			l.link(filepath.Join(l.victim, "new.txt"), p)
 		}
-		// The record of the bait, as if it were still what ABA planted.
+		// The record of the bait, as if it were still what Decoyline planted.
 		f := planted
 		if fi, err := os.Stat(victim); err == nil {
 			f.Size, f.ModTime = fi.Size(), fi.ModTime()

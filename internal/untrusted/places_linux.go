@@ -4,11 +4,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // SystemPlaces are the folders that can't be marked on this machine: the
-// system's own (nor anything in them) and ABA's; /home, /opt, /usr/local,
+// system's own (nor anything in them) and Decoyline's; /home, /opt, /usr/local,
 // /var, /run and each home folder and the folders in it that hold every
 // app's files (.config, .local, .local/share, .local/bin) themselves. One
 // program's own folder (in /opt, in your home) can be marked, and

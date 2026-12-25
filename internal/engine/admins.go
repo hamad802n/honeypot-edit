@@ -3,7 +3,7 @@ package engine
 // What running as administrator (or as a service) still buys a program
 // that reads baits.
 //
-// ABA used to leave administrators' and services' programs out of the
+// Decoyline used to leave administrators' and services' programs out of the
 // rules that catch stealer code hiding in a normal program: the rule
 // about unrelated kinds of secrets (kindSweep) and the look for code that
 // isn't from any file (Ops.InjectedCode). The thought was that a
@@ -30,8 +30,8 @@ package engine
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/classify"
+	"decoyline/internal/provenance"
 )
 
 // settledFor is how long a program must have been where it is to count as
@@ -65,7 +65,7 @@ func (e *Engine) adminTool(cls *classify.Classifier, image string, sig provenanc
 	if classify.OSVendorSigned(sig) {
 		return true
 	}
-	// (No later than ABA first saw it run there: classify's floor.go.)
+	// (No later than Decoyline first saw it run there: classify's floor.go.)
 	born := classify.Arrival(image, sig, bornOf(image))
 	return !born.IsZero() && time.Since(born) >= settledFor
 }

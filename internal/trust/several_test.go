@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/provenance"
 )
 
 // "It's mine" on several alerts makes, for each, the very rule it makes on
@@ -48,7 +48,7 @@ func TestSeveralIsSingleTrustEach(t *testing.T) {
 	}
 }
 
-// The Strict check: programs ABA only warned about, one entry each, minus
+// The Strict check: programs Decoyline only warned about, one entry each, minus
 // trusted, untrustable and vanished ones; nothing left, nothing to ask.
 func TestStrictCheck(t *testing.T) {
 	signed := func(s string) provenance.Result { return provenance.Result{Signed: true, Valid: true, Signer: s} }

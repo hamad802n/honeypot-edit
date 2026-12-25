@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // Round 6 (the fifth re-check's Q1): a service that runs but has stopped
 // responding is noticed. No sign of life for HungAfter is a hang; it's
 // restarted at most HangRestarts times an hour (never a loop), then told
 // once and left as it is; a restart for a hang is told as one, not as
-// "something ended ABA".
+// "something ended Decoyline".
 
 func TestHungServiceIsNoticedAndRestartedThreeTimesAnHour(t *testing.T) {
 	now := at(2 * time.Hour)

@@ -3,8 +3,8 @@ package service
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
+	"decoyline/internal/engine"
+	"decoyline/internal/netrec"
 )
 
 // kernelOffspring is KernelOffspring from k, with liveCT the system's

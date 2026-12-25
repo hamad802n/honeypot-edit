@@ -3,10 +3,10 @@ package engine
 import (
 	"runtime"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/pasted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/pasted"
+	"decoyline/internal/procinfo"
 )
 
 // How the person's account and Run-box history are read (tests swap them).

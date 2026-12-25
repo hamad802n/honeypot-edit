@@ -1,4 +1,4 @@
-// Package config defines ABA's persistent configuration, runtime state and
+// Package config defines Decoyline's persistent configuration, runtime state and
 // secrets, and how they are read and written safely by the service (SYSTEM) and
 // the elevated CLI at the same time.
 package config
@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"decoyline/internal/platform"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // Tier is how suspicious a reader is.
@@ -52,18 +52,18 @@ const (
 	ActionFreeze          Action = "freeze"           // suspend the reader + its children
 	ActionBlockProgram    Action = "block-program"    // WFP block for that executable
 	ActionKill            Action = "kill"             // terminate the reader tree
-	ActionIsolate         Action = "isolate"          // WFP block everything (except ABA's own alerts)
+	ActionIsolate         Action = "isolate"          // WFP block everything (except Decoyline's own alerts)
 	ActionDisableAdapters Action = "disable-adapters" // fallback isolation: turn adapters off
 )
 
 var AllActions = []Action{ActionFreeze, ActionBlockProgram, ActionKill, ActionIsolate, ActionDisableAdapters}
 
-// ActionLeftRunning isn't a response you choose: it's on record when ABA
+// ActionLeftRunning isn't a response you choose: it's on record when Decoyline
 // would have frozen a program but didn't, because it's the browser you're
 // using (its internet is cut instead, where that's configured).
 const ActionLeftRunning Action = "left-running"
 
-// ActionPutBack isn't a response you choose either: it's on record when ABA
+// ActionPutBack isn't a response you choose either: it's on record when Decoyline
 // undid what a program it caught changed (a Defender exclusion it added, a
 // browser protection it switched off, a file it put in a browser's
 // folder: security settings). The detail says what was put back.
@@ -111,7 +111,7 @@ func (a Action) Describe() string {
 	case ActionKill:
 		return "Kill the process tree"
 	case ActionIsolate:
-		return "Isolate the " + platform.PC + " from the network (ABA alerts still get out)"
+		return "Isolate the " + platform.PC + " from the network (Decoyline alerts still get out)"
 	case ActionDisableAdapters:
 		return "Disable network adapters (blunt fallback)"
 	case ActionLeftRunning:
@@ -192,8 +192,8 @@ type BaitConfig struct {
 	Path string `json:"path,omitempty"` // custom baits only
 	// Hidden: you chose to hide this bait's file from the normal file view
 	// (`aba bait hide`, the app's Baits page). Only for the baits that can
-	// be (baits.Spec.Hideable); ABA keeps it hidden through every repair,
-	// replant and put-back. False, the default: ABA never touches the flag.
+	// be (baits.Spec.Hideable); Decoyline keeps it hidden through every repair,
+	// replant and put-back. False, the default: Decoyline never touches the flag.
 	Hidden bool `json:"hidden,omitempty"`
 }
 
@@ -230,17 +230,17 @@ type IgnoreRule struct {
 	Starter       string `json:"starter,omitempty"`
 	StarterSHA256 string `json:"starterSha256,omitempty"`
 	// StarterCommand is the starter's own command line as it was started
-	// (a script's arguments: backup.ps1 -Dest D:\b), "" when ABA couldn't
-	// see it. A tool that had finished before ABA saw its command is
+	// (a script's arguments: backup.ps1 -Dest D:\b), "" when Decoyline couldn't
+	// see it. A tool that had finished before Decoyline saw its command is
 	// covered only when its starter was started this same way (a script
 	// that takes where to copy as an argument is the same file with a
 	// different effect); never when this wasn't known.
 	StarterCommand string `json:"starterCommand,omitempty"`
 	// The observed disk, share or network endpoint for this backup.
 	Dest *BackupDest `json:"dest,omitempty"`
-	// Hosts: where the backup's run that you allowed connected, as ABA's
+	// Hosts: where the backup's run that you allowed connected, as Decoyline's
 	// network record saw it (HostsKnown: the record could say; none is
-	// "none"). For a tool whose command ABA didn't see, or one whose
+	// "none"). For a tool whose command Decoyline didn't see, or one whose
 	// destination lives in its own settings (rclone, restic, borg,
 	// duplicity), a run that connects anywhere else isn't covered.
 	Hosts      []string `json:"hosts,omitempty"`
@@ -276,7 +276,7 @@ type IgnoreRule struct {
 	// or its package; a rule without a Signer covers nothing) may read
 	// every bait during a scan, and nothing more: never a write, a delete
 	// or any use of the network, and never a run that did one of those,
-	// was started by something ABA doesn't vouch for, has code slipped
+	// was started by something Decoyline doesn't vouch for, has code slipped
 	// into it, or is steered from outside (classify's scanner.go, engine's
 	// scannerpass.go). Never a name, never a path alone.
 	Scanner bool `json:"scanner,omitempty"`
@@ -439,7 +439,7 @@ type Config struct {
 	// StrictCheckOwed: this PC was in learning mode (Strict only alerting
 	// on suspicious programs for a few days) when the update that removed
 	// learning mode arrived. The app shows the Strict check once (which of
-	// the programs ABA warned about it would now freeze), and `aba status`
+	// the programs Decoyline warned about it would now freeze), and `aba status`
 	// points to `aba preset --review`, until one of them clears it.
 	StrictCheckOwed bool `json:"strictCheckOwed,omitempty"`
 	// fromLearning: the file still had learningUntil (see FromLearningMode).
@@ -464,7 +464,7 @@ type Config struct {
 
 	Snapshots json.RawMessage `json:"undo,omitempty"`
 
-	// NoRecorder switches the flight recorder off (package recorder): ABA
+	// NoRecorder switches the flight recorder off (package recorder): Decoyline
 	// then doesn't note who opens your real passwords, cookies and keys, and
 	// after a catch can't say whether the program had been at them. On
 	// unless switched off.
@@ -497,12 +497,12 @@ type Config struct {
 	QuietCheck bool `json:"quietCheck,omitempty"`
 	QuietFor   int  `json:"quietFor,omitempty"`
 
-	// IconOff takes ABA out of the taskbar's corner (Windows: the
+	// IconOff takes Decoyline out of the taskbar's corner (Windows: the
 	// notification area, see docs/tray.md). The icon is there unless
 	// switched off: a first install and an update from before it both get
 	// it, since a config without the field has it on.
 	IconOff bool `json:"trayOff,omitempty"`
-	// OpenAtStartup opens ABA's window as someone signs in to Windows (the
+	// OpenAtStartup opens Decoyline's window as someone signs in to Windows (the
 	// usual way: Windows asks for administrator rights). Off unless
 	// switched on.
 	OpenAtStartup bool `json:"openAtStartup,omitempty"`
@@ -581,7 +581,7 @@ type PrivacyAlerts struct {
 	StoppedOff bool `json:"stoppedOff,omitempty"`
 }
 
-// BlockEntry is one program on ABA's blocklist. Unsigned programs are
+// BlockEntry is one program on Decoyline's blocklist. Unsigned programs are
 // pinned to the exact file (SHA256): anything else dropped at the same
 // path later isn't on it. A signed one that isn't installed the normal
 // way is pinned to its path and publisher. A normal program (signed by its
@@ -662,7 +662,7 @@ func (b BlockEntry) Reason() string {
 	if b.HighAlert() {
 		return "on high alert since you pressed Not mine on " + b.DisputeOn() + when + " (until " + b.Until.Local().Format("Jan 2, 15:04") + ")"
 	}
-	return "on ABA's blocklist since you pressed Not mine on " + b.DisputeOn() + when
+	return "on Decoyline's blocklist since you pressed Not mine on " + b.DisputeOn() + when
 }
 
 // NeverRuns reports whether the entry's program is ended whenever it
@@ -735,7 +735,7 @@ func (c *Config) SetRealDataLevel(level string) bool {
 	return true
 }
 
-// IconOn reports whether ABA shows in the taskbar's corner (see IconOff).
+// IconOn reports whether Decoyline shows in the taskbar's corner (see IconOff).
 func (c *Config) IconOn() bool { return c != nil && !c.IconOff }
 
 // CurrentConfigVersion 2 added AutoUpdate. Configs written by v1 have no
@@ -770,7 +770,7 @@ func Default() *Config {
 	p, _ := PresetByID("balanced")
 	return &Config{
 		Version:           CurrentConfigVersion,
-		AutoUpdate:        true,
+		AutoUpdate:        false, // Decoyline: no update site yet (package update: Disabled)
 		Preset:            p.ID,
 		Responses:         cloneResponses(p.Responses),
 		DeliveryThreshold: TierWarn,
@@ -919,7 +919,7 @@ func CreateConfig(c *Config) error {
 	}
 	defer unlock()
 	if _, err := LoadProtectionConfig(); err == nil {
-		return errors.New("ABA was installed during setup. Review the current protection level in the ABA app under Settings > Protection")
+		return errors.New("Decoyline was installed during setup. Review the current protection level in the Decoyline app under Settings > Protection")
 	} else if !errors.Is(err, ErrNotInstalled) {
 		return err
 	}
@@ -949,11 +949,11 @@ func saveConfig(c *Config) error {
 	if err != nil {
 		return err
 	}
-	// The seal first (seal.go): config.json as ABA writes it.
+	// The seal first (seal.go): config.json as Decoyline writes it.
 	return defaultSealer().saveConfig(b, writeFileAtomic)
 }
 
-var ErrNotInstalled = errors.New("ABA is not installed (run `aba install`)")
+var ErrNotInstalled = errors.New("Decoyline is not installed (run `aba install`)")
 
 // ErrNothingToCut is a program cut off the internet that nothing was running
 // (a Mac cuts the processes running the file, not the file itself, and it
@@ -970,7 +970,7 @@ func writeJSONAtomic(path string, v any) error {
 	return writeFileAtomic(path, b)
 }
 
-// WriteDataFile writes b to path (a file in ABA's own data folder) via a
+// WriteDataFile writes b to path (a file in Decoyline's own data folder) via a
 // temp file and a rename, readable by its owner only.
 func WriteDataFile(path string, b []byte) error { return writeFileAtomic(path, b) }
 
@@ -1125,7 +1125,7 @@ func (a Action) Done(detail string) string {
 	case ActionKill:
 		return "Killed it"
 	case ActionIsolate:
-		return "Isolated this " + platform.PC + " from the network (ABA's own alerts still get out)"
+		return "Isolated this " + platform.PC + " from the network (Decoyline's own alerts still get out)"
 	case ActionDisableAdapters:
 		if detail != "" {
 			return "Turned off network adapters: " + detail

@@ -5,15 +5,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // Security review 2026-12-14, U02 round 2 (the logic is the same on every
 // system; macOS feeds it): a flood that blinds the watch, split over
 // several processes, names them together and deals with them like a
-// program going for ABA's eyes.
+// program going for Decoyline's eyes.
 
 func floodAlerts(f *fakeOps) []*alerts.Alert {
 	var out []*alerts.Alert
@@ -193,7 +193,7 @@ func TestLetOffFloodFrozenOnAnUnseenRead(t *testing.T) {
 	al := floodAlerts(f)
 	crit := 0
 	for _, a := range al {
-		if a.Tier == config.TierCritical && strings.Contains(strings.Join(a.Verdict.Reasons, " "), "the program that read it wasn't seen, so ABA froze the one that caused the flood") {
+		if a.Tier == config.TierCritical && strings.Contains(strings.Join(a.Verdict.Reasons, " "), "the program that read it wasn't seen, so Decoyline froze the one that caused the flood") {
 			crit++
 		}
 	}

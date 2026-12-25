@@ -11,7 +11,7 @@ package classify
 // issue #101). UACMe (github.com/hfiref0x/UACME) lists them.
 //
 // A program that got its rights that way is judged as what it is, a
-// stealer at work, and gets none of the passes ABA gives administrators'
+// stealer at work, and gets none of the passes Decoyline gives administrators'
 // own programs (see Classifier.ElevatedByTrick and the engine): an
 // administrator's tools are started by them, through the prompt, never
 // through one of these.
@@ -20,9 +20,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/procinfo"
 )
 
 // autoElevate are the parts of Windows that run as administrator without
@@ -264,7 +264,7 @@ func (c *Classifier) byTrick(image string, pid uint32, sigNote string) (Verdict,
 
 // byTask judges a program started by Windows' Task Scheduler (its chain
 // reaches svchost.exe, through Windows' consoles at most) by the scheduled
-// task that started it, when ABA saw that task being made by a program that
+// task that started it, when Decoyline saw that task being made by a program that
 // was a stealer at work then (see TaskBorn): a stealer that set itself up
 // to start at every sign-in, and has been stopped since, is still the same
 // stealer after the restart (BigoApp's App_<user> task, issue #101).
@@ -323,7 +323,7 @@ func (c *Classifier) TaskCreator(chain []procinfo.Ancestor, highest bool) (why s
 		if !a.Exited {
 			t, ok = c.ElevatedByTrick(a.PID, a.Image)
 		} else {
-			// (Gone: what started it, as ABA's record has it, says
+			// (Gone: what started it, as Decoyline's record has it, says
 			// whether a trick did.)
 			t, ok = c.trickIn(a.Image, 0, chain[i+1:])
 		}

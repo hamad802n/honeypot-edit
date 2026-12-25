@@ -1,5 +1,5 @@
 // Package cmdline splits a program's command line into its arguments, the
-// one way every part of ABA does it.
+// one way every part of Decoyline does it.
 //
 // Windows hands a program its command line as one string, and the program
 // splits it itself. Almost every program does it the C runtime's way
@@ -23,7 +23,7 @@
 // on purpose, so Program takes the program the way CreateProcess finds it,
 // not up to the first blank.
 //
-// On macOS and Linux a program gets its arguments one by one; ABA keeps them
+// On macOS and Linux a program gets its arguments one by one; Decoyline keeps them
 // as one line, each quoted the shell's way where needed (procinfo), and
 // Unix splits that back.
 package cmdline

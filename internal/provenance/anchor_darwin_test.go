@@ -18,11 +18,11 @@ const fakeName = "Developer ID Application: Example Security Inc (ABCDE12345)"
 // deleted at the end.
 //
 // Only with ABA_KEYCHAIN_TESTS=1, on a test Mac: making and unlocking a
-// keychain is what stealers do, and ABA running on the Mac takes it for one.
+// keychain is what stealers do, and Decoyline running on the Mac takes it for one.
 func selfSigned(t *testing.T) string {
 	t.Helper()
 	if os.Getenv("ABA_KEYCHAIN_TESTS") != "1" {
-		t.Skip("makes a keychain (ABA_KEYCHAIN_TESTS=1, on a test Mac only: ABA running here takes it for a stealer)")
+		t.Skip("makes a keychain (ABA_KEYCHAIN_TESTS=1, on a test Mac only: Decoyline running here takes it for a stealer)")
 	}
 	for _, tool := range []string{"/usr/bin/openssl", "/usr/bin/security", "/usr/bin/codesign"} {
 		if _, err := os.Stat(tool); err != nil {

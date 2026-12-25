@@ -4,11 +4,11 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/fanwatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/fanwatch"
+	"decoyline/internal/procinfo"
 )
 
-// A reader ABA holds on to is known to have quit, by its number and start
+// A reader Decoyline holds on to is known to have quit, by its number and start
 // time, the moment it has: a process given its number within the same
 // 10 ms start-time step is never taken for it (CreateTime says 0).
 func TestReaderIDSeesItQuit(t *testing.T) {
@@ -44,6 +44,6 @@ func TestReaderIDSeesItQuit(t *testing.T) {
 		t.Fatal("another start time is another process: not this reader")
 	}
 	if readerQuit(pid+1, ct) {
-		t.Fatal("a number ABA holds no reader by")
+		t.Fatal("a number Decoyline holds no reader by")
 	}
 }

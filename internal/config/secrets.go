@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // Secrets are encrypted with a machine key and restricted to administrators.

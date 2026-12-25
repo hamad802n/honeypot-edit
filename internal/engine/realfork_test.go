@@ -1,6 +1,6 @@
 package engine
 
-// Browsers built from Firefox that ABA plants no fake profile in (LibreWolf,
+// Browsers built from Firefox that Decoyline plants no fake profile in (LibreWolf,
 // Waterfox, Zen, Floorp) have real stores of their own, each with its own
 // owner rule from the places file; Firefox Developer Edition and Nightly
 // are Firefox's own programs. Their own program is never caught reading its
@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/provenance"
 )
 
 var forks = []struct{ id, name string }{{"librewolf", "LibreWolf"}, {"waterfox", "Waterfox"}, {"zen", "Zen"}, {"floorp", "Floorp"}}
@@ -248,7 +248,7 @@ func TestForkFlatpakReadByItsOwnProgramIsLeftAlone(t *testing.T) {
 		for _, store := range []string{f.id + "@flatpak", f.id + "@flatpak-xdg"} {
 			t.Run(store, func(t *testing.T) {
 				s, _, _ := baits.OwnerOf(f.id)
-				// (the file as ABA names it: the per-version folder the flatpak
+				// (the file as Decoyline names it: the per-version folder the flatpak
 				// mounts, never the current/active links)
 				img := filepath.Join("/var/lib/flatpak/app", app, "x86_64/stable/5f0c3e9a2b7d", "files/lib", f.id, s.OwnerExes[0])
 				e, ops, _ := realEngine(t, true)

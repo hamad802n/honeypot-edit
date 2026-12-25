@@ -8,7 +8,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // PortableProtection is the entire backup format. Keep it independent of
@@ -25,7 +25,7 @@ type PortableProtection struct {
 const MaxProtectionBackup = 1024
 
 var (
-	ErrProtectionBackup  = errors.New("invalid or unsupported ABA protection backup")
+	ErrProtectionBackup  = errors.New("invalid or unsupported Decoyline protection backup")
 	ErrCustomProtection  = errors.New("a protection backup requires a built-in preset")
 	ErrProtectionChanged = errors.New("preview these protection settings again before restoring")
 )
@@ -52,7 +52,7 @@ func ParseProtectionBackup(b []byte) (PortableProtection, error) {
 func LoadProtectionConfig() (*Config, error) {
 	c, err := loadConfigFrom(paths.ConfigFile())
 	if err == nil && c.Version > CurrentConfigVersion {
-		return nil, errors.New("these settings require a newer ABA")
+		return nil, errors.New("these settings require a newer Decoyline")
 	}
 	return c, err
 }

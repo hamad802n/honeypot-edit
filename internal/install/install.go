@@ -1,4 +1,4 @@
-// Package install puts ABA on the machine (and takes it off again).
+// Package install puts Decoyline on the machine (and takes it off again).
 // Every step is idempotent, so re-running install reconfigures in place.
 //
 // The plan (program files, settings, baits, service) is the same on every
@@ -23,18 +23,18 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/dataguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/people"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/respond"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
-	"github.com/vulnix0x4/a-better-antivirus/internal/watchdog"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/dataguard"
+	"decoyline/internal/netguard"
+	"decoyline/internal/paths"
+	"decoyline/internal/people"
+	"decoyline/internal/platform"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/respond"
+	"decoyline/internal/svcctl"
+	"decoyline/internal/sysenv"
+	"decoyline/internal/watchdog"
 )
 
 // Options chosen in the wizard (or flags).
@@ -49,7 +49,7 @@ type Options struct {
 	Version     string // this build's version, shown where the system lists installed programs
 	// User names the person to protect (`aba install --user`, Setup's
 	// /USER=): an administrator's choice. "": the person at this computer,
-	// or whom ABA protects already (see Person).
+	// or whom Decoyline protects already (see Person).
 	User string
 }
 
@@ -77,7 +77,7 @@ func setupSettings(o Options, old *config.Config, err error) (*config.Config, er
 		return nil, fmt.Errorf("could not read your current settings: %w", err)
 	}
 	if old == nil && !errors.Is(err, config.ErrNotInstalled) {
-		return nil, errors.New("could not determine whether ABA is already installed")
+		return nil, errors.New("could not determine whether Decoyline is already installed")
 	}
 	cfg := config.Default()
 	if old != nil {
@@ -100,7 +100,7 @@ func keepSetupProtection(cfg, current *config.Config) string {
 	cfg.Preset, cfg.Responses = current.Preset, current.Responses
 	cfg.Ignore, cfg.StrictCheckOwed = current.Ignore, current.StrictCheckOwed
 	if cfg.Preset != "strict" {
-		return " · Protection level unchanged. To turn on Strict, review it in the ABA app under Settings > Protection."
+		return " · Protection level unchanged. To turn on Strict, review it in the Decoyline app under Settings > Protection."
 	}
 	return ""
 }
@@ -171,11 +171,11 @@ func Steps(o Options) []Step {
 			if err := installPlaces(self); err != nil {
 				// Without them nothing is planted or taken away: the
 				// service fetches this release's own (see baits.PlacesErr).
-				notes = append(notes, "no bait places yet: "+err.Error()+"; ABA fetches them itself")
+				notes = append(notes, "no bait places yet: "+err.Error()+"; Decoyline fetches them itself")
 			}
 			// Copies an older install left readable by everyone (lists.go).
 			for _, err := range LockLists() {
-				notes = append(notes, "a list ABA keeps to itself couldn't be closed: "+err.Error())
+				notes = append(notes, "a list Decoyline keeps to itself couldn't be closed: "+err.Error())
 			}
 			if len(notes) > 0 {
 				return paths.InstallDir() + " (" + strings.Join(notes, "; ") + ")", nil
@@ -268,10 +268,10 @@ func Steps(o Options) []Step {
 					settleNames(cfg, a.Spec, planted)
 				}
 			}
-			// A file you made a bait under an older version may not be one ABA
+			// A file you made a bait under an older version may not be one Decoyline
 			// takes any more (outside your home folder, reached through a
 			// link): left out, with a word, rather than setup failing. Planting
-			// then takes it off ABA's list (a file you had is kept).
+			// then takes it off Decoyline's list (a file you had is kept).
 			custom, leftOut := customBaits(o.CustomBaits, cfg.User)
 			cfg.Baits = append(cfg.Baits, custom...)
 			sec, _ = config.LoadSecrets()
@@ -301,7 +301,7 @@ func Steps(o Options) []Step {
 		Step{Name: "Starting the background service", Run: func() (string, error) {
 			// Start fresh in the event log: reads made by this installer must not be replayed as alerts.
 			// (And no health report from before: the new service's first check says.)
-			// (and no "ABA has an app now" notification: whoever ran this saw it)
+			// (and no "Decoyline has an app now" notification: whoever ran this saw it)
 			config.UpdateState(func(st *config.State) error {
 				st.Bookmark = ""
 				st.Health = nil
@@ -326,7 +326,7 @@ func Steps(o Options) []Step {
 		Step{Name: "Adding aba to your PATH", Soft: true, Run: func() (string, error) { return "", AddToPath(paths.InstallDir()) }},
 		// Says so on the screen if the service ever isn't running (stopped,
 		// removed, its program quarantined): see package watchdog.
-		Step{Name: "Setting up the \"ABA isn't running\" warning", Soft: true, Run: watchdog.Install},
+		Step{Name: "Setting up the \"Decoyline isn't running\" warning", Soft: true, Run: watchdog.Install},
 	)
 	steps = append(steps, permissionSteps()...)
 	steps = append(steps, appSteps(o.Version)...)
@@ -406,7 +406,7 @@ func RenameBaits(cfg *config.Config) (string, error) {
 	b := make([]byte, 8)
 	rand.Read(b)
 	cfg.User.Variant = hex.EncodeToString(b)
-	// The new names, kept off files of your own (see baits.Settle). ABA's own
+	// The new names, kept off files of your own (see baits.Settle). Decoyline's own
 	// baits, still under their old names, aren't in the way.
 	cfg.User.Names = nil
 	ours := map[string]bool{}
@@ -493,7 +493,7 @@ func chooseHidden(cfg *config.Config, id string, hide bool) (bool, error) {
 // person as every bait, new passwords, keys and tokens, under the same
 // names. It's taken away and planted again the way any bait is (package
 // baits' guard: each file through the person's own folders, never over a
-// file that isn't ABA's), so only a bait whose files are all ABA's, as ABA
+// file that isn't Decoyline's), so only a bait whose files are all Decoyline's, as Decoyline
 // left them, is replanted (baits.Replantable). Baits that live inside it
 // (a wallet inside a fake browser) are replanted with it.
 func ReplantBait(cfg *config.Config, id string) (string, error) {
@@ -535,7 +535,7 @@ func ReplantBait(cfg *config.Config, id string) (string, error) {
 				// the files still there. That's saved, as plantBaits does, so
 				// the record never claims files (or tripwires) that aren't
 				// there: the health check doesn't report a bait that went
-				// missing because ABA took it away.
+				// missing because Decoyline took it away.
 				removeErr = fmt.Errorf("couldn't take %s away to plant it again (%v); what's left of it stays as it is, try again in a moment", x, err)
 				return nil
 			}
@@ -578,11 +578,11 @@ func SyncBaits(cfg *config.Config) (string, error) {
 }
 
 // setupPlants is setup's planting step. Without bait places it plants
-// nothing and takes nothing away, which isn't a reason to stop setting ABA
+// nothing and takes nothing away, which isn't a reason to stop setting Decoyline
 // up: the service fetches the list, and plants the baits once it has it.
 func setupPlants(cfg *config.Config, sec *config.Secrets) (string, error) {
 	if err := placesErr(); err != nil {
-		return "left as they are for now: " + err.Error() + " (ABA fetches it, then plants them)", nil
+		return "left as they are for now: " + err.Error() + " (Decoyline fetches it, then plants them)", nil
 	}
 	out, err := plantBaits(cfg, sec)
 	if err != nil {
@@ -619,7 +619,7 @@ func plantBaits(cfg *config.Config, sec *config.Secrets) (string, error) {
 }
 
 // words is the planting step's line: what's in place, what changed, and
-// which baits wait for macOS or Windows to let ABA plant them.
+// which baits wait for macOS or Windows to let Decoyline plant them.
 func (r planting) words(name string) string {
 	out := fmt.Sprintf("%d in place", r.n)
 	if len(r.waiting) > 0 {
@@ -643,7 +643,7 @@ func (r planting) words(name string) string {
 	return out
 }
 
-// waitingWords says which baits macOS or Windows didn't let ABA plant (see
+// waitingWords says which baits macOS or Windows didn't let Decoyline plant (see
 // baits.Wait), why (on Windows: baits.SetupWaitingWhy) and what happens to
 // them.
 func waitingWords(names []string, why string) string {
@@ -654,7 +654,7 @@ func waitingWords(names []string, why string) string {
 	if why != "" {
 		return n + " (" + strings.Join(names, ", ") + "): " + why
 	}
-	return n + " for Full Disk Access (" + strings.Join(names, ", ") + "): macOS didn't let setup make their folders. ABA plants them by itself once it's allowed"
+	return n + " for Full Disk Access (" + strings.Join(names, ", ") + "): macOS didn't let setup make their folders. Decoyline plants them by itself once it's allowed"
 }
 
 // planting is what syncBaitsIn did.
@@ -823,7 +823,7 @@ var loadPlaces = baits.LoadPlaces
 var placesErr = baits.PlacesErr
 
 // installPlaces installs the bait places that came with the program (next
-// to it: ABA-Setup.exe, install.ps1, install.sh and an update put them
+// to it: Decoyline-Setup.exe, install.ps1, install.sh and an update put them
 // there; on Linux, the .deb and .rpm put them in their own folder), only if
 // they're this version's own (baits.CheckPlaces): read once, checked, and
 // those very bytes installed, then put in use. Without them, or with
@@ -985,7 +985,7 @@ func customBaits(files []string, u config.UserInfo) (keep []config.BaitConfig, l
 
 // ---- Uninstall ----
 
-// BeaconLinks are the pages where the bait tokens ABA made are turned off:
+// BeaconLinks are the pages where the bait tokens Decoyline made are turned off:
 // to show the person (privately: each link manages its token) before
 // uninstalling deletes them with the secrets file.
 func BeaconLinks() []string {
@@ -1005,7 +1005,7 @@ var (
 	stopService = svcctl.Delete
 )
 
-// UninstallSteps removes ABA. Alerts and logs are kept unless purge.
+// UninstallSteps removes Decoyline. Alerts and logs are kept unless purge.
 func UninstallSteps(purge bool) []Step {
 	steps := []Step{
 		{Name: "Stopping and removing the service", Run: func() (string, error) {
@@ -1014,7 +1014,7 @@ func UninstallSteps(purge bool) []Step {
 		// Only once the service is gone (if removing it fails, the warning
 		// stays). A check waiting meanwhile says nothing: it looks first
 		// whether it's still installed.
-		{Name: "Removing the \"ABA isn't running\" warning", Soft: true, Run: func() (string, error) { return "", watchdog.Remove() }},
+		{Name: "Removing the \"Decoyline isn't running\" warning", Soft: true, Run: func() (string, error) { return "", watchdog.Remove() }},
 	}
 	steps = append(steps, Step{Name: "Releasing frozen processes and network blocks", Soft: true, Run: func() (string, error) {
 		rep, err := respond.ReleaseForUninstall()
@@ -1035,10 +1035,10 @@ func UninstallSteps(purge bool) []Step {
 			}
 			err := config.UpdateState(func(st *config.State) error {
 				// Each through its own person's folders (see BaitState.Owner):
-				// none is left behind in an account ABA protected before.
+				// none is left behind in an account Decoyline protected before.
 				people.FillOwners(st, u)
 				// Baits that live inside another one (MetaMask inside a fake
-				// browser) first: a folder ABA made is only removed once it's
+				// browser) first: a folder Decoyline made is only removed once it's
 				// empty, so the browser's goes after what's inside it.
 				ids := make([]string, 0, len(st.Baits))
 				for id := range st.Baits {
@@ -1046,7 +1046,7 @@ func UninstallSteps(purge bool) []Step {
 				}
 				inside := func(id string) bool { s, ok := baits.ByStateID(id); return ok && len(s.RequiresAny) > 0 }
 				sort.SliceStable(ids, func(i, j int) bool { return inside(ids[i]) && !inside(ids[j]) })
-				dirs := map[string][]string{} // folders ABA made, by whose they are
+				dirs := map[string][]string{} // folders Decoyline made, by whose they are
 				owners := map[string]config.UserInfo{}
 				for _, id := range ids {
 					o := st.OwnerOf(st.Baits[id], u)
@@ -1119,22 +1119,22 @@ func removedWords(n int, left []string, refused bool) string {
 	}
 	out += fmt.Sprintf("; left behind (fake data, safe to delete yourself): %s", strings.Join(left, "; "))
 	if refused {
-		out += ". macOS didn't let ABA delete these files: delete them in Finder"
+		out += ". macOS didn't let Decoyline delete these files: delete them in Finder"
 	}
 	return out
 }
 
 // AppControlHint adds to err why it most likely happened when Windows
-// refuses programs it doesn't know (Smart App Control on, S mode): ABA's
+// refuses programs it doesn't know (Smart App Control on, S mode): Decoyline's
 // aren't signed yet.
 func AppControlHint(err error) error {
 	switch {
 	case err == nil:
 		return nil
 	case sysenv.SMode():
-		return fmt.Errorf("%w. Windows is in S mode, which only runs apps from the Microsoft Store, so ABA can't run here", err)
+		return fmt.Errorf("%w. Windows is in S mode, which only runs apps from the Microsoft Store, so Decoyline can't run here", err)
 	case sysenv.SmartAppControl() == "on":
-		return fmt.Errorf("%w. Smart App Control is on: it blocks programs that aren't signed or known to Microsoft, and ABA's aren't signed yet (see `aba doctor`)", err)
+		return fmt.Errorf("%w. Smart App Control is on: it blocks programs that aren't signed or known to Microsoft, and Decoyline's aren't signed yet (see `aba doctor`)", err)
 	}
 	return err
 }

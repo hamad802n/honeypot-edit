@@ -11,12 +11,12 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/plainerr"
-	"github.com/vulnix0x4/a-better-antivirus/internal/service"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"decoyline/internal/config"
+	"decoyline/internal/install"
+	"decoyline/internal/paths"
+	"decoyline/internal/plainerr"
+	"decoyline/internal/service"
+	"decoyline/internal/ui"
 )
 
 var Version = "dev"
@@ -47,7 +47,7 @@ func Execute() int {
 		if plainerr.Classify(err) == plainerr.Bug {
 			code = 2
 		} else if install.AVBlocked(err) {
-			// An antivirus took one of ABA's files: exit with the code
+			// An antivirus took one of Decoyline's files: exit with the code
 			// Setup and install.sh explain in their own words.
 			code = install.AVExitCode
 		}
@@ -75,7 +75,7 @@ func newRoot() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "aba",
 		Short: "It's not an antivirus. It's a better one.",
-		Long: "A Better Antivirus plants fake passwords, wallets and app data that honest software has no reason to read.\n" +
+		Long: "Decoyline plants fake passwords, wallets and app data that honest software has no reason to read.\n" +
 			"When something touches them, it freezes the reader, cuts its internet and alerts you.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -98,7 +98,7 @@ func newRoot() *cobra.Command {
 	root.PersistentFlags().Bool(pauseFlag[2:], false, "")
 	root.PersistentFlags().MarkHidden(pauseFlag[2:])
 	cobra.EnableCommandSorting = false // keep the order below: most useful first
-	root.SetVersionTemplate("A Better Antivirus {{.Version}}\n")
+	root.SetVersionTemplate("Decoyline {{.Version}}\n")
 	root.CompletionOptions.HiddenDefaultCmd = true
 	defaultHelp := root.HelpFunc()
 	root.SetHelpFunc(func(c *cobra.Command, args []string) {
@@ -170,7 +170,7 @@ func rootHelp(root *cobra.Command) string {
 	var b strings.Builder
 	b.WriteString("\n" + ui.Banner(ui.Tagline) + "\n\n")
 	b.WriteString(" " + ui.Dim.Render("Plants fake passwords, wallets and app data that honest software has no reason") + "\n")
-	b.WriteString(" " + ui.Dim.Render("to read. When something goes for them, ABA freezes it, cuts its internet and tells you.") + "\n")
+	b.WriteString(" " + ui.Dim.Render("to read. When something goes for them, Decoyline freezes it, cuts its internet and tells you.") + "\n")
 	// One column width for every group, so all descriptions line up.
 	w := 0
 	for _, c := range root.Commands() {

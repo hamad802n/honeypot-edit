@@ -79,7 +79,7 @@ func TestAfterExitRefusesOddPaths(t *testing.T) {
 }
 
 // `aba install` stops what an uninstall left deleting the folder, this
-// version's helper and the one ABA 0.12 and earlier left, and nothing else.
+// version's helper and the one Decoyline 0.12 and earlier left, and nothing else.
 func TestIsPendingDelete(t *testing.T) {
 	old := `cmd.exe /d /c "for /l %i in (1,1,900) do @(ping -n 2 127.0.0.1 >nul & rmdir /s /q "` + testDir +
 		`" 2>nul & if not exist "` + testDir + `" exit)"`
@@ -93,7 +93,7 @@ func TestIsPendingDelete(t *testing.T) {
 		{old, testDir + `\`, true},
 		{old, testDir + "2", false},
 		{old, `C:\Program Files\File Access`, false},
-		{`cmd.exe /c rmdir /s /q "` + testDir + `"`, testDir, false}, // not a loop: not ABA's
+		{`cmd.exe /c rmdir /s /q "` + testDir + `"`, testDir, false}, // not a loop: not Decoyline's
 		{`cmd.exe /d /c "for /l %i in (1,1,9) do @echo ` + testDir + `"`, testDir, false},
 		{old, "", false},
 	} {

@@ -4,11 +4,11 @@ import (
 	"os"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // OffWatch is what package offwatch keeps in the state file: the service's
-// current (or last) run, the stops ABA asked for itself, and when
+// current (or last) run, the stops Decoyline asked for itself, and when
 // protection was off. Only the service and the check (both privileged)
 // write it, through UpdateState.
 type OffWatch struct {
@@ -24,13 +24,13 @@ type OffWatch struct {
 	Shutdown bool      `json:"shutdown,omitempty"`
 	// EndedClock: the system's own clocks at Ended (they don't move when
 	// the wall clock is changed, and tell sleep apart), to work out how
-	// long ABA was really off when it starts again.
+	// long Decoyline was really off when it starts again.
 	EndedClock *Clock `json:"endedClock,omitempty"`
 	// ShutdownKnown: this system says when it's going down (Windows,
 	// Linux), so a clean stop without Shutdown wasn't the computer's: a
 	// stop followed by a restart of the computer is still told.
 	ShutdownKnown bool `json:"shutdownKnown,omitempty"`
-	// Expect: a stop ABA asked for (an update, Setup, uninstall, a repair),
+	// Expect: a stop Decoyline asked for (an update, Setup, uninstall, a repair),
 	// or the person did through `aba stop`.
 	Expect *OffExpect `json:"expect,omitempty"`
 	// Disabled: when the service was noticed set not to start with the
@@ -41,7 +41,7 @@ type OffWatch struct {
 	// Told: when the last message about a stop went out (never more than
 	// one in a short while, whatever happens).
 	Told time.Time `json:"told,omitzero"`
-	// Watched: the service has seen the stop check and the "ABA isn't
+	// Watched: the service has seen the stop check and the "Decoyline isn't
 	// running" warning in place on this install, so one missing later was
 	// taken away (not an install from before they existed).
 	Watched bool `json:"watched,omitempty"`
@@ -51,7 +51,7 @@ type OffWatch struct {
 type OffExpect struct {
 	Why string    `json:"why"` // StopByABA, StopForRestart or StopByPerson
 	At  time.Time `json:"at"`
-	// Within: ABA's own stop promises to be over (the service protecting
+	// Within: Decoyline's own stop promises to be over (the service protecting
 	// again) this long after it; one that isn't is told like any other
 	// stop. Zero (a note from before): ExpectedBack(Why).
 	Within time.Duration `json:"within,omitempty"`
@@ -64,7 +64,7 @@ const (
 	StopByPerson   = "person"
 )
 
-// ExpectedBack is how long ABA's own stop of kind why may leave ABA off:
+// ExpectedBack is how long Decoyline's own stop of kind why may leave Decoyline off:
 // generous for a slow computer (an update or Setup over the install takes
 // seconds on a normal one, a restart less), and far shorter than an
 // attacker needs.
@@ -73,7 +73,7 @@ func ExpectedBack(why string) time.Duration {
 	case StopForRestart:
 		return 2 * time.Minute
 	case StopByPerson:
-		return 0 // the person's stop lasts until they start ABA
+		return 0 // the person's stop lasts until they start Decoyline
 	}
 	return 4 * time.Minute
 }
@@ -96,17 +96,17 @@ type OffGap struct {
 	How      string `json:"how"`
 	Told     bool   `json:"told,omitempty"`
 	Delivery string `json:"delivery,omitempty"`
-	// Off: how long ABA was off, awake time (sleep left out), when it's
+	// Off: how long Decoyline was off, awake time (sleep left out), when it's
 	// known; Unsure: the date and time were changed meanwhile, so From
 	// and To may be wrong and only "a while" can be said; Restarted: the
-	// computer was restarted while ABA was off (Off unknown).
+	// computer was restarted while Decoyline was off (Off unknown).
 	Off       time.Duration `json:"off,omitempty"`
 	Unsure    bool          `json:"unsure,omitempty"`
 	Restarted bool          `json:"restarted,omitempty"`
-	// ShutDown: ABA was off from From, then the computer was shut down at
+	// ShutDown: Decoyline was off from From, then the computer was shut down at
 	// To (macOS's own record of it): Off is that much.
 	ShutDown bool `json:"shutDown,omitempty"`
-	// Unended (How "stuck"): it wasn't restarted for it, because ABA's
+	// Unended (How "stuck"): it wasn't restarted for it, because Decoyline's
 	// tries to end it so that it starts again didn't end it.
 	Unended bool `json:"unended,omitempty"`
 }
@@ -121,8 +121,8 @@ func (w *OffWatch) ExpectStop(why string, at time.Time) {
 	w.Expect = &OffExpect{Why: why, At: at, Within: ExpectedBack(why)}
 }
 
-// ExpectStop notes in the state file, before ABA stops its own service, who
-// asked (package offwatch): nothing is said about ABA's own stops. Nothing
+// ExpectStop notes in the state file, before Decoyline stops its own service, who
+// asked (package offwatch): nothing is said about Decoyline's own stops. Nothing
 // installed yet: nothing to note.
 func ExpectStop(why string) {
 	if _, err := os.Stat(paths.StateFile()); err != nil {

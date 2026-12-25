@@ -6,18 +6,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/instant"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/wintest"
+	"decoyline/internal/config"
+	"decoyline/internal/instant"
+	"decoyline/internal/provenance"
+	"decoyline/internal/wintest"
 )
 
 // CI, right after a service restart: find.exe read the Desktop passwords,
 // then Discord's data, then went for the fake Brave's `Local State`. It was
 // a known sweeper by then, so the instant path decided about it while it was
 // still paused inside that open, the bait's oplock held. Deciding asked
-// whether a real Brave had taken ABA's fake profile inside it as its own,
-// which meant reading Brave's `Local State`: the very bait being held. ABA's
+// whether a real Brave had taken Decoyline's fake profile inside it as its own,
+// which meant reading Brave's `Local State`: the very bait being held. Decoyline's
 // read waited for the oplock, the oplock for the decision. find.exe stayed
 // paused for good, the bait went unguarded, and no sweep was ever reported.
 func TestSweepDecidedWhileTheBaitIsHeld(t *testing.T) {
@@ -51,7 +51,7 @@ func TestSweepDecidedWhileTheBaitIsHeld(t *testing.T) {
 		t.Fatalf("find.exe has read two apps' data: the suspect, got %d", got)
 	}
 
-	// The guard on the bait: ABA's own open of it now waits until it's let go.
+	// The guard on the bait: Decoyline's own open of it now waits until it's let go.
 	g, err := instant.Arm(braveLS)
 	if err != nil {
 		t.Fatal(err)

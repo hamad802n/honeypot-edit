@@ -5,18 +5,18 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/logx"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/respond"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/logx"
+	"decoyline/internal/paths"
+	"decoyline/internal/respond"
+	"decoyline/internal/trust"
 )
 
 // Every answer to an alert (It's mine, Let it run, Kill it, Not mine) is
 // one plain line in the service's log, whichever way it came (the app,
 // the alert's popup, the aba command typed): what was answered, how, and
-// exactly what ABA remembered, if anything. The command lines in it are
+// exactly what Decoyline remembered, if anything. The command lines in it are
 // the alert's, already without passwords (procinfo.RedactSecrets).
 
 // popupMode: the alert's popup ran this command (its buttons pass --popup;

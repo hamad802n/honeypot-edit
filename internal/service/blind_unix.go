@@ -10,10 +10,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
+	"decoyline/internal/alerts"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/engine"
 )
 
 // The watch partly blind (security review 2026-12-14, U02): the event
@@ -24,7 +24,7 @@ import (
 //   - Home says it while it lasts (Watching baits: not OK), and for a day
 //     after how often it happened (degraded.go);
 //   - the programs behind the flood are named at once, together, grouped
-//     by what started them, and dealt with as programs going for ABA's eyes
+//     by what started them, and dealt with as programs going for Decoyline's eyes
 //     (engine.FloodBlinders: frozen when nothing vouches for them, told
 //     about otherwise), and their own bait reads are judged strictly;
 //   - a read in the window by a program nothing vouches for is critical
@@ -75,7 +75,7 @@ func (s *server) armTrip(files []string) {
 			if err != nil {
 				// The record keeps the old write time: the health check would
 				// take the bait for changed and put it right.
-				s.log.Printf("bait %s was written again to keep it a tripwire, but ABA's record of it couldn't follow: %v", f, err)
+				s.log.Printf("bait %s was written again to keep it a tripwire, but Decoyline's record of it couldn't follow: %v", f, err)
 			}
 		}
 		s.trip.later = func(d time.Duration) {
@@ -97,7 +97,7 @@ func (s *server) armTrip(files []string) {
 			}
 		}
 		s.trip.mu.Unlock()
-		// (ABA's own changes to a bait, file by file: atimeTrip.ownChange.)
+		// (Decoyline's own changes to a bait, file by file: atimeTrip.ownChange.)
 		baits.OwnChange = s.trip.ownChange
 	})
 	s.trip.arm(files)
@@ -119,7 +119,7 @@ func (s *server) blindPulse(at time.Time, why string, producers []engine.FloodPr
 		groups := s.eng.FloodBlinders(producers, why, at)
 		who = strings.Join(engine.FloodNames(groups), ", ")
 		if who != "" {
-			s.log.Printf("watch: %s made most of the file events while some were dropped: named, and dealt with as going for ABA's eyes", who)
+			s.log.Printf("watch: %s made most of the file events while some were dropped: named, and dealt with as going for Decoyline's eyes", who)
 		}
 	}
 	fresh := s.degr.begin(at, why, who)
@@ -207,8 +207,8 @@ func (s *server) unseenRead(h atimeHit, flooder string) {
 		// (Found in a spell, due after it ended: its alert has gone out
 		// already, so it's said on its own: round 4, N2.)
 		id, _ := s.eng.IsBait(h.Path)
-		s.eng.SystemAlert(alerts.KindRead, config.TierWarn, "A bait was opened while ABA's watch was partly blind",
-			"A program ABA saw opened this bait while the system was dropping file events, so another program may have read it unseen just before. Check which programs were running then.",
+		s.eng.SystemAlert(alerts.KindRead, config.TierWarn, "A bait was opened while Decoyline's watch was partly blind",
+			"A program Decoyline saw opened this bait while the system was dropping file events, so another program may have read it unseen just before. Check which programs were running then.",
 			[]alerts.BaitHit{{ID: id, Name: filepath.Base(h.Path), Path: h.Path, Access: "read", Time: h.By}})
 		return
 	}
@@ -232,7 +232,7 @@ func (s *server) unseenRead(h atimeHit, flooder string) {
 	}
 	if inSpell && !s.trip.wroteLately(h.Path, ownWriteQuiet) {
 		// (A flood's program let off as typed is frozen now: this read is
-		// what the flood hid. Round 4, N3. Not for a bait ABA itself wrote
+		// what the flood hid. Round 4, N3. Not for a bait Decoyline itself wrote
 		// lately: an indexer or sync tool reading it then is expected.
 		// Round 5.)
 		s.eng.FloodReadFound(h.Path, from)
@@ -246,15 +246,15 @@ func (s *server) unseenRead(h atimeHit, flooder string) {
 		s.log.Printf("watch: bait %s was read (or its times changed: %v) between %s and %s; the watch saw no program open it", h.Path, h.Changed, h.After.Format("15:04:05"), h.By.Format("15:04:05"))
 	}
 	tier := config.TierWarn
-	title := "A bait was read while ABA's watch was overloaded"
-	summary := "A bait was read while the system was dropping file events, so ABA couldn't see which program read it. "
+	title := "A bait was read while Decoyline's watch was overloaded"
+	summary := "A bait was read while the system was dropping file events, so Decoyline couldn't see which program read it. "
 	switch {
 	case h.Changed:
-		title = "A bait's file times were changed without ABA seeing who did it"
-		summary = "A bait's times were put back, or the file was given a second name, and ABA's watch saw no program do it: that hides a read. "
+		title = "A bait's file times were changed without Decoyline seeing who did it"
+		summary = "A bait's times were put back, or the file was given a second name, and Decoyline's watch saw no program do it: that hides a read. "
 	case !inSpell:
-		title = "A bait was read without ABA's watch seeing who read it"
-		summary = "A bait's last-read time moved, and ABA's watch saw no program open it. "
+		title = "A bait was read without Decoyline's watch seeing who read it"
+		summary = "A bait's last-read time moved, and Decoyline's watch saw no program open it. "
 	}
 	if flooder != "" && inSpell {
 		tier = config.TierCritical
@@ -272,7 +272,7 @@ func (s *server) blindSpellAlert(from, to time.Time, who string, hits int, seenR
 	if from.IsZero() {
 		from = to
 	}
-	summary := fmt.Sprintf("Between %s and %s ABA could not see every file open: the system dropped file events. A read of a bait in that time may have gone unseen. ",
+	summary := fmt.Sprintf("Between %s and %s Decoyline could not see every file open: the system dropped file events. A read of a bait in that time may have gone unseen. ",
 		from.Local().Format("15:04:05"), to.Local().Format("15:04:05"))
 	if who != "" {
 		summary += "What caused it: " + who + ". "
@@ -280,17 +280,17 @@ func (s *server) blindSpellAlert(from, to time.Time, who string, hits int, seenR
 		summary += "No single program was behind most of the events. "
 	}
 	if hits > 0 {
-		summary += fmt.Sprintf("%d bait read(s) ABA didn't see were found: see those alerts. ", hits)
+		summary += fmt.Sprintf("%d bait read(s) Decoyline didn't see were found: see those alerts. ", hits)
 	}
 	if len(seenReads) > 0 {
 		var names []string
 		for _, p := range seenReads {
 			names = append(names, filepath.Base(p))
 		}
-		summary += "Opened in that time by a program ABA saw, but another program may have read them unseen first: " + strings.Join(names, ", ") + ". "
+		summary += "Opened in that time by a program Decoyline saw, but another program may have read them unseen first: " + strings.Join(names, ", ") + ". "
 	}
 	if hits == 0 && len(seenReads) == 0 {
-		summary += "No bait shows a read ABA didn't see"
+		summary += "No bait shows a read Decoyline didn't see"
 		if runtime.GOOS == "darwin" {
 			// (A clone: cp -c, ditto, Finder's Duplicate, an app's ordinary
 			// file copy. Only the native watcher closes it: see the notes.)

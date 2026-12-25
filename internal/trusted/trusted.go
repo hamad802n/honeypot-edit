@@ -1,4 +1,4 @@
-// Package trusted keeps a short record of the bait touches ABA let pass
+// Package trusted keeps a short record of the bait touches Decoyline let pass
 // without an alert because it trusts the program outright: the system's own
 // scanner or search, one of your rules, your scanner, the genuine app in its
 // own decoy, a browser backing up its profile. The activity chart counts those
@@ -6,7 +6,7 @@
 // could say which program they were.
 //
 // One entry per program, reason and day, with a count: a scanner going
-// through a hundred baits is one entry. The file is in ABA's data folder
+// through a hundred baits is one entry. The file is in Decoyline's data folder
 // (administrators only), never sent anywhere, and stays small: days older
 // than Keep go, at most MaxEntries entries (the oldest go first), and a
 // file past maxFile is refused when read (and started again).
@@ -29,7 +29,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // Version of the file.
@@ -46,7 +46,7 @@ const MaxEntries = 400
 // number (More).
 const MaxBaits = 20
 
-// maxFile: a file bigger than this isn't ABA's. MaxEntries entries at their
+// maxFile: a file bigger than this isn't Decoyline's. MaxEntries entries at their
 // longest (every field cut, see clip) stay under it; Save drops the oldest
 // until they do.
 const maxFile = 1 << 20
@@ -73,7 +73,7 @@ const (
 	WhyHome     = "home"     // the genuine app, in its own decoy
 	WhySnapshot = "snapshot" // a browser backing up its profile folders
 	WhyAnswered = "answered" // part of a run you already answered
-	WhyOther    = "other"    // a program ABA trusts for another reason (Detail says which)
+	WhyOther    = "other"    // a program Decoyline trusts for another reason (Detail says which)
 )
 
 // Entry is one program's trusted touches for one reason on one day.
@@ -124,7 +124,7 @@ func Load(path string) (*Log, error) {
 		return nil, err
 	}
 	if len(b) > maxFile {
-		return nil, fmt.Errorf("%s is too big to be ABA's (%d bytes or more)", path, maxFile)
+		return nil, fmt.Errorf("%s is too big to be Decoyline's (%d bytes or more)", path, maxFile)
 	}
 	var l Log
 	if err := json.Unmarshal(b, &l); err != nil {
@@ -148,7 +148,7 @@ func (l *Log) encode() ([]byte, error) {
 	}
 }
 
-// Save writes the record to path (owner only, in ABA's data folder, replaced
+// Save writes the record to path (owner only, in Decoyline's data folder, replaced
 // whole: as the activity chart).
 func Save(path string, l *Log) error {
 	b, err := l.encode()
@@ -321,7 +321,7 @@ type Recorder struct {
 }
 
 // Open loads the record at path for the service, or starts one (new when
-// there's none or the file isn't ABA's).
+// there's none or the file isn't Decoyline's).
 func Open(path string, now time.Time, errf func(format string, args ...any)) *Recorder {
 	r := &Recorder{path: path, Errf: errf}
 	l, err := Load(path)

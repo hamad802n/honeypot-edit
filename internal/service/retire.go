@@ -3,9 +3,9 @@ package service
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/baits"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // specOf is the spec of bait id under cfg (which may be nil).

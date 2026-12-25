@@ -128,7 +128,7 @@ func TestScriptBehindToolAfterItExited(t *testing.T) {
 	}
 }
 
-// A bait renamed over by a quick `mv` comes with a process ABA saw nothing
+// A bait renamed over by a quick `mv` comes with a process Decoyline saw nothing
 // of: no chain at all. Looking for the script behind the tool panicked
 // ("index out of range [0] with length 0") and the event, the alert about
 // the replaced bait with it, was lost (end-to-end test on Fedora).

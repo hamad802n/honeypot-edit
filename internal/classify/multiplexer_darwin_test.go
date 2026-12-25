@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // A shell in a tmux or screen session is typed into only where a person
@@ -36,7 +36,7 @@ func TestMultiplexerSessions(t *testing.T) {
 			record: []procinfo.Ancestor{{PID: 49, Image: tmux, Exited: true}, {PID: 48, Image: tmux, Exited: true}, {PID: 47, Image: "/bin/bash", CreateTime: 47}}},
 		{name: "started detached by a job that has ended",
 			record: []procinfo.Ancestor{{PID: 49, Image: tmux, Exited: true}, {PID: 48, Image: tmux, Exited: true}, {PID: 47, Image: "/bin/bash", Exited: true}}},
-		{name: "a server ABA didn't see start"},
+		{name: "a server Decoyline didn't see start"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

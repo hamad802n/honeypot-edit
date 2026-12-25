@@ -4,15 +4,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // A program that names Explorer (or a terminal) as the parent of what it
 // starts, to look started by you. The engine's chain goes by what really
 // started each process (procinfo.Ancestor.Claimed marks where a parent was
-// named instead; Unconfirmed, a parent ABA only has the child's word for):
+// named instead; Unconfirmed, a parent Decoyline only has the child's word for):
 // the trick by a program nobody vouches for is critical, a signed one's is
 // judged as itself, and a parent only named earns no typed pass. A real
 // double-click and a real typed command are as before.

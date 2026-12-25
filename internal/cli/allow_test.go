@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // aba allow list shows an interpreter with its script and what it may
@@ -38,7 +38,7 @@ func TestAllowListAndTakeBack(t *testing.T) {
 // Always allow. aba allow remove, and aba resume --always that gives one,
 // need administrator rights (the password at sudo, or Windows' prompt):
 // a program running as you, without them, is refused before the record is
-// touched. (aba allow list only reads; the record is in ABA's own folder,
+// touched. (aba allow list only reads; the record is in Decoyline's own folder,
 // which only an administrator can write.)
 func TestOnlyAnAdministratorChangesAllowances(t *testing.T) {
 	wasAdmin := elevated

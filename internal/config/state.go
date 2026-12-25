@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // State is runtime state owned by the service, also updated by the elevated
@@ -41,10 +41,10 @@ type State struct {
 	Blocked               []BlockedProgram `json:"blocked,omitempty"`
 	Frozen                []FrozenProcess  `json:"frozen,omitempty"`
 	// Upkeep: bait upkeep the command line asked the service for (aba bait
-	// add, remove, rename, replant): the service does it itself, so ABA's
+	// add, remove, rename, replant): the service does it itself, so Decoyline's
 	// own program never opens a bait as any process but the service's.
 	Upkeep []UpkeepAsk `json:"upkeep,omitempty"`
-	// Pending: processes frozen while ABA still decides about them (a long
+	// Pending: processes frozen while Decoyline still decides about them (a long
 	// signature check), no alert yet. A service that stops meanwhile lets
 	// them go when it starts again (no verdict, nothing to hold them for).
 	Pending          []FrozenProcess     `json:"pending,omitempty"`
@@ -63,18 +63,18 @@ type State struct {
 	Health    []HealthItem      `json:"health,omitempty"`
 	Persona   map[string]string `json:"persona,omitempty"` // fake identity shared by all baits
 	Update    *UpdateStatus     `json:"update,omitempty"`
-	// RecorderDirs are the folders ABA put a flight recorder audit rule on
+	// RecorderDirs are the folders Decoyline put a flight recorder audit rule on
 	// (Windows only), so that it can take them off again whatever happens to
 	// the list of stores.
 	RecorderDirs []string `json:"recorderDirs,omitempty"`
 	// RecorderOwners binds each lower-case Windows directory to the SID
 	// used to arm it, including while account removal awaits cleanup.
 	RecorderOwners map[string]string `json:"recorderOwners,omitempty"`
-	// ClientDirs are the Discord modules folders ABA put its audit rule on
+	// ClientDirs are the Discord modules folders Decoyline put its audit rule on
 	// (Windows; see service/clients_windows.go), with whose they are, so
 	// uninstalling takes it off whatever happened to the settings.
 	ClientDirs []ClientDir `json:"clientRules,omitempty"`
-	// BaitOwners are the people ABA has planted baits for (by SID, see
+	// BaitOwners are the people Decoyline has planted baits for (by SID, see
 	// BaitState.Owner), with their folders as they were then: whatever
 	// happens to the settings, every bait on record can still be put right
 	// or taken away through its own person's folders (see OwnerOf).
@@ -96,7 +96,7 @@ type State struct {
 	// out, or it couldn't run for two weeks).
 	AppNews      string    `json:"appNews,omitempty"`
 	AppNewsSince time.Time `json:"appNewsSince,omitempty"`
-	// AppRefreshed is the version the service last refreshed ABA's entries
+	// AppRefreshed is the version the service last refreshed Decoyline's entries
 	// for (Installed apps, Start menu, the notifications' name): an update
 	// by hand from v0.10.x ran the old version's code, which knew none of
 	// the new ones.
@@ -110,7 +110,7 @@ type State struct {
 	Digest        json.RawMessage `json:"weekly,omitempty"`
 	DeliveryCheck json.RawMessage `json:"phoneTest,omitempty"`
 	Snapshots     json.RawMessage `json:"undo,omitempty"`
-	// Waiting are the baits macOS or Windows didn't let ABA plant yet, by ID
+	// Waiting are the baits macOS or Windows didn't let Decoyline plant yet, by ID
 	// (macOS's privacy protection refused their folder; Windows' Controlled
 	// folder access refused their file, or their Documents folder isn't
 	// there: see baits.Refused). They aren't baits yet, so nothing counts
@@ -127,25 +127,25 @@ type State struct {
 	// fake profile you removed never comes back through it.
 	AwaitingSet bool            `json:"awaiting_set,omitempty"`
 	Requests    json.RawMessage `json:"reports,omitempty"`
-	// Off is when protection was off, and what ABA knows about its own
+	// Off is when protection was off, and what Decoyline knows about its own
 	// stops (package offwatch).
 	Off             *OffWatch       `json:"off,omitempty"`
 	HeartbeatRecord json.RawMessage `json:"quiet,omitempty"`
-	// Known are the lasting states the person told ABA they know about
+	// Known are the lasting states the person told Decoyline they know about
 	// ("I know, it's on purpose"), by HealthItem.Key (see known.go).
 	Known        map[string]KnownState `json:"known,omitempty"`
 	KnownChanges []KnownChange         `json:"knownChanges,omitempty"`
 	// LetRun are the runs the person answered an alert about (Let it run,
 	// It's mine), by process number and start: the rest of each run is
 	// part of that alert (see the engine's answered.go). Written before the
-	// run is let go, so that ABA knows it before the run's next step.
+	// run is let go, so that Decoyline knows it before the run's next step.
 	LetRun []LetRun `json:"letRun,omitempty"`
 	// BudgetAlways are the programs the person always allowed to read the
 	// stores a held card named ("Always allow this program for these
 	// stores", the engine's budget.go): kept until taken back.
 	BudgetAlways []BudgetAlways `json:"budgetAlways,omitempty"`
 	// RemoteMine: "It was me" said on a remote-session catch: that remote
-	// session is the person's own, and ABA stays quiet about bait opens
+	// session is the person's own, and Decoyline stays quiet about bait opens
 	// for the rest of it (see the engine's remotecut.go).
 	RemoteMine []RemoteMine `json:"remoteMine,omitempty"`
 }
@@ -289,13 +289,13 @@ func (st *State) NoteLetRun(alertID string, runs []LetRun, now time.Time) {
 	st.LetRun = keep
 }
 
-// WaitingBait is a bait macOS or Windows refused to let ABA plant
+// WaitingBait is a bait macOS or Windows refused to let Decoyline plant
 // (State.Waiting).
 type WaitingBait struct {
 	Name  string    `json:"name"`
 	Owner string    `json:"owner,omitempty"` // whose folders it goes in (a user ID)
 	Since time.Time `json:"since"`
-	Tried time.Time `json:"tried"` // the last time ABA tried
+	Tried time.Time `json:"tried"` // the last time Decoyline tried
 	Why   string    `json:"why,omitempty"`
 }
 
@@ -323,10 +323,10 @@ type BaitState struct {
 	Name        string     `json:"name"`
 	Kind        string     `json:"kind"` // "file" | "decoy" | "canary"
 	Files       []BaitFile `json:"files"`
-	CreatedDirs []string   `json:"createdDirs,omitempty"` // dirs ABA created (removed on uninstall/retire)
+	CreatedDirs []string   `json:"createdDirs,omitempty"` // dirs Decoyline created (removed on uninstall/retire)
 	// Content is the revision of the fake content it was planted with
-	// (baits.ContentRev): an update refreshes a bait ABA planted with an
-	// older one, if it's still exactly as ABA left it (install.RefreshDecoys).
+	// (baits.ContentRev): an update refreshes a bait Decoyline planted with an
+	// older one, if it's still exactly as Decoyline left it (install.RefreshDecoys).
 	Content    int       `json:"content,omitempty"`
 	Status     string    `json:"status"` // ok | missing | retired | error
 	StatusNote string    `json:"statusNote,omitempty"`
@@ -337,13 +337,13 @@ type BaitState struct {
 	// on Linux and macOS). Empty on baits planted before it was recorded:
 	// see OwnerOf.
 	Owner string `json:"owner,omitempty"`
-	// Hidden: ABA hid the files it made for this bait (see
+	// Hidden: Decoyline hid the files it made for this bait (see
 	// BaitConfig.Hidden), so it shows them again when that's switched off.
-	// False: ABA never hid them, and leaves the flag as it finds it.
+	// False: Decoyline never hid them, and leaves the flag as it finds it.
 	Hidden bool `json:"hidden,omitempty"`
-	// Registry (Windows) are the registry values ABA set for the bait (see
+	// Registry (Windows) are the registry values Decoyline set for the bait (see
 	// baits.Spec.Registry): taken away with it, while they still say what
-	// ABA wrote.
+	// Decoyline wrote.
 	Registry []BaitReg `json:"registry,omitempty"`
 	// An inner bait's re-plants (see baits/inner.go): how many in all, how
 	// many in a row (each waits longer), and when the last was.
@@ -353,8 +353,8 @@ type BaitState struct {
 }
 
 // BaitReg is a registry value a bait set, below the owner's
-// HKEY_CURRENT_USER: its key, its name and what ABA wrote in it, and the
-// keys ABA had to make for it (from the highest down), removed with it once
+// HKEY_CURRENT_USER: its key, its name and what Decoyline wrote in it, and the
+// keys Decoyline had to make for it (from the highest down), removed with it once
 // they're empty.
 type BaitReg struct {
 	Key   string   `json:"key"`
@@ -429,7 +429,7 @@ type BaitFile struct {
 	Text    string    `json:"text,omitempty"` // content for `bait show` (text baits only), so viewing never reads the file
 	Size    int64     `json:"size"`
 	ModTime time.Time `json:"modTime"`
-	Created bool      `json:"created"` // ABA created it (vs adopted an existing file)
+	Created bool      `json:"created"` // Decoyline created it (vs adopted an existing file)
 }
 
 type Isolation struct {
@@ -472,7 +472,7 @@ type FrozenProcess struct {
 	//
 	// Runs is what a host up there was running (one of the Run* kinds, ""
 	// for nothing), Script the file (a script, a DLL) or web address, or
-	// the command, as ABA's record of process starts had it when it
+	// the command, as Decoyline's record of process starts had it when it
 	// started (never its command line as it is now: a program can rewrite
 	// that). "Not mine" names it and offers a script, or a DLL from your
 	// folders, for the quarantine.
@@ -487,7 +487,7 @@ const (
 	RunDLL     = "dll"     // a DLL (rundll32, regsvr32)
 	RunURL     = "url"     // a web address (mshta https://…)
 	RunCommand = "command" // a command written into its start (-EncodedCommand, sh -c, osascript -e), or piped into it
-	RunUnknown = "unknown" // something, but ABA has no record of what
+	RunUnknown = "unknown" // something, but Decoyline has no record of what
 )
 
 type HealthItem struct {
@@ -500,7 +500,7 @@ type HealthItem struct {
 	// exactly is the case now ("removed", "rtp-off"). See known.go.
 	Key   string `json:"key,omitempty"`
 	State string `json:"state,omitempty"`
-	// Known: not OK, but the person told ABA they know about this very
+	// Known: not OK, but the person told Decoyline they know about this very
 	// state (State.Known): not a problem until it changes.
 	Known bool `json:"known,omitempty"`
 }
@@ -566,7 +566,7 @@ func readState(path string, missingOK bool) (*State, error) {
 }
 
 // damaged: the state file isn't JSON at all (zeros, cut short, empty). A
-// file that is JSON but doesn't fit (written by a newer ABA) isn't damaged
+// file that is JSON but doesn't fit (written by a newer Decoyline) isn't damaged
 // and is never replaced.
 func damaged(err error) bool {
 	var syn *json.SyntaxError
@@ -590,7 +590,7 @@ func recoverState(why string) {
 }
 
 // backupEvery: how often UpdateState refreshes the backup copy of the state
-// (and at once whenever what ABA would have to undo changes: restoreKey), so a
+// (and at once whenever what Decoyline would have to undo changes: restoreKey), so a
 // damaged file costs little.
 const backupEvery = 10 * time.Minute
 
@@ -614,7 +614,7 @@ func backupStateAt(path string, s *State) {
 	}
 }
 
-// restoreKey sums up what the backup copy must never lag behind: everything ABA
+// restoreKey sums up what the backup copy must never lag behind: everything Decoyline
 // needs to take back what it did. The baits and whose they are; an
 // isolation and the network adapters it turned off (only the state knows
 // which, so only it can turn them back on); the programs it froze, is still
@@ -703,7 +703,7 @@ func (s *State) IsBlocked(path string) bool {
 	return false
 }
 
-// ClientDir is a Discord modules folder with ABA's audit rule on it, and the
+// ClientDir is a Discord modules folder with Decoyline's audit rule on it, and the
 // SID of the person whose folder it is.
 type ClientDir struct {
 	Path string `json:"path"`

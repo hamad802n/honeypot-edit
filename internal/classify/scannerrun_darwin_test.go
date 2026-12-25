@@ -4,7 +4,7 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 func setForeign(p *proc, f string) {}

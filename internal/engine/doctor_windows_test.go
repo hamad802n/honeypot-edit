@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Round 2, 2026-12-14 (V03): ABA's own program is let go only as the
+// Round 2, 2026-12-14 (V03): Decoyline's own program is let go only as the
 // service itself. A copy of aba.exe run as administrator, as `aba.exe
 // doctor` or anything else, in the install folder or elsewhere, is judged
 // like any program: doctor doesn't open baits while the service runs, and
@@ -18,8 +18,8 @@ func TestABACommandIsJudgedLikeAnyProgram(t *testing.T) {
 			e, f := setup("balanced")
 			e.cfg.InstantFreeze = true
 			f.elevated[pid], f.images[pid], f.cmdlines[pid] = true, image, `"`+image+`"`+args
-			if _, why := e.DecideInstantWhy(pid, chromeBait); strings.Contains(why, "ABA's own") {
-				t.Fatalf("%s%s let go as ABA's own: %s", image, args, why)
+			if _, why := e.DecideInstantWhy(pid, chromeBait); strings.Contains(why, "Decoyline's own") {
+				t.Fatalf("%s%s let go as Decoyline's own: %s", image, args, why)
 			}
 			e, f = setup("balanced")
 			f.elevated[pid], f.images[pid], f.cmdlines[pid] = true, image, `"`+image+`"`+args

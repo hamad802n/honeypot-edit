@@ -18,12 +18,12 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // ---- /proc/<pid>/stat ----
 
-// Stat is what ABA reads from a process's stat file.
+// Stat is what Decoyline reads from a process's stat file.
 type Stat struct {
 	Comm      string // the kernel's short name for it
 	State     byte   // R, S, Z (exited, not yet collected)…
@@ -127,7 +127,7 @@ func CreateTime(pid uint32) (int64, error) {
 // A process in a container or sandbox names its program by a path that means
 // something else outside (its /usr/bin/python3 isn't this system's). So the
 // path only counts if the file there is the very file that's running; if
-// not, ABA looks for where that file is on this system (a flatpak's /app is a
+// not, Decoyline looks for where that file is on this system (a flatpak's /app is a
 // folder under /var/lib/flatpak), and failing that names it through the
 // process's own view, /proc/<pid>/root/…, which no package ever vouches for.
 func ImagePath(pid uint32) (string, error) {
@@ -173,13 +173,13 @@ func ImagePath(pid uint32) (string, error) {
 //     root's (what a package upgrade leaves running). Only root can make
 //     such a file, so nothing else can be passed off as one: not a file of
 //     its own run through a view of its own, nor one renamed to look like it.
-//     A program also has to see the files as ABA does (same), and ABA's
+//     A program also has to see the files as Decoyline does (same), and Decoyline's
 //     record of its start must have seen it at that very name (atStart):
 //     a root-owned program held through a view of its own where it sits at
 //     another program's name, until an update deletes it, was never at that
 //     name, and with no record nothing says it was. A library (anyView) is
 //     vouched for by what it is, in whatever view.
-//   - anything else, only in ABA's own view and outside root's folders,
+//   - anything else, only in Decoyline's own view and outside root's folders,
 //     where the name is no better than the file was.
 //
 // Never through a link: what is at the name now, if anything, must be a
@@ -209,7 +209,7 @@ func keepDeletedIn(same, anyView, system, rootDir, atStart bool) bool {
 }
 
 // systemDisk: dev holds the system's own folders (/, /usr, /opt, /var), as
-// ABA sees them: not a disk someone plugged in or a disk image they mounted.
+// Decoyline sees them: not a disk someone plugged in or a disk image they mounted.
 func systemDisk(dev uint64) bool {
 	for _, d := range []string{"/", "/usr", "/usr/local", "/opt", "/var"} {
 		var st unix.Stat_t
@@ -220,9 +220,9 @@ func systemDisk(dev uint64) bool {
 	return false
 }
 
-// sameView: process pid sees the files exactly as ABA does (its mount
-// namespace is ABA's own). Then the names /proc gives of its files are
-// ABA's own names for them.
+// sameView: process pid sees the files exactly as Decoyline does (its mount
+// namespace is Decoyline's own). Then the names /proc gives of its files are
+// Decoyline's own names for them.
 func sameView(pid uint32) bool {
 	theirs, err1 := os.Readlink(fmt.Sprintf("/proc/%d/ns/mnt", pid))
 	ours, err2 := os.Readlink("/proc/self/ns/mnt")
@@ -290,7 +290,7 @@ func hostPath(pid uint32, p string, running *unix.Stat_t) string {
 	return hostPathIn(mounts(strconv.Itoa(int(pid))), mounts("self"), p, running)
 }
 
-// hostPathIn is hostPath on the process's mount table (theirs) and ABA's
+// hostPathIn is hostPath on the process's mount table (theirs) and Decoyline's
 // own (ours).
 func hostPathIn(theirs, ours []mount, p string, running *unix.Stat_t) string {
 	var best mount
@@ -345,7 +345,7 @@ func HereName(pid uint32, p string) string {
 	return t.here(pid, p, &theirs)
 }
 
-// mountTables are a process's mount table and ABA's own, read once for
+// mountTables are a process's mount table and Decoyline's own, read once for
 // every file of it looked at.
 type mountTables struct {
 	theirs, ours   []mount
@@ -482,7 +482,7 @@ func BaseName(p string) string {
 	return filepath.Base(p)
 }
 
-// systemPID reports whether pid is one ABA must never touch whatever it is:
+// systemPID reports whether pid is one Decoyline must never touch whatever it is:
 // init, and the kernel's own threads.
 func systemPID(pid uint32) bool {
 	if pid <= 2 {
@@ -494,7 +494,7 @@ func systemPID(pid uint32) bool {
 
 // coreProcess reports whether pid is init, a kernel thread, or systemd's
 // own (the system's systemd-journald, -logind, -udevd..., and each person's
-// `systemd --user`, which the whole desktop runs under): ABA never freezes
+// `systemd --user`, which the whole desktop runs under): Decoyline never freezes
 // or ends one, whatever tree it's found in. (Windows' version, PC round 4:
 // csrss, winlogon and dwm were frozen with a hidden Edge that had a reused
 // parent number. A Linux parent number is always the live parent, so no
@@ -562,7 +562,7 @@ func creds(pid uint32) (cred, error) {
 func SelfElevated() bool { return os.Geteuid() == 0 }
 
 // Elevated reports whether pid runs with root's rights: as root, or with
-// capabilities that count on this system. When it can't tell it says yes: ABA
+// capabilities that count on this system. When it can't tell it says yes: Decoyline
 // is careful with those.
 //
 // "Root" inside a user namespace of its own making (unshare -r) doesn't

@@ -6,9 +6,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/svcctl"
 )
 
 // update runs decide on the record in the state file, at this moment.

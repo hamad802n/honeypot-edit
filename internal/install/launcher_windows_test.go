@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/pehash"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
+	"decoyline/internal/pehash"
 )
 
 // withApp is a test entry whose program folder holds the desktop app too.
@@ -28,16 +28,16 @@ func TestRegisterAppAddsTheAppShortcut(t *testing.T) {
 	if err := e.register("v1.0.0"); err != nil {
 		t.Fatal(err)
 	}
-	lnk := filepath.Join(e.menuDir, "ABA.lnk")
+	lnk := filepath.Join(e.menuDir, AppShortcutName+".lnk")
 	target, err := shortcutTarget(lnk)
 	if err != nil {
-		t.Fatalf("no ABA shortcut: %v", err)
+		t.Fatalf("no Decoyline shortcut: %v", err)
 	}
 	if !paths.Same(paths.Long(target), paths.Long(e.app)) {
-		t.Errorf("the ABA shortcut opens %s, want %s", target, e.app)
+		t.Errorf("the Decoyline shortcut opens %s, want %s", target, e.app)
 	}
 	if args, _ := shortcutArgs(lnk); args != "--elevate" {
-		t.Errorf("the ABA shortcut passes %q, want --elevate (the UAC prompt first)", args)
+		t.Errorf("the Decoyline shortcut passes %q, want --elevate (the UAC prompt first)", args)
 	}
 	// It is the only one: no terminal dashboard, no alerts in the browser.
 	if exists(e.shortcut()) || exists(e.alertsShortcut()) {
@@ -48,7 +48,7 @@ func TestRegisterAppAddsTheAppShortcut(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(lnk) {
-		t.Error("uninstall left the ABA shortcut")
+		t.Error("uninstall left the Decoyline shortcut")
 	}
 }
 
@@ -64,14 +64,14 @@ func TestRegisterWithoutTheAppHasNoAppShortcut(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) {
-		t.Error("an ABA shortcut with no app behind it")
+		t.Error("an Decoyline shortcut with no app behind it")
 	}
 	// ...and the terminal dashboard and the alerts come back instead.
 	if target, _ := shortcutTarget(e.shortcut()); !paths.Same(paths.Long(target), paths.Long(e.exe)) {
-		t.Errorf("without the app, the A Better Antivirus shortcut opens %q", target)
+		t.Errorf("without the app, the Decoyline shortcut opens %q", target)
 	}
 	if !exists(e.alertsShortcut()) {
-		t.Error("without the app, no ABA alerts shortcut")
+		t.Error("without the app, no Decoyline alerts shortcut")
 	}
 }
 
@@ -82,21 +82,21 @@ func TestRefreshAddsTheAppShortcutOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) {
-		t.Fatal("an ABA shortcut before there was an app")
+		t.Fatal("an Decoyline shortcut before there was an app")
 	}
 	e.app = filepath.Join(e.dir, "aba-app.exe")
 	if err := e.appShortcutOnce(); err != nil { // what InstallApp does: no app yet, nothing
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) {
-		t.Fatal("an ABA shortcut with no app behind it")
+		t.Fatal("an Decoyline shortcut with no app behind it")
 	}
 	os.WriteFile(e.app, []byte("app"), 0o644)
 	if err := e.refresh("v0.11.0"); err != nil {
 		t.Fatal(err)
 	}
 	if !exists(e.appShortcut()) {
-		t.Fatal("the update didn't add the ABA shortcut")
+		t.Fatal("the update didn't add the Decoyline shortcut")
 	}
 	if exists(e.shortcut()) || exists(e.alertsShortcut()) {
 		t.Error("the update that brought the app left the terminal shortcuts")
@@ -110,12 +110,12 @@ func TestRefreshAddsTheAppShortcutOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) {
-		t.Error("the ABA shortcut came back after the owner deleted it")
+		t.Error("the Decoyline shortcut came back after the owner deleted it")
 	}
 }
 
 func TestAppArrivingLaterTidiesTheStartMenu(t *testing.T) {
-	// Updated by a version from before the app: the update listed ABA with
+	// Updated by a version from before the app: the update listed Decoyline with
 	// the two terminal shortcuts, then the service fetched the app
 	// (update.KeepApp -> InstallApp -> appShortcutOnce).
 	e := testEntry(t)
@@ -131,7 +131,7 @@ func TestAppArrivingLaterTidiesTheStartMenu(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !exists(e.appShortcut()) {
-		t.Fatal("no ABA shortcut once the app came")
+		t.Fatal("no Decoyline shortcut once the app came")
 	}
 	if exists(e.shortcut()) || exists(e.alertsShortcut()) {
 		t.Error("the terminal shortcuts stayed next to the app's")
@@ -144,13 +144,13 @@ func TestAppArrivingLaterTidiesTheStartMenu(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !exists(e.appShortcut()) || exists(e.shortcut()) || exists(e.alertsShortcut()) {
-		t.Errorf("after an update and a repair: ABA %v, A Better Antivirus %v, ABA alerts %v",
+		t.Errorf("after an update and a repair: Decoyline %v, Decoyline %v, Decoyline alerts %v",
 			exists(e.appShortcut()), exists(e.shortcut()), exists(e.alertsShortcut()))
 	}
 }
 
 func TestAppShortcutOnceBeforeTheListing(t *testing.T) {
-	// A first install copies the app before ABA is listed: no shortcut yet
+	// A first install copies the app before Decoyline is listed: no shortcut yet
 	// (and no error); the listing right after makes it.
 	e := withApp(t)
 	if err := e.appShortcutOnce(); err != nil {
@@ -163,7 +163,7 @@ func TestAppShortcutOnceBeforeTheListing(t *testing.T) {
 
 func TestRemoveWebViewProfile(t *testing.T) {
 	lad := t.TempDir()
-	profile := filepath.Join(lad, "ABA", "webview", "EBWebView", "Default")
+	profile := filepath.Join(lad, "Decoyline", "webview", "EBWebView", "Default")
 	if err := os.MkdirAll(profile, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -172,8 +172,8 @@ func TestRemoveWebViewProfile(t *testing.T) {
 	if err != nil || !removed {
 		t.Fatalf("removed %v, %v", removed, err)
 	}
-	if exists(filepath.Join(lad, "ABA")) {
-		t.Error("ABA's empty folder is still there")
+	if exists(filepath.Join(lad, "Decoyline")) {
+		t.Error("Decoyline's empty folder is still there")
 	}
 	// Nothing there: nothing to do, no error.
 	if removed, err := removeWebViewProfile(lu(lad)); removed || err != nil {
@@ -186,12 +186,12 @@ func TestRemoveWebViewProfile(t *testing.T) {
 
 func TestRemoveWebViewProfileKeepsOtherFiles(t *testing.T) {
 	lad := t.TempDir()
-	os.MkdirAll(filepath.Join(lad, "ABA", "webview"), 0o755)
-	os.WriteFile(filepath.Join(lad, "ABA", "notes.txt"), []byte("mine"), 0o644)
+	os.MkdirAll(filepath.Join(lad, "Decoyline", "webview"), 0o755)
+	os.WriteFile(filepath.Join(lad, "Decoyline", "notes.txt"), []byte("mine"), 0o644)
 	if _, err := removeWebViewProfile(lu(lad)); err != nil {
 		t.Fatal(err)
 	}
-	if !exists(filepath.Join(lad, "ABA", "notes.txt")) {
+	if !exists(filepath.Join(lad, "Decoyline", "notes.txt")) {
 		t.Error("deleted a file that isn't the WebView2 profile")
 	}
 }
@@ -205,7 +205,7 @@ func TestRemoveWebViewProfileStaysInside(t *testing.T) {
 	if err := os.WriteFile(keep, []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	webview := filepath.Join(lad, "ABA", "webview")
+	webview := filepath.Join(lad, "Decoyline", "webview")
 	if err := os.MkdirAll(webview, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -219,8 +219,8 @@ func TestRemoveWebViewProfileStaysInside(t *testing.T) {
 	}
 
 	lad2 := t.TempDir()
-	os.MkdirAll(filepath.Join(lad2, "ABA"), 0o755)
-	if out, err := exec.Command("cmd", "/c", "mklink", "/J", filepath.Join(lad2, "ABA", "webview"), victim).CombinedOutput(); err != nil {
+	os.MkdirAll(filepath.Join(lad2, "Decoyline"), 0o755)
+	if out, err := exec.Command("cmd", "/c", "mklink", "/J", filepath.Join(lad2, "Decoyline", "webview"), victim).CombinedOutput(); err != nil {
 		t.Fatalf("mklink: %v %s", err, out)
 	}
 	removeWebViewProfile(lu(lad2))
@@ -233,11 +233,11 @@ func TestRemoveWebViewProfileStaysInside(t *testing.T) {
 func lu(dir string) config.UserInfo { return config.UserInfo{Profile: dir, LocalAppData: dir} }
 
 // A junction on the way to the profile (AppData\Local itself made one, to a
-// folder that has an ABA\webview of its own) must not be followed either.
+// folder that has an Decoyline\webview of its own) must not be followed either.
 func TestRemoveWebViewProfileRefusesJunctionOnTheWay(t *testing.T) {
 	prof := t.TempDir()
 	victim := t.TempDir()
-	keep := filepath.Join(victim, "ABA", "webview", "important.txt")
+	keep := filepath.Join(victim, "Decoyline", "webview", "important.txt")
 	os.MkdirAll(filepath.Dir(keep), 0o755)
 	if err := os.WriteFile(keep, []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)
@@ -260,7 +260,7 @@ func TestIsApp(t *testing.T) {
 	dir := paths.InstallDir()
 	for img, want := range map[string]bool{
 		filepath.Join(dir, "aba-app.exe"):                 true,
-		filepath.Join(dir, "ABA-APP.EXE"):                 true,
+		filepath.Join(dir, "ABA-APP.EXE"):                 true, // the app is aba-app.exe; names are case-blind
 		filepath.Join(dir, "aba-app.exe.old-17958626938"): true, // moved aside by an update while open
 		filepath.Join(dir, "aba.exe"):                     false,
 		filepath.Join(dir, "updates", "aba-app.exe"):      false,
@@ -273,8 +273,8 @@ func TestIsApp(t *testing.T) {
 }
 
 // Left out (install.ps1 with ABA_NO_APP), then wanted again (aba-app.off
-// deleted, so update.KeepApp installs it): the app gets its "ABA" entry back,
-// and the Start menu is never left with no ABA entry at all.
+// deleted, so update.KeepApp installs it): the app gets its "Decoyline" entry back,
+// and the Start menu is never left with no Decoyline entry at all.
 func TestAppLeftOutThenBackGetsItsShortcut(t *testing.T) {
 	e := withApp(t)
 	if err := e.register("v1.0.0"); err != nil {
@@ -289,7 +289,7 @@ func TestAppLeftOutThenBackGetsItsShortcut(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) || !exists(e.shortcut()) || !exists(e.alertsShortcut()) {
-		t.Fatalf("left out: ABA %v, A Better Antivirus %v, ABA alerts %v",
+		t.Fatalf("left out: Decoyline %v, Decoyline %v, Decoyline alerts %v",
 			exists(e.appShortcut()), exists(e.shortcut()), exists(e.alertsShortcut()))
 	}
 	// Back (InstallApp -> appShortcutOnce).
@@ -298,15 +298,15 @@ func TestAppLeftOutThenBackGetsItsShortcut(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !exists(e.appShortcut()) {
-		t.Fatal("the app came back without its ABA shortcut")
+		t.Fatal("the app came back without its Decoyline shortcut")
 	}
 	if exists(e.shortcut()) || exists(e.alertsShortcut()) {
 		t.Error("the terminal shortcuts stayed next to the app's")
 	}
 }
 
-// The owner deleted "ABA" (ABA remembers it made it): an update keeps the
-// terminal shortcuts rather than leave the Start menu with no ABA at all.
+// The owner deleted "Decoyline" (Decoyline remembers it made it): an update keeps the
+// terminal shortcuts rather than leave the Start menu with no Decoyline at all.
 func TestDeletedAppShortcutKeepsTheOthers(t *testing.T) {
 	e := withApp(t)
 	if err := e.register("v1.0.0"); err != nil {
@@ -321,10 +321,10 @@ func TestDeletedAppShortcutKeepsTheOthers(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) {
-		t.Error("the deleted ABA shortcut came back")
+		t.Error("the deleted Decoyline shortcut came back")
 	}
 	if !exists(e.shortcut()) {
-		t.Error("the only ABA entry left was taken away")
+		t.Error("the only Decoyline entry left was taken away")
 	}
 }
 

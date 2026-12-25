@@ -3,7 +3,7 @@ package service
 import (
 	"os"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // ranFingerprint: the fingerprint of the program file process pid (started

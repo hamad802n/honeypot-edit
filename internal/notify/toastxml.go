@@ -14,7 +14,7 @@ import (
 // ProtocolScheme is the link a toast's buttons open (registered by the
 // install, see install.registerToast): aba-alert:<alert ID>[?do=malware|mine].
 // It starts the desktop app on that alert (aba-app.exe --toast), which asks
-// Windows for administrator rights like the Start menu's ABA does. Nothing
+// Windows for administrator rights like the Start menu's Decoyline does. Nothing
 // is done by the link itself: see docs/notifications.md.
 const ProtocolScheme = "aba-alert"
 
@@ -27,7 +27,7 @@ func ButtonLink(alertID, kind string) string {
 }
 
 // ToastArt names the picture a toast shows per style, next to aba.exe: a
-// small round badge in the style's colour with ABA's mark, left of the words
+// small round badge in the style's colour with Decoyline's mark, left of the words
 // (appLogoOverride). The words are the toast; there's no banner picture.
 func ToastArt(style string) string {
 	color := "slate"

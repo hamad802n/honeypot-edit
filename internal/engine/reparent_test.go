@@ -3,7 +3,7 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // treeOps is detOps with the system's running tree (anc).
@@ -25,7 +25,7 @@ func reparenting(t *testing.T, on bool) {
 
 // macOS and Linux: an app starts a hidden helper and quits; the system
 // hands the helper to launchd (init on Linux), and the running tree names
-// that. ABA's record (the system's own word there) remembers the app: it
+// that. Decoyline's record (the system's own word there) remembers the app: it
 // is followed, whether the bait reader is the helper itself (still
 // running) or a tool the helper ran that has finished.
 func TestDaemonizedHelperLauncherFollowed(t *testing.T) {
@@ -64,7 +64,7 @@ func TestDaemonizedHelperLauncherFollowed(t *testing.T) {
 
 // Linux desktops (GNOME, KDE): an app's helper whose app quit is handed to
 // the person's own systemd --user (a child subreaper), not to process 1.
-// ABA's record remembers the app: it is followed, whatever the subreaper
+// Decoyline's record remembers the app: it is followed, whatever the subreaper
 // is called. A program systemd --user really started (a user service) has
 // that same starter in the record: it stays systemd's.
 func TestSubreaperHelperLauncherFollowed(t *testing.T) {
@@ -126,7 +126,7 @@ func TestSubreaperHelperLauncherFollowed(t *testing.T) {
 }
 
 // Windows keeps a program's parent number when the parent exits: where
-// ABA's record names another starter than the running tree, that is no
+// Decoyline's record names another starter than the running tree, that is no
 // hand-over, and the running tree's parent stays.
 func TestNoHandOverOnWindows(t *testing.T) {
 	reparenting(t, false)

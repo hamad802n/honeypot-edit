@@ -6,21 +6,21 @@ package instant
 //
 // The cap (maxHold) lets a guard's paused opener go when the guard hasn't
 // within 10 s: it protects the PC from a guard that hangs. Its timer counts
-// the steady clock, which goes on while ABA, or the whole PC, isn't running
+// the steady clock, which goes on while Decoyline, or the whole PC, isn't running
 // (a VM's clock catches up when it runs again). After such a stop longer
 // than the cap, the cap and the guard come back at the same moment, and the
 // cap could let the opener go before the guard had judged it: unnamed, and
 // in a burst (several caps at once, two openers waking together) nobody is.
 //
-// So a cap whose timer runs more than capLateBy after it was due (ABA, or
+// So a cap whose timer runs more than capLateBy after it was due (Decoyline, or
 // the PC, didn't run when it was due) gives the guard capGrace more first:
 // once per held open, never more, never chained. A guard that finishes
 // meanwhile lets go itself, and names its opener; one that hasn't is let go
-// as before, and the line says it got the grace. When ABA runs normally
+// as before, and the line says it got the grace. When Decoyline runs normally
 // nothing changes: the cap fires on time, and lets go then.
 //
-// What it costs (docs/limitations.md): after a stop of ABA's service alone,
-// a program paused in a bait's open meanwhile waits up to 2 s more once ABA
+// What it costs (docs/limitations.md): after a stop of Decoyline's service alone,
+// a program paused in a bait's open meanwhile waits up to 2 s more once Decoyline
 // runs again.
 
 import (
@@ -29,7 +29,7 @@ import (
 )
 
 const (
-	// capLateBy: a cap timer that runs this much after it was due found ABA
+	// capLateBy: a cap timer that runs this much after it was due found Decoyline
 	// (or the PC) not running when it was due.
 	capLateBy = time.Second
 	// capGrace: the guard's one extra time to finish, then.

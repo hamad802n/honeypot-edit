@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
 // A data folder found before a first install is used only if it and every
@@ -22,7 +22,7 @@ func TestGenuineDataDir(t *testing.T) {
 	var seen []string
 	all := func(p string) error { seen = append(seen, strings.TrimPrefix(p, dir)); return nil }
 	if err := genuineDataDir(dir, all); err != nil {
-		t.Fatalf("all of it ABA's: %v", err)
+		t.Fatalf("all of it Decoyline's: %v", err)
 	}
 	for _, want := range []string{"", "/config.json", "/state.json", "/seal", "/seal/config.json", "/seal/timed", "/seal/timed/x.json"} {
 		want = filepath.FromSlash(want)
@@ -58,7 +58,7 @@ func TestGenuineDataDir(t *testing.T) {
 }
 
 // A folder swapped in after setup's first look (between the check and the
-// settings step) isn't read: setup uses ABA's defaults, and the folder is
+// settings step) isn't read: setup uses Decoyline's defaults, and the folder is
 // moved aside.
 func TestSettingsSwappedInAreNotUsed(t *testing.T) {
 	dir := t.TempDir()

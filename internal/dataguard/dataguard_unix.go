@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 // On a Mac or Linux the data folder and everything in it belong to root,
@@ -34,7 +34,7 @@ func heal() (Folder, error) {
 }
 
 // scan walks dir (never following a link) and lists what isn't root's or
-// may be changed by others; remove: take out the links (none are ABA's).
+// may be changed by others; remove: take out the links (none are Decoyline's).
 func scan(dir string, remove bool) (Folder, error) {
 	var f Folder
 	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {

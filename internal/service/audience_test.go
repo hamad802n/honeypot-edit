@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/notify"
 )
 
 func TestAudience(t *testing.T) {

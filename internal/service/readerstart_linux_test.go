@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/procinfo"
 )
 
 // A bait reader is passed on by when it started (read while the kernel

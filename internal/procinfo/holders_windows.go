@@ -22,8 +22,8 @@ type Holder struct {
 // HandleHolders lists the other processes holding a handle to any of the
 // processes targets that grants any of the rights in mask (InjectAccess: the
 // ones that could have put code into it), in one read of the system's handle
-// table. A target holding a handle to itself and ABA aren't listed. Windows keeps one
-// kernel object per process, so ABA finds it by opening a handle of its own
+// table. A target holding a handle to itself and Decoyline aren't listed. Windows keeps one
+// kernel object per process, so Decoyline finds it by opening a handle of its own
 // and looks for every other handle to the same object.
 //
 // It's best effort: a holder that has already closed its handle, or holds
@@ -52,7 +52,7 @@ func holders(targets []uint32, mask uint32, skipSelf bool) ([]Holder, error) {
 	if len(mine) == 0 {
 		return nil, errors.New("none of the processes could be opened")
 	}
-	// Only ABA's own handles (to find the processes' objects) and handles
+	// Only Decoyline's own handles (to find the processes' objects) and handles
 	// with the rights asked about are kept: the whole table is hundreds of
 	// thousands of entries.
 	all, err := systemHandles(func(e *handleEntry) bool {

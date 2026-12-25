@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"decoyline/internal/alerts"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
 )
 
 //
@@ -119,10 +119,10 @@ func fallbackFor(oa *detect.Access, h *handled, frozen []uint32, now time.Time) 
 	if image == "" {
 		exe = fmt.Sprintf("the program with process number %d", oa.PID)
 	}
-	why := "ABA hit an error while checking this read, so it couldn't finish judging it or do anything about it. What it knows: " +
+	why := "Decoyline hit an error while checking this read, so it couldn't finish judging it or do anything about it. What it knows: " +
 		exe + " opened " + oa.Path + " at " + oa.Time.Format("15:04:05") + "."
 	if tier == config.TierCritical {
-		why = "ABA judged this read a stealer's, then hit an error before it could act on it: nothing was frozen or cut off. " +
+		why = "Decoyline judged this read a stealer's, then hit an error before it could act on it: nothing was frozen or cut off. " +
 			exe + " opened " + oa.Path + " at " + oa.Time.Format("15:04:05") + "."
 	}
 	if len(frozen) > 0 || len(h.blocked) > 0 {
@@ -133,7 +133,7 @@ func fallbackFor(oa *detect.Access, h *handled, frozen []uint32, now time.Time) 
 		if len(h.blocked) > 0 {
 			did = append(did, "cut "+strings.Join(baseNames(h.blocked), ", ")+" off the internet")
 		}
-		why = "ABA hit an error while checking this read, after it had already " + strings.Join(did, " and ") +
+		why = "Decoyline hit an error while checking this read, after it had already " + strings.Join(did, " and ") +
 			". That stays as it is until you answer: Kill it ends what's frozen, It's mine lets it go. " +
 			exe + " opened " + oa.Path + " at " + oa.Time.Format("15:04:05") + "."
 		tier = config.TierCritical
@@ -156,7 +156,7 @@ func fallbackFor(oa *detect.Access, h *handled, frozen []uint32, now time.Time) 
 		Process: &alerts.Process{PID: oa.PID, Image: image, User: oa.User, Exited: oa.Exited},
 	}
 	if len(frozen) > 0 {
-		a.AddAction(config.ActionFreeze, nil, config.Processes(len(frozen))+", before ABA hit an error")
+		a.AddAction(config.ActionFreeze, nil, config.Processes(len(frozen))+", before Decoyline hit an error")
 	}
 	for _, img := range h.blocked {
 		a.AddAction(config.ActionBlockProgram, nil, img)
@@ -169,7 +169,7 @@ func fallbackFor(oa *detect.Access, h *handled, frozen []uint32, now time.Time) 
 	}
 	a.Title = "Possible stealer: " + strings.TrimSpace(exe) + " " + what + " your bait"
 	if tier != config.TierCritical {
-		a.Title = exe + " " + what + " your bait (ABA couldn't finish checking it)"
+		a.Title = exe + " " + what + " your bait (Decoyline couldn't finish checking it)"
 	}
 	a.Summary = why
 	return a

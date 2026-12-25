@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
 )
 
 // Round 3: which reads get the agent-search warning (ended, not frozen),
@@ -91,7 +91,7 @@ func TestAgentFolder(t *testing.T) {
 	}
 }
 
-// Round 4 (the third re-check, A5): the warning says ABA stopped the search
+// Round 4 (the third re-check, A5): the warning says Decoyline stopped the search
 // only when it did.
 func TestAgentSearchWords(t *testing.T) {
 	const p = "/Users/a/Desktop/my passwords.txt"
@@ -103,12 +103,12 @@ func TestAgentSearchWords(t *testing.T) {
 	selfRefused.Self, selfRefused.Refused = true, true
 	mine.Ended, mine.InProject = true, true
 	for m, want := range map[AgentSearchMark]string{
-		ended:       "Claude Code's search with rg reached one of ABA's trap files outside a project (" + p + "); ABA stopped that search. Quit the agent and start it again inside a project folder.",
-		self:        "Claude Code itself read one of ABA's trap files outside a project (" + p + "). ABA doesn't stop the agent for that, only warns; another search like it will be frozen. Quit the agent and start it again inside a project folder.",
-		selfRefused: "Claude Code tried to open one of ABA's trap files outside a project (" + p + "); ABA refused it, and the agent keeps running. Quit the agent and start it again inside a project folder.",
-		refused:     "Claude Code's search with rg tried to open one of ABA's trap files outside a project (" + p + "); ABA refused it, but couldn't stop the search. Quit the agent and start it again inside a project folder.",
-		base:        "Claude Code's search with rg reached one of ABA's trap files outside a project (" + p + "); ABA couldn't stop that search (it had already finished). Quit the agent and start it again inside a project folder.",
-		mine:        "Claude Code's search with rg reached one of your baits (" + p + "); ABA stopped that search.",
+		ended:       "Claude Code's search with rg reached one of Decoyline's trap files outside a project (" + p + "); Decoyline stopped that search. Quit the agent and start it again inside a project folder.",
+		self:        "Claude Code itself read one of Decoyline's trap files outside a project (" + p + "). Decoyline doesn't stop the agent for that, only warns; another search like it will be frozen. Quit the agent and start it again inside a project folder.",
+		selfRefused: "Claude Code tried to open one of Decoyline's trap files outside a project (" + p + "); Decoyline refused it, and the agent keeps running. Quit the agent and start it again inside a project folder.",
+		refused:     "Claude Code's search with rg tried to open one of Decoyline's trap files outside a project (" + p + "); Decoyline refused it, but couldn't stop the search. Quit the agent and start it again inside a project folder.",
+		base:        "Claude Code's search with rg reached one of Decoyline's trap files outside a project (" + p + "); Decoyline couldn't stop that search (it had already finished). Quit the agent and start it again inside a project folder.",
+		mine:        "Claude Code's search with rg reached one of your baits (" + p + "); Decoyline stopped that search.",
 	} {
 		if got := AgentSearchWords(m); got != want {
 			t.Errorf("%+v:\n got %q\nwant %q", m, got, want)

@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/config"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/provenance"
 )
 
 // goneHoneyOps: the program that went for a honey host (curl, nc) has ended
-// by the time ABA looks; the record of process starts still knows it.
+// by the time Decoyline looks; the record of process starts still knows it.
 type goneHoneyOps struct {
 	*honeyOps
 	gone    map[uint32]bool
@@ -61,7 +61,7 @@ func (g *goneHoneyOps) SuspendMore(root uint32, already []uint32) []uint32 {
 }
 
 // C3 of 2026-12-14 (Linux): a program in Downloads runs curl at a honey
-// host; curl is over in milliseconds, before ABA looks at it. It's still
+// host; curl is over in milliseconds, before Decoyline looks at it. It's still
 // judged, from the record of process starts, blamed on what started it,
 // and that is frozen, as on the Mac. Before, the lookup was dropped (or, a moment later,
 // curl was judged alone: only "suspicious", its starter left running).
@@ -116,6 +116,6 @@ func TestHoneyHostByAToolThatHasEnded(t *testing.T) {
 		}
 	}
 	if !strings.HasPrefix(said, "Froze what started it: "+filepath.Base(app)+" (pid ") || !strings.HasSuffix(said, "). "+filepath.Base(tool)+" had already finished.") {
-		t.Fatalf("what ABA did reads: %q", said)
+		t.Fatalf("what Decoyline did reads: %q", said)
 	}
 }

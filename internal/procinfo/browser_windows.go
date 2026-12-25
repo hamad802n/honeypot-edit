@@ -11,7 +11,7 @@ import (
 // belongs to: it finds the main process (walking up from a browser's own
 // child process, by its command line), lists the instance, and gathers how
 // the main process was started. Call it before suspending anything: a
-// suspension ABA makes doesn't look like "created suspended" (see NeverRan),
+// suspension Decoyline makes doesn't look like "created suspended" (see NeverRan),
 // but the earlier the facts, the truer.
 func Browser(pid uint32, image string) (*BrowserInstance, error) {
 	snap, err := Snapshot()

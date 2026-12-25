@@ -4,10 +4,10 @@ import (
 	"sort"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"decoyline/internal/config"
 )
 
-// Baits macOS doesn't let ABA plant yet.
+// Baits macOS doesn't let Decoyline plant yet.
 //
 // macOS 27 refuses some folders in ~/Library/Application Support to the
 // installer, root or not (issue #102: "mkdir …/Exodus: operation not
@@ -49,7 +49,7 @@ func Discard(bs *config.BaitState, u config.UserInfo) bool {
 }
 
 // TidyWaiting drops from the waiting list what isn't waiting any more: a
-// bait no longer chosen, planted since, or for someone ABA no longer
+// bait no longer chosen, planted since, or for someone Decoyline no longer
 // protects.
 func TidyWaiting(st *config.State, cfg *config.Config) {
 	want := map[string]bool{}

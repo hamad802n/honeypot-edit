@@ -4,21 +4,21 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/baits"
+	"decoyline/internal/classify"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/paths"
+	"decoyline/internal/provenance"
 )
 
 // Reads that never count toward a sweep, besides the genuine browser going
 // through its fake profile (hostRead):
 //
-//   - The genuine app at home in a decoy: the real app moved in where ABA had
+//   - The genuine app at home in a decoy: the real app moved in where Decoyline had
 //     put fake data for it (classify's DecoyOwner), and uses what's in that
 //     folder, the baits that live inside the decoy included (the MetaMask
-//     wallet inside a fake browser). ABA retires the decoy; meanwhile the app
+//     wallet inside a fake browser). Decoyline retires the decoy; meanwhile the app
 //     reading and writing its own folder is nothing to report.
 //   - A genuine browser looking into another browser's profile to offer an
 //     import. Chromium browsers open `Local State` on their first start, and

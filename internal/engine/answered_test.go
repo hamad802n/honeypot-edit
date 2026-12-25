@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
 )
 
 // answeredWorld: quitEngine with three more baits in Documents, an
@@ -135,7 +135,7 @@ func TestAnsweredRunIsThatRunOnly(t *testing.T) {
 }
 
 // A program the answered run starts: a system tool it ran for the same job
-// is part of it (folded quietly); an unsigned program ABA hadn't seen is
+// is part of it (folded quietly); an unsigned program Decoyline hadn't seen is
 // new ("joined"), and its alert names it.
 func TestAnsweredRunWhatItStarts(t *testing.T) {
 	e, o, own, other, baits := answeredWorld(t)
@@ -165,7 +165,7 @@ func TestAnsweredRunWhatItStarts(t *testing.T) {
 		}
 	}
 	if fresh == nil || fresh.Verdict.LetRun == nil || fresh.Verdict.LetRun.Kind != "joined" || fresh.Verdict.LetRun.What != filepath.Base(other) {
-		t.Fatalf("a program it started that ABA hadn't seen: %s", alertWords(o.alerts()))
+		t.Fatalf("a program it started that Decoyline hadn't seen: %s", alertWords(o.alerts()))
 	}
 }
 
@@ -199,7 +199,7 @@ func TestAnsweredWarningKeepsOneAlert(t *testing.T) {
 
 // What a run you answered does now, by kind: a bait read is part of it;
 // a write, a delete, your real data, sending to a stealer's upload place,
-// a connection, or a program it started ABA hadn't seen are new.
+// a connection, or a program it started Decoyline hadn't seen are new.
 func TestLetRunKind(t *testing.T) {
 	self, joined := &answeredRun{self: true}, &answeredRun{joined: true, image: "/tmp/x/helper9"}
 	for _, c := range []struct {

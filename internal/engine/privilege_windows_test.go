@@ -6,11 +6,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"decoyline/internal/alerts"
+	"decoyline/internal/config"
+	"decoyline/internal/detect"
+	"decoyline/internal/procinfo"
+	"decoyline/internal/trust"
 )
 
 const (
@@ -184,7 +184,7 @@ func TestHijackWriterIsCaught(t *testing.T) {
 		t.Errorf("hit %+v", a.Baits)
 	}
 	why := strings.Join(a.Verdict.Reasons, " | ")
-	for _, want := range []string{"fodhelper.exe and ComputerDefaults.exe", "stealer.exe --admin", "through reg.exe", "ABA took it out again"} {
+	for _, want := range []string{"fodhelper.exe and ComputerDefaults.exe", "stealer.exe --admin", "through reg.exe", "Decoyline took it out again"} {
 		if !strings.Contains(why, want) {
 			t.Errorf("should say %q: %s", want, why)
 		}
@@ -360,15 +360,15 @@ func TestTaskMadeBy(t *testing.T) {
 	if why, bad := e.TaskMadeBy(6100, 1, upd, false); bad {
 		t.Fatalf("Chrome's updater: %q", why)
 	}
-	// ABA's own setup making its "check" task, run from Downloads (seen in
-	// the test: an unsigned program in a user folder, but ABA itself).
+	// Decoyline's own setup making its "check" task, run from Downloads (seen in
+	// the test: an unsigned program in a user folder, but Decoyline itself).
 	own := `C:\Users\bob\Downloads\aba.exe`
 	f.images[6200] = own
 	f.elevated[6200] = true
 	f.images[6300] = schtasks
 	f.parents[6300] = []procinfo.Ancestor{{PID: 6200, Image: own, CreateTime: 1}, {PID: 100, Image: elExplorer, CreateTime: 1}}
 	if why, bad := e.TaskMadeBy(6300, 1, schtasks, false); bad {
-		t.Fatalf("ABA's own task: %q", why)
+		t.Fatalf("Decoyline's own task: %q", why)
 	}
 	// An unsigned installer from Downloads, run as administrator through
 	// the prompt, making its app's updater task: not on record (its app's

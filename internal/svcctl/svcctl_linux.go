@@ -15,8 +15,8 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/config"
+	"decoyline/internal/paths"
 )
 
 const (
@@ -25,7 +25,7 @@ const (
 	unitFile = "/etc/systemd/system/" + Unit
 )
 
-var errNoSystemd = errors.New("this system isn't run by systemd, which ABA's service needs for now")
+var errNoSystemd = errors.New("this system isn't run by systemd, which Decoyline's service needs for now")
 
 func systemctl(args ...string) (string, error) {
 	bin := ""
@@ -300,7 +300,7 @@ func Enabled() (bool, error) {
 
 // startBlocked: systemd won't start the unit again, or won't with the
 // computer: its unit file is gone, it's masked, or it's disabled (nothing
-// else starts ABA's unit, so "disabled" means not at the next start of the
+// else starts Decoyline's unit, so "disabled" means not at the next start of the
 // computer either).
 func startBlocked() error {
 	load, err := systemctl("show", "-p", "LoadState", "--value", Unit)

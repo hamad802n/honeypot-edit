@@ -5,7 +5,7 @@ package baits
 import (
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"decoyline/internal/paths"
 )
 
 // PlacesFile is the installed bait places file: next to the program, in a

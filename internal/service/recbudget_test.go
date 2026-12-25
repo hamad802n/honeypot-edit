@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"decoyline/internal/provenance"
 )
 
 // One program working in a folder all day uses up only its own budget
@@ -69,8 +69,8 @@ func TestRecVerdict(t *testing.T) {
 		{"Store app", provenance.Result{Package: "Microsoft.Something_1.0_x64__8wekyb3d8bbwe"}, recOff},
 		{"unsigned", provenance.Result{}, recFlood},
 		{"bad signature", provenance.Result{Signed: true}, recFlood},
-		{"file kept from ABA", provenance.Result{Error: "in use"}, recFlood},
-		{"ABA busy", provenance.Result{Unknown: true, Unchecked: provenance.UncheckedBusy}, recWait},
+		{"file kept from Decoyline", provenance.Result{Error: "in use"}, recFlood},
+		{"Decoyline busy", provenance.Result{Unknown: true, Unchecked: provenance.UncheckedBusy}, recWait},
 	} {
 		if got := recVerdict(c.sig); got != c.want {
 			t.Errorf("%s: %d, want %d", c.name, got, c.want)
