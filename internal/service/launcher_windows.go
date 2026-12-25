@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -22,6 +23,9 @@ import (
 // admin-only install folder) and the machine-wide WebView2 runtime it pins
 // to is there.
 func appReady() error {
+	if !paths.DesktopApp {
+		return errors.New("Decoyline has no desktop app")
+	}
 	fi, err := os.Stat(paths.InstalledApp())
 	if err != nil {
 		return err
@@ -110,7 +114,7 @@ func (s *server) UACElevated(pid uint32) bool { return procinfo.UACElevated(pid)
 
 func (s *server) OwnAppFile(path string) bool {
 	app := paths.InstalledApp()
-	return app != "" && paths.Same(path, app) && appsec.CheckAdminOnly(app) == nil && appsec.CheckAdminOnly(filepath.Dir(app)) == nil &&
+	return paths.DesktopApp && app != "" && paths.Same(path, app) && appsec.CheckAdminOnly(app) == nil && appsec.CheckAdminOnly(filepath.Dir(app)) == nil &&
 		appDigestOK(app, install.ExpectedApp())
 }
 

@@ -198,6 +198,13 @@ func checkedApp(src, version string) ([]byte, error) {
 // version's from the release, checked against its signed checksum list
 // (update.KeepApp).
 func installApp(self, version string) (string, error) {
+	if !paths.DesktopApp {
+		// Decoyline has no desktop app. Upstream installed any aba-app.exe
+		// found next to aba.exe into Program Files, unchecked in a build
+		// from source, where the service then started it with the
+		// person's administrator rights and counted it as Decoyline itself.
+		return "Decoyline has no desktop app: the terminal dashboard (aba) is in the Start menu", nil
+	}
 	dir := filepath.Dir(self)
 	if fileExists(filepath.Join(dir, paths.AppOffName)) && !paths.Same(dir, paths.InstallDir()) {
 		return "left out, as asked", leaveAppOut()

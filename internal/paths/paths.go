@@ -39,6 +39,14 @@ func InstalledService() string { return filepath.Join(InstallDir(), ServiceExe) 
 // /Applications/Decoyline.app (macOS; paths_<os>.go).
 func InstalledApp() string { return installedApp() }
 
+// DesktopApp says whether this build has a desktop app (aba-app) at all.
+// Decoyline doesn't: upstream's app is closed source. So setup never installs
+// one, whatever is next to aba.exe, and the service and the notifications
+// never start one or count one as Decoyline's own, even if a file of that
+// name turns up in the install folder. Tests switch it on to exercise the
+// app code that's kept.
+var DesktopApp = false
+
 func ConfigFile() string  { return filepath.Join(DataDir(), "config.json") }
 func StateFile() string   { return filepath.Join(DataDir(), "state.json") }
 func SecretsFile() string { return filepath.Join(DataDir(), "secrets.json") } // admin-only, and encrypted where the OS offers it
