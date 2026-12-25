@@ -116,7 +116,7 @@ func newRoot() *cobra.Command {
 			root.AddCommand(c)
 		}
 	}
-	add("main", statusCmd(), alertsCmd(), testCmd(), doctorCmd(), learnCmd())
+	add("main", statusCmd(), alertsCmd(), extensionsCmd(), testCmd(), doctorCmd(), learnCmd())
 	add("respond", trustCmd(), killCmd(), resumeCmd(), releaseCmd(), reconnectCmd(), allowCmd())
 	add("setup", installCmd(), configureCmd(), accountsCmd(), updateCmd(), baitCmd(), ignoreCmd(), knowCmd(), presetCmd(), instantCmd(), agentsCmd(), recentCmd())
 	stopCmds := stopCmds()

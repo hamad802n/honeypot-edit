@@ -76,6 +76,10 @@ const (
 	// KindOffline: Decoyline keeps a program from an untrusted folder offline: a
 	// quiet notice, once per program (never a catch: nothing is frozen).
 	KindOffline = "offline"
+	// KindExtension: a browser extension Decoyline hadn't seen before, or one
+	// that became riskier (package extwatch). Never a catch: nothing is
+	// frozen; the alert says how it got there and how to remove it.
+	KindExtension = "extension"
 )
 
 // Offline is what an offline notice is about.

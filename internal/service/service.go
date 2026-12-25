@@ -315,6 +315,9 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 	// A wallet add-on installed in Firefox: guarded within 30 s
 	// (firefoxwallets.go).
 	go s.safe("firefox wallets", func() { s.watchFirefoxWallets(subCtx.Done()) })
+	// Browser extensions added since the last look: an alert for each new
+	// one, louder for the ways malware adds them (extensions.go).
+	go s.safe("browser extensions", func() { s.watchExtensions(subCtx.Done()) })
 	// The "Decoyline isn't running" warning, for installs from before it (or with
 	// it taken away): see package watchdog.
 	go s.safe("watchdog", func() { s.checkWatchers(true) })
