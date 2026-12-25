@@ -20,7 +20,6 @@ import (
 	"decoyline/internal/paths"
 	"decoyline/internal/people"
 	"decoyline/internal/procinfo"
-	"decoyline/internal/sysenv"
 	"decoyline/internal/winsec"
 )
 
@@ -411,35 +410,21 @@ func scheduleDelete(p string) {
 	deleteAtRestart(p)
 }
 
+// migrateLegacy gets the install folder ready for new files.
+//
+// Decoyline: the upstream version also deleted the scheduled tasks under
+// \Honeypot and the whole of C:\Program Files\Honeypot (the original
+// project's first name), checking nothing but the name, so it would wipe any
+// unrelated program kept there. Decoyline never used that name, so that part
+// is gone.
 func migrateLegacy() (string, error) {
-	var notes, did []string
 	// An uninstall shortly before may still be deleting the program folder
 	// (see finishAfterExit; older versions' helper deleted everything in it,
 	// a new install's files too: test run 3, B16). Before any file goes in.
 	if stopPendingDeletes(paths.InstallDir()) > 0 {
-		notes = append(notes, "stopped the clean-up of an earlier uninstall")
+		return "stopped the clean-up of an earlier uninstall", nil
 	}
-	for _, tn := range []string{`\Honeypot\Responder`, `\Honeypot\Notify`} {
-		cmd := exec.Command("schtasks.exe", "/Delete", "/TN", tn, "/F")
-		cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-		if cmd.Run() == nil {
-			did = append(did, "task "+tn)
-		}
-	}
-	exec.Command("schtasks.exe", "/Delete", "/TN", `\Honeypot`, "/F").Run()
-	legacy := filepath.Join(sysenv.Machine().Defaults().ProgramFiles, "Honeypot")
-	if _, err := os.Stat(legacy); err == nil {
-		if err := os.RemoveAll(legacy); err == nil {
-			did = append(did, legacy)
-		}
-	}
-	if len(did) > 0 {
-		notes = append(notes, "removed "+strings.Join(did, ", ")+" (its baits are adopted)")
-	}
-	if len(notes) == 0 {
-		return "nothing to clean up", nil
-	}
-	return strings.Join(notes, "; "), nil
+	return "nothing to clean up", nil
 }
 
 // ---- PATH ----
